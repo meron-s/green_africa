@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:ecommerce_app_1/core/providers/locale_provider.dart';
@@ -234,16 +235,7 @@ class _HomePageState extends ConsumerState<HomePage> {
             child: _buildApprovedSearchBar(),
           ),
 
-          // ── 3. Category Filter Chips (Horizontal) ──
-          SliverToBoxAdapter(
-            child: categoriesAsync.when(
-              data: (cats) => _buildApprovedCategoryChips(cats, selectedCategory),
-              loading: () => const SizedBox(height: 38),
-              error: (_, __) => _buildApprovedCategoryChips([], selectedCategory),
-            ),
-          ),
-
-          // ── 4. Hero Banner (Carousel) ──
+          // ── 3. Expanded Hero Banner (Carousel) ──
           SliverToBoxAdapter(
             child: _buildApprovedHeroBanner(),
           ),
@@ -513,7 +505,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   // ═══════════════════════════════════════════════════════════
   Widget _buildApprovedSearchBar() {
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+      margin: const EdgeInsets.fromLTRB(14, 6, 14, 8),
       height: 44,
       decoration: BoxDecoration(
         color: Colors.white,
@@ -583,101 +575,179 @@ class _HomePageState extends ConsumerState<HomePage> {
   }
 
   // ═══════════════════════════════════════════════════════════
-  // 3. HORIZONTAL CATEGORY FILTER CHIPS
+  // 3. EXPANDED PROMOTIONAL HERO BANNER CAROUSEL
   // ═══════════════════════════════════════════════════════════
-  Widget _buildApprovedCategoryChips(
-    List<CategoryModel> categories,
-    String selectedCategory,
-  ) {
-    final chipList = <String>['All'];
-    for (final c in categories) {
-      if (c.title.trim().isNotEmpty && !chipList.contains(c.title.trim())) {
-        chipList.add(c.title.trim());
-      }
-    }
-    // Fallback standard categories if empty
-    if (chipList.length == 1) {
-      chipList.addAll([
-        'Agriculture',
-        'Home & Furniture',
-        'Electronics',
-        'Fruits',
-        'Vehicles',
-      ]);
-    }
+  Widget _buildApprovedHeroBanner() {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final screenWidth = constraints.maxWidth;
+        // ~3:1 ratio on desktop/tablet, prominent responsive height on mobile
+        final double bannerHeight = screenWidth >= 600
+            ? (screenWidth / 3.0).clamp(210.0, 320.0)
+            : 200.0;
 
-    return Container(
-      height: 36,
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        children: [
-          Expanded(
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: chipList.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (context, index) {
-                final catName = chipList[index];
-                final isSelected = (catName == 'All' &&
-                        (selectedCategory == 'All' ||
-                            selectedCategory.isEmpty)) ||
-                    selectedCategory.trim().toLowerCase() ==
-                        catName.trim().toLowerCase();
-
-                return GestureDetector(
-                  onTap: () {
-                    ref.read(selectedCategoryProvider.notifier).set(catName);
-                    setState(() => _homeVisibleCount = 10);
+        return Column(
+          children: [
+            Container(
+              margin: const EdgeInsets.fromLTRB(14, 4, 14, 8),
+              height: bannerHeight,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.08),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: PageView.builder(
+                  controller: _bannerController,
+                  itemCount: _heroBannerSlides.length,
+                  onPageChanged: (page) =>
+                      setState(() => _currentBannerPage = page),
+                  itemBuilder: (context, index) {
+                    final item = _heroBannerSlides[index];
+                    return _buildHeroSlide(item, bannerHeight);
                   },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 7,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? const Color(0xFF176B3A)
-                          : Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      border: isSelected
-                          ? null
-                          : Border.all(
-                              color: const Color(0xFFE2EBE3),
-                              width: 1,
-                            ),
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      catName == 'All' ? 'All' : context.trCategory(catName),
-                      style: GoogleFonts.plusJakartaSans(
-                        color: isSelected ? Colors.white : const Color(0xFF374151),
-                        fontWeight:
-                            isSelected ? FontWeight.w700 : FontWeight.w500,
-                        fontSize: 12.5,
-                      ),
-                    ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            // 5 Indicator Dots
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(_heroBannerSlides.length, (index) {
+                final isActive = index == _currentBannerPage;
+                return AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                  width: isActive ? 20 : 6,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: isActive
+                        ? const Color(0xFF176B3A)
+                        : const Color(0xFFD1D5DB),
+                    borderRadius: BorderRadius.circular(3),
                   ),
                 );
-              },
+              }),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildHeroSlide(_HeroBannerSlideData item, double bannerHeight) {
+    return GestureDetector(
+      onTap: () => _handleBannerNavigation(item),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          // 1. Promotional Background Photo (Preserving original visual quality)
+          Image.asset(
+            item.asset,
+            fit: BoxFit.cover,
+            alignment: Alignment.centerRight,
+            errorBuilder: (_, __, ___) => Container(
+              color: const Color(0xFFE8F5E9),
+              child: const Center(
+                child: Icon(Icons.image_outlined, size: 40, color: Color(0xFF176B3A)),
+              ),
             ),
           ),
-          // Chevron right arrow at the end
-          GestureDetector(
-            onTap: () => ref.read(bottomNavIndexProvider.notifier).set(1),
-            child: Container(
-              margin: const EdgeInsets.only(right: 12),
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xFFE2EBE3), width: 1),
+
+          // 2. Smooth Legibility Gradient Overlay on Left
+          Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+                colors: [
+                  Colors.white.withValues(alpha: 0.94),
+                  Colors.white.withValues(alpha: 0.84),
+                  Colors.white.withValues(alpha: 0.40),
+                  Colors.transparent,
+                ],
+                stops: const [0.0, 0.48, 0.70, 1.0],
               ),
-              child: const Icon(
-                Icons.chevron_right_rounded,
-                size: 20,
-                color: Color(0xFF374151),
-              ),
+            ),
+          ),
+
+          // 3. Banner Content (Main Message + Subtitle + CTA)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // Main Message Title (Forest Green #176B3A)
+                Text(
+                  item.title,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    color: const Color(0xFF176B3A),
+                    height: 1.15,
+                  ),
+                ),
+                const SizedBox(height: 5),
+
+                // Subtitle
+                Text(
+                  item.subtitle,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFF4B5563),
+                  ),
+                ),
+                const SizedBox(height: 12),
+
+                // CTA Button (Shop Now ->)
+                GestureDetector(
+                  onTap: () => _handleBannerNavigation(item),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 7.5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF176B3A),
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF176B3A).withValues(alpha: 0.28),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Shop Now',
+                          style: GoogleFonts.plusJakartaSans(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        const Icon(
+                          Icons.arrow_forward_rounded,
+                          size: 14,
+                          color: Colors.white,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -685,72 +755,12 @@ class _HomePageState extends ConsumerState<HomePage> {
     );
   }
 
-  // ═══════════════════════════════════════════════════════════
-  // 4. HERO BANNER CAROUSEL
-  // ═══════════════════════════════════════════════════════════
-  Widget _buildApprovedHeroBanner() {
-    return Column(
-      children: [
-        Container(
-          margin: const EdgeInsets.symmetric(horizontal: 16),
-          height: 175,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.06),
-                blurRadius: 10,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(18),
-            child: PageView.builder(
-              controller: _bannerController,
-              itemCount: 5,
-              onPageChanged: (page) => setState(() => _currentBannerPage = page),
-              itemBuilder: (context, index) {
-                return GestureDetector(
-                  onTap: () {
-                    _homeScrollController.animateTo(
-                      380,
-                      duration: const Duration(milliseconds: 600),
-                      curve: Curves.fastOutSlowIn,
-                    );
-                  },
-                  child: Image.asset(
-                    'assets/images/home_hero_banner.png',
-                    fit: BoxFit.cover,
-                    width: double.infinity,
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-        const SizedBox(height: 8),
-        // 5 Indicator Dots
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: List.generate(5, (index) {
-            final isActive = index == _currentBannerPage;
-            return AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
-              margin: const EdgeInsets.symmetric(horizontal: 2.5),
-              width: isActive ? 18 : 6,
-              height: 6,
-              decoration: BoxDecoration(
-                color: isActive
-                    ? const Color(0xFF176B3A)
-                    : const Color(0xFFD1D5DB),
-                borderRadius: BorderRadius.circular(3),
-              ),
-            );
-          }),
-        ),
-      ],
-    );
+  void _handleBannerNavigation(_HeroBannerSlideData item) {
+    HapticFeedback.selectionClick();
+    ref.read(selectedCategoryProvider.notifier).set(item.targetCategory);
+    ref.read(selectedSidebarIndexProvider.notifier).set(item.categoryIndex);
+    ref.read(selectedSubcategoryProvider.notifier).set(null);
+    ref.read(bottomNavIndexProvider.notifier).set(1);
   }
 
   // ═══════════════════════════════════════════════════════════
@@ -1407,3 +1417,71 @@ class _CategoryDisplayItem {
     this.networkUrl,
   });
 }
+
+class _HeroBannerSlideData {
+  final int position;
+  final String categoryName;
+  final String title;
+  final String subtitle;
+  final String asset;
+  final String targetCategory;
+  final int categoryIndex;
+
+  const _HeroBannerSlideData({
+    required this.position,
+    required this.categoryName,
+    required this.title,
+    required this.subtitle,
+    required this.asset,
+    required this.targetCategory,
+    required this.categoryIndex,
+  });
+}
+
+const List<_HeroBannerSlideData> _heroBannerSlides = [
+  _HeroBannerSlideData(
+    position: 1,
+    categoryName: 'Fresh produce',
+    title: 'Fresh & Quality\nProducts',
+    subtitle: 'From Africa to Your Home',
+    asset: 'assets/images/hero_fresh_produce.jpg',
+    targetCategory: 'Fruits',
+    categoryIndex: 5,
+  ),
+  _HeroBannerSlideData(
+    position: 2,
+    categoryName: 'Vehicles',
+    title: 'Find Your Next\nVehicle',
+    subtitle: 'Cars, Trucks & Motorbikes',
+    asset: 'assets/images/hero_vehicles.jpg',
+    targetCategory: 'Vehicles',
+    categoryIndex: 0,
+  ),
+  _HeroBannerSlideData(
+    position: 3,
+    categoryName: 'Electronics',
+    title: 'Technology Made\nAccessible',
+    subtitle: 'Smartphones, Laptops & More',
+    asset: 'assets/images/hero_electronics.jpg',
+    targetCategory: 'Electronics',
+    categoryIndex: 3,
+  ),
+  _HeroBannerSlideData(
+    position: 4,
+    categoryName: 'Furniture',
+    title: 'Make Your Home\nBetter',
+    subtitle: 'Modern Furniture & Living',
+    asset: 'assets/images/hero_furniture.jpg',
+    targetCategory: 'Home & Furniture',
+    categoryIndex: 4,
+  ),
+  _HeroBannerSlideData(
+    position: 5,
+    categoryName: 'Property',
+    title: 'Discover Your\nNext Property',
+    subtitle: 'Warehouses, Land & Homes',
+    asset: 'assets/images/hero_property.jpg',
+    targetCategory: 'Property',
+    categoryIndex: 1,
+  ),
+];
