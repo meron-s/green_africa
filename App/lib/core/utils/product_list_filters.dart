@@ -7,6 +7,7 @@ import 'package:ecommerce_app_1/features/home/presentation/providers/price_range
 const marketplaceProductSortOptions = [
   'Newest',
   'Lowest Price',
+  'Highest Price',
   'A-Z',
 ];
 
@@ -59,6 +60,8 @@ List<Product> applyProductListFilter(List<Product> products, String filter) {
   switch (sort) {
     case 'Lowest Price':
       return [...products]..sort((a, b) => a.price.compareTo(b.price));
+    case 'Highest Price':
+      return [...products]..sort((a, b) => b.price.compareTo(a.price));
     case 'Newest':
       return [...products]..sort(_compareNewest);
     case 'A-Z':

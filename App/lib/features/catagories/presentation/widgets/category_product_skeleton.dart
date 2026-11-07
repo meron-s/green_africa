@@ -10,10 +10,13 @@ class CategoryProductListSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 130,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: const Color(0xFFE2EBE3),
+          width: 1,
+        ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.02),
@@ -22,17 +25,17 @@ class CategoryProductListSkeleton extends StatelessWidget {
           ),
         ],
       ),
+      padding: const EdgeInsets.all(10),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Left Image Skeleton
-          Padding(
-            padding: const EdgeInsets.all(8),
-            child: SkeletonBox(
-              width: 95,
-              height: 95,
-              borderRadius: BorderRadius.circular(12),
-            ),
+          SkeletonBox(
+            width: 112,
+            height: 98,
+            borderRadius: BorderRadius.circular(12),
           ),
+          const SizedBox(width: 12),
           // Content Skeleton
           Expanded(
             child: Padding(

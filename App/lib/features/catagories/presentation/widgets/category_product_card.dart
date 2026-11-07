@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:ecommerce_app_1/core/constants/app_colors.dart';
 import 'package:ecommerce_app_1/core/utils/image_helper.dart';
-import 'package:ecommerce_app_1/core/widgets/marketplace_product_card_shell.dart';
 import 'package:ecommerce_app_1/features/saved/presentation/providers/wishlist_provider.dart';
+import 'package:ecommerce_app_1/features/cart/presentation/providers/cart_provider.dart';
 import 'package:ecommerce_app_1/features/home/data/models/product_model.dart';
 import 'package:ecommerce_app_1/l10n/app_localizations.dart';
 import 'package:ecommerce_app_1/features/home/presentation/widgets/product_detail.dart';
@@ -24,153 +23,235 @@ class CategoryProductCard extends ConsumerWidget {
       child: GestureDetector(
         onTap: () => Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => ProductDetailScreen(product: product)),
-        ),
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: const Color(0xFFE2EBE3),
-            width: 1,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.03),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
+          MaterialPageRoute(
+            builder: (_) => ProductDetailScreen(
+              product: product,
+              heroTag: 'cat_${product.id}',
             ),
-          ],
+          ),
         ),
-        child: IntrinsicHeight(
+        child: Container(
+          height: 124,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: const Color(0xFFE2EBE3),
+              width: 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.03),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.all(10),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Image Section
-              Padding(
-                padding: const EdgeInsets.all(8),
-                child: Stack(
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: Container(
-                        width: 95,
-                        height: 95,
-                        color: const Color(0xFFF3F4F6),
-                        child: product.image.isNotEmpty
-                            ? ImageHelper.buildNetworkImage(
-                                imageUrl: product.image,
-                                fit: BoxFit.cover,
-                                width: 95,
-                                height: 95,
-                                cacheWidth: 250,
-                              )
-                            : const Icon(Icons.eco_rounded, color: AppColors.primaryGreen, size: 32),
+              // ── Product Image with Discount Badge ──
+              Stack(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      width: 112,
+                      height: 98,
+                      color: const Color(0xFFF3F4F6),
+                      child: product.image.isNotEmpty
+                          ? ImageHelper.buildNetworkImage(
+                              url: product.image,
+                              fit: BoxFit.cover,
+                              width: 112,
+                              height: 98,
+                              cacheWidth: 320,
+                              cacheHeight: 280,
+                            )
+                          : const Center(
+                              child: Icon(
+                                Icons.image_not_supported_outlined,
+                                color: Color(0xFF9CA3AF),
+                                size: 28,
+                              ),
+                            ),
+                    ),
+                  ),
+                  // Red discount badge on top-left
+                  Positioned(
+                    top: 6,
+                    left: 6,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2.5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFD92332), // Red accent
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                      child: Text(
+                        product.discountPercentage.isNotEmpty
+                            ? '-${product.discountPercentage}'
+                            : (product.oldPrice != null && product.oldPrice! > product.price
+                                ? '-${(((product.oldPrice! - product.price) / product.oldPrice!) * 100).round()}%'
+                                : '-7%'),
+                        style: GoogleFonts.plusJakartaSans(
+                          color: Colors.white,
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
-                    if (product.discountPercentage.isNotEmpty)
-                      Positioned(
-                        top: 4,
-                        left: 4,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                  ),
+                ],
+              ),
+              const SizedBox(width: 12),
+
+              // ── Product Details on the Right ──
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    // Price Area: Old price + Current Forest Green price
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (product.oldPrice != null && product.oldPrice! > product.price)
+                          Text(
+                            '${product.formattedOldPrice} ETB',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 10,
+                              color: const Color(0xFF9CA3AF),
+                              decoration: TextDecoration.lineThrough,
+                            ),
+                          ),
+                        Text(
+                          'ETB ${product.formattedPrice}',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF176B3A), // Forest Green
+                            height: 1.15,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 3),
+
+                    // Product Name (wrapped properly, max 2 lines)
+                    Text(
+                      product.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFF202B25),
+                        height: 1.25,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+
+                    // Category Pill & Action Buttons (Bookmark + Cart)
+                    Row(
+                      children: [
+                        // Category Pill Tag
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFEA580C),
-                            borderRadius: BorderRadius.circular(4),
+                            color: const Color(0xFFF1F7F1),
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(
+                              color: const Color(0xFFE2EBE3),
+                              width: 0.8,
+                            ),
                           ),
                           child: Text(
-                            '-${product.discountPercentage}',
+                            product.category.isNotEmpty ? product.category : 'General',
                             style: GoogleFonts.plusJakartaSans(
-                              color: Colors.white,
-                              fontSize: 8.5,
-                              fontWeight: FontWeight.w800,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF176B3A),
                             ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                      ),
-                  ],
-                ),
-              ),
-              // Content Section
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(4, 10, 12, 10),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      // Price
-                      if (product.oldPrice != null)
-                        Text(
-                          '${product.formattedOldPrice} ETB',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 9,
-                            color: const Color(0xFF9CA3AF),
-                            decoration: TextDecoration.lineThrough,
-                          ),
-                        ),
-                      Text(
-                        'ETB ${product.formattedPrice}',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w800,
-                          color: const Color(0xFF176B3A),
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      // Product Name
-                      Text(
-                        product.name,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: const Color(0xFF1F2937),
-                          height: 1.2,
-                        ),
-                      ),
-                      const SizedBox(height: 5),
-                      // Category & Bookmark row
-                      Row(
-                        children: [
-                          Flexible(
-                            fit: FlexFit.loose,
-                            child: MarketplaceProductCategoryTag(
-                              category: product.category,
-                            ),
-                          ),
-                          const Spacer(),
-                          GestureDetector(
-                            onTap: () {
-                              ref.read(savedProductsProvider.notifier).toggleWishlist(product);
-                              final l10n = AppLocalizations.of(context)!;
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(isSaved ? l10n.removedFromSaved : l10n.addedToSaved),
-                                  duration: const Duration(seconds: 1),
-                                  backgroundColor: AppColors.primaryGreen,
-                                  behavior: SnackBarBehavior.floating,
-                                  margin: const EdgeInsets.all(20),
-                                ),
-                              );
-                            },
+                        const Spacer(),
+
+                        // Wishlist / Bookmark Action
+                        GestureDetector(
+                          onTap: () {
+                            ref.read(savedProductsProvider.notifier).toggleWishlist(product);
+                            final l10n = AppLocalizations.of(context);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(isSaved
+                                    ? (l10n?.removedFromSaved ?? 'Removed from wishlist')
+                                    : (l10n?.addedToSaved ?? 'Saved to wishlist')),
+                                duration: const Duration(seconds: 1),
+                                backgroundColor: const Color(0xFF176B3A),
+                                behavior: SnackBarBehavior.floating,
+                                margin: const EdgeInsets.all(20),
+                              ),
+                            );
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.all(4),
                             child: Icon(
-                              isSaved ? Icons.bookmark_rounded : Icons.bookmark_outline_rounded,
-                              size: 18,
-                              color: isSaved ? const Color(0xFFD97706) : const Color(0xFF9CA3AF),
+                              isSaved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                              size: 20,
+                              color: isSaved ? const Color(0xFF176B3A) : const Color(0xFF6B7280),
                             ),
                           ),
-                        ],
-                      ),
-                    ],
-                  ),
+                        ),
+                        const SizedBox(width: 6),
+
+                        // Shopping Cart Action
+                        GestureDetector(
+                          onTap: () {
+                            ref.read(cartProvider.notifier).addToCart(product, 1);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Added to cart'),
+                                duration: Duration(seconds: 1),
+                                backgroundColor: Color(0xFF176B3A),
+                                behavior: SnackBarBehavior.floating,
+                                margin: EdgeInsets.all(20),
+                              ),
+                            );
+                          },
+                          child: Container(
+                            width: 32,
+                            height: 32,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFE8F5E9),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: const Icon(
+                              Icons.shopping_cart_outlined,
+                              size: 17,
+                              color: Color(0xFF176B3A),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
         ),
       ),
-    ),
     );
   }
 }
