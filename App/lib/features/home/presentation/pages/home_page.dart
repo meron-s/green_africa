@@ -5,7 +5,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:ecommerce_app_1/core/providers/locale_provider.dart';
 import 'package:ecommerce_app_1/core/widgets/language_toggle_button.dart';
 import 'package:ecommerce_app_1/core/localization/category_localizer.dart';
-import 'package:ecommerce_app_1/core/utils/product_grid_metrics.dart';
 import 'package:ecommerce_app_1/core/utils/image_helper.dart';
 import 'package:ecommerce_app_1/features/catagories/data/models/category_model.dart';
 import 'package:ecommerce_app_1/features/catagories/presentation/pages/category_page.dart';
@@ -209,6 +208,12 @@ class _HomePageState extends ConsumerState<HomePage> {
     final cartItems = ref.watch(cartProvider);
     final cartCount = cartItems.length;
 
+    final moreProducts = (selectedCategory == 'All' || selectedCategory.isEmpty)
+        ? (filteredProducts.length > 3
+            ? filteredProducts.sublist(3)
+            : filteredProducts)
+        : filteredProducts;
+
     return RefreshIndicator(
       onRefresh: _refreshHome,
       color: const Color(0xFF15803D),
@@ -269,61 +274,93 @@ class _HomePageState extends ConsumerState<HomePage> {
             child: _buildPopularProductsSection(filteredProducts, productsAsync),
           ),
 
-          // ── 7. More Products Grid (Feed) ──
-          if (filteredProducts.length > 3) ...[
+          // ── 7. More to Explore Section (Header) ──
+          SliverToBoxAdapter(
+            child: _buildMoreToExploreHeader(),
+          ),
+
+          // Category Filters for More to Explore
+          SliverToBoxAdapter(
+            child: _buildMoreToExploreCategoryChips(
+              categoriesAsync.value ?? [],
+              selectedCategory,
+            ),
+          ),
+
+          // Responsive Product Grid
+          if (moreProducts.isEmpty)
             SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-                child: Row(
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
+                alignment: Alignment.center,
+                child: Column(
                   children: [
-                    Container(
-                      width: 4,
-                      height: 18,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF15803D),
-                        borderRadius: BorderRadius.circular(2),
+                    const Icon(
+                      Icons.inventory_2_outlined,
+                      size: 48,
+                      color: Color(0xFF9CA3AF),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'No products found in this category',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: const Color(0xFF6B7280),
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'More to Explore',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        color: const Color(0xFF111827),
+                    const SizedBox(height: 14),
+                    TextButton(
+                      onPressed: () {
+                        ref.read(selectedCategoryProvider.notifier).set('All');
+                      },
+                      style: TextButton.styleFrom(
+                        backgroundColor: const Color(0xFFE8F5E9),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      child: Text(
+                        'View All Products',
+                        style: GoogleFonts.plusJakartaSans(
+                          color: const Color(0xFF15803D),
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-            ),
+            )
+          else
             SliverPadding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: ProductGridMetrics.horizontalPadding,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               sliver: SliverGrid(
                 delegate: SliverChildBuilderDelegate(
                   (context, index) {
-                    final product = filteredProducts[index + 3];
+                    final product = moreProducts[index];
                     return ProductCard(
                       product: product,
-                      heroTag: 'feed_${product.id}',
+                      heroTag: 'feed_${product.id}_$index',
                     );
                   },
-                  childCount: (filteredProducts.length - 3)
-                      .clamp(0, _homeVisibleCount),
+                  childCount: moreProducts.length.clamp(0, _homeVisibleCount),
                 ),
-                gridDelegate: ProductGridMetrics.delegate(
-                  context,
-                  reservedTop: 0,
-                  reservedBottom: 0,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: _getGridCrossAxisCount(context),
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 14,
+                  childAspectRatio: _getGridChildAspectRatio(context),
                 ),
               ),
             ),
-          ],
 
           const SliverToBoxAdapter(
-            child: SizedBox(height: 90),
+            child: SizedBox(height: 100),
           ),
         ],
       ),
@@ -1144,6 +1181,200 @@ class _HomePageState extends ConsumerState<HomePage> {
         ),
       ),
     );
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // 7. MORE TO EXPLORE SECTION (Header + Filters + Responsive Grid)
+  // ═══════════════════════════════════════════════════════════
+  Widget _buildMoreToExploreHeader() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 4,
+                height: 20,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF15803D),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                'More to Explore',
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  color: const Color(0xFF111827),
+                  letterSpacing: -0.3,
+                ),
+              ),
+            ],
+          ),
+          GestureDetector(
+            onTap: () => ref.read(bottomNavIndexProvider.notifier).set(1),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'See All',
+                  style: GoogleFonts.plusJakartaSans(
+                    color: const Color(0xFF15803D),
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13.5,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                const Icon(
+                  Icons.arrow_forward_rounded,
+                  size: 15,
+                  color: Color(0xFF15803D),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMoreToExploreCategoryChips(
+    List<CategoryModel> categories,
+    String selectedCategory,
+  ) {
+    final chipList = <String>['All'];
+    for (final c in categories) {
+      final title = c.title.trim();
+      if (title.isNotEmpty && !chipList.contains(title)) {
+        chipList.add(title);
+      }
+    }
+    // Standard categories fallback if empty or missing common ones
+    final defaults = [
+      'Agriculture',
+      'Home & Furniture',
+      'Electronics',
+      'Fruits',
+      'Vehicles',
+      'Property'
+    ];
+    for (final def in defaults) {
+      if (!chipList.contains(def)) {
+        chipList.add(def);
+      }
+    }
+
+    return Container(
+      height: 38,
+      margin: const EdgeInsets.only(bottom: 14),
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        itemCount: chipList.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          final catName = chipList[index];
+          final isSelected = (catName == 'All' &&
+                  (selectedCategory == 'All' || selectedCategory.isEmpty)) ||
+              selectedCategory.trim().toLowerCase() ==
+                  catName.trim().toLowerCase();
+
+          return GestureDetector(
+            onTap: () {
+              ref.read(selectedCategoryProvider.notifier).set(catName);
+              setState(() => _homeVisibleCount = 10);
+            },
+            child: Container(
+              padding: EdgeInsets.symmetric(
+                horizontal: catName == 'All' ? 18 : 14,
+                vertical: 7,
+              ),
+              decoration: BoxDecoration(
+                color: isSelected ? const Color(0xFF15803D) : Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: isSelected
+                    ? null
+                    : Border.all(
+                        color: const Color(0xFFE5E7EB),
+                        width: 1,
+                      ),
+                boxShadow: isSelected
+                    ? [
+                        BoxShadow(
+                          color: const Color(0xFF15803D).withValues(alpha: 0.25),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
+                        )
+                      ]
+                    : null,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (catName != 'All') ...[
+                    _getCategoryChipIcon(catName, isSelected),
+                    const SizedBox(width: 6),
+                  ],
+                  Text(
+                    catName == 'All' ? 'All' : context.trCategory(catName),
+                    style: GoogleFonts.plusJakartaSans(
+                      color: isSelected ? Colors.white : const Color(0xFF374151),
+                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                      fontSize: 12.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _getCategoryChipIcon(String name, bool isSelected) {
+    final lower = name.toLowerCase();
+    IconData iconData;
+    if (lower.contains('agri')) {
+      iconData = Icons.eco_outlined;
+    } else if (lower.contains('furn') || lower.contains('home')) {
+      iconData = Icons.chair_outlined;
+    } else if (lower.contains('elect')) {
+      iconData = Icons.devices_outlined;
+    } else if (lower.contains('fruit')) {
+      iconData = Icons.apple_outlined;
+    } else if (lower.contains('vehic')) {
+      iconData = Icons.directions_car_outlined;
+    } else if (lower.contains('prop')) {
+      iconData = Icons.apartment_outlined;
+    } else {
+      iconData = Icons.category_outlined;
+    }
+    return Icon(
+      iconData,
+      size: 15,
+      color: isSelected ? Colors.white : const Color(0xFF15803D),
+    );
+  }
+
+  int _getGridCrossAxisCount(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+    if (width >= 1200) return 5;
+    if (width >= 900) return 4;
+    if (width >= 600) return 3;
+    return 2;
+  }
+
+  double _getGridChildAspectRatio(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+    if (width >= 1200) return 0.76;
+    if (width >= 900) return 0.74;
+    if (width >= 600) return 0.72;
+    return 0.70;
   }
 }
 
