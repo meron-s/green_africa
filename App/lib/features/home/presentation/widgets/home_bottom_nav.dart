@@ -35,7 +35,7 @@ class CustomBottomNavBar extends ConsumerWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         border: const Border(
-          top: BorderSide(color: Color(0xFFE5E7EB), width: 1.0),
+          top: BorderSide(color: Color(0xFFE2EBE3), width: 1.0),
         ),
         boxShadow: [
           BoxShadow(
@@ -99,7 +99,7 @@ class CustomBottomNavBar extends ConsumerWidget {
     required bool isSelected,
     int badge = 0,
   }) {
-    const activeColor = Color(0xFF15803D);
+    const activeColor = Color(0xFF176B3A);
     const inactiveColor = Color(0xFF6B7280);
 
     return Expanded(

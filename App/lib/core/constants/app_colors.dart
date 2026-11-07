@@ -10,18 +10,18 @@ class AppColors {
 
   // ── Primary Brand Greens ──
   static const Color primaryGreen = Color(
-    0xFF0B4A2D,
-  ); // Deep forest green (primary)
-  static const Color primaryGreenDark = Color(0xFF073D22); // Darkest green
+    0xFF176B3A,
+  ); // Forest Green (primary brand color)
+  static const Color primaryGreenDark = Color(0xFF0E4624); // Darkest forest green
   static const Color accentGreen = Color(
-    0xFF1B7A4A,
-  ); // Vibrant mid-green (accent)
+    0xFF176B3A,
+  ); // Forest Green (accent)
   static const Color greenSoft = Color(
     0xFFEDF5EF,
   ); // Soft green tint (hover/chip bg)
   static const Color greenSubmenu = Color(
-    0xFFF3F7F4,
-  ); // Pale sage (submenu/card bg)
+    0xFFF1F7F1,
+  ); // Soft natural green (submenu/card bg)
 
   // ── Emerald Scale (kept for fine-grain usage) ──
   static const Color emerald50 = Color(0xFFECFDF5);
@@ -34,21 +34,21 @@ class AppColors {
 
   // ── Neutral Surfaces (green-tinted) ──
   static const Color greenWhite = Color(
-    0xFFFAFCFA,
-  ); // Off-white with green tint (scaffold)
+    0xFFF1F7F1,
+  ); // Soft Natural Green #F1F7F1 (main background)
   /// Header / logo tile background — sampled directly from [assets/images/icon.png] surround.
   static const Color logoHeaderBackground = Color(0xFFD5C6B6);
   /// Subtle divider border tailored for [logoHeaderBackground].
   static const Color logoHeaderBorder = Color(0xFFC4B3A2);
   /// Home / Categories scroll canvas (scaffold + category blocks).
-  static const Color marketplaceCanvas = Color(0xFFF4F6F8);
-  static const Color borderLight = Color(0xFFE2E8E5); // Light border
-  static const Color borderSoft = Color(0xFFE8ECE9); // Softer border
+  static const Color marketplaceCanvas = Color(0xFFF1F7F1); // Soft Natural Green #F1F7F1
+  static const Color borderLight = Color(0xFFE2EBE3); // Subtle Green #E2EBE3 (card border)
+  static const Color borderSoft = Color(0xFFE2EBE3); // Subtle Green #E2EBE3
 
   // ── Slate (legacy compat — still used for some neutrals) ──
-  static const Color slate50 = Color(0xFFFAFCFA); // Remapped to greenWhite
-  static const Color slate100 = Color(0xFFF3F7F4); // Remapped to greenSubmenu
-  static const Color slate200 = Color(0xFFE2E8E5); // Remapped to borderLight
+  static const Color slate50 = Color(0xFFF1F7F1); // Remapped to Soft Natural Green
+  static const Color slate100 = Color(0xFFE8F1E9); // Remapped to pale sage
+  static const Color slate200 = Color(0xFFE2EBE3); // Remapped to borderLight (Subtle Green)
   static const Color slate300 = Color(0xFFCBD5E1);
   static const Color slate400 = Color(0xFF94A3B8);
   static const Color slate500 = Color(0xFF7A8F82); // Remapped to muted sage

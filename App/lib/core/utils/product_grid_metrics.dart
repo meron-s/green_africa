@@ -62,21 +62,23 @@ class ProductGridMetrics {
   }
 }
 
-/// Marketplace listing card colors (reference-style: green price, orange accent).
+/// Marketplace listing card colors (Forest Green price, pure white card, subtle green border).
 class MarketplaceProductUi {
   MarketplaceProductUi._();
 
-  static const Color priceGreen = Color(0xFF1B7A4A);
+  static const Color priceGreen = Color(0xFF176B3A); // Forest Green #176B3A
   static const Color accentOrange = Color(0xFFEA580C);
   static const Color titleColor = Color(0xFF111827);
   static const Color metaColor = Color(0xFF6B7280);
-  static const Color cardBackground = Colors.white;
-  static const double cardRadius = 10;
-  static const double imageRadius = 10;
+  static const Color cardBackground = Colors.white; // Pure White #FFFFFF
+  static const Color cardBorder = Color(0xFFE2EBE3); // Subtle Green #E2EBE3
+  static const double cardRadius = 16;
+  static const double imageRadius = 16;
 
   static BoxDecoration cardDecoration = BoxDecoration(
     color: cardBackground,
     borderRadius: BorderRadius.circular(cardRadius),
+    border: Border.all(color: cardBorder, width: 1),
     boxShadow: [
       BoxShadow(
         color: Colors.black.withValues(alpha: 0.04),

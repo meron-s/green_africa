@@ -33,8 +33,8 @@ class ProductCard extends ConsumerWidget {
             color: Colors.white,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: const Color(0xFFE5E7EB),
-              width: 0.8,
+              color: const Color(0xFFE2EBE3),
+              width: 1,
             ),
             boxShadow: [
               BoxShadow(
@@ -72,7 +72,7 @@ class ProductCard extends ConsumerWidget {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3.5),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF15803D),
+                            color: const Color(0xFF176B3A),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
@@ -103,7 +103,7 @@ class ProductCard extends ConsumerWidget {
                                     ? (l10n?.removedFromSaved ?? 'Removed from wishlist')
                                     : (l10n?.addedToSaved ?? 'Saved to wishlist')),
                                 duration: const Duration(seconds: 1),
-                                backgroundColor: const Color(0xFF15803D),
+                                backgroundColor: const Color(0xFF176B3A),
                                 behavior: SnackBarBehavior.floating,
                                 margin: const EdgeInsets.all(20),
                               ),
@@ -186,7 +186,7 @@ class ProductCard extends ConsumerWidget {
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 13.5,
                                   fontWeight: FontWeight.w800,
-                                  color: const Color(0xFF15803D),
+                                  color: const Color(0xFF176B3A),
                                   height: 1.15,
                                 ),
                                 maxLines: 1,
@@ -203,7 +203,7 @@ class ProductCard extends ConsumerWidget {
                               const SnackBar(
                                 content: Text('Added to cart'),
                                 duration: Duration(seconds: 1),
-                                backgroundColor: Color(0xFF15803D),
+                                backgroundColor: Color(0xFF176B3A),
                                 behavior: SnackBarBehavior.floating,
                                 margin: EdgeInsets.all(20),
                               ),
@@ -219,7 +219,7 @@ class ProductCard extends ConsumerWidget {
                             child: const Icon(
                               Icons.shopping_cart_outlined,
                               size: 17,
-                              color: Color(0xFF15803D),
+                              color: Color(0xFF176B3A),
                             ),
                           ),
                         ),

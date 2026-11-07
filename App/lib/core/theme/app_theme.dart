@@ -57,7 +57,7 @@ class AppTheme {
     // ── Input Fields ──
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: AppColors.greenWhite,
+      fillColor: Colors.white,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),

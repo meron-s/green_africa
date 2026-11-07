@@ -24,7 +24,7 @@ class CartScreen extends ConsumerWidget {
       0, (sum, item) => sum + (item.price * item.quantity),
     );
 
-    const Color farmGreen = Color(0xFF1B5E20);
+    const Color farmGreen = Color(0xFF176B3A);
 
     if (!isLoggedIn) {
       return const Scaffold(
@@ -35,7 +35,7 @@ class CartScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
+      backgroundColor: const Color(0xFFF1F7F1),
       appBar: AppBar(
         title: Text(
           l10n.myCart,
@@ -91,6 +91,7 @@ class CartScreen extends ConsumerWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
+        border: const Border(top: BorderSide(color: Color(0xFFE2EBE3), width: 1)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.05),
@@ -187,6 +188,7 @@ class CartScreen extends ConsumerWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFE2EBE3), width: 1),
         boxShadow: [
           BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 10, offset: const Offset(0, 4)),
         ],

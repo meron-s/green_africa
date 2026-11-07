@@ -128,7 +128,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     final bottomNavVisible = ref.watch(bottomNavVisibleProvider);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFF1F7F1),
       appBar: null,
       body: MarketplaceScrollBottomNavListener(
         child: Stack(
@@ -180,11 +180,11 @@ class _HomePageState extends ConsumerState<HomePage> {
           width: 44,
           height: 44,
           decoration: BoxDecoration(
-            color: const Color(0xFF15803D),
+            color: const Color(0xFF176B3A),
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF15803D).withValues(alpha: 0.35),
+                color: const Color(0xFF176B3A).withValues(alpha: 0.35),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               ),
@@ -216,7 +216,7 @@ class _HomePageState extends ConsumerState<HomePage> {
 
     return RefreshIndicator(
       onRefresh: _refreshHome,
-      color: const Color(0xFF15803D),
+      color: const Color(0xFF176B3A),
       backgroundColor: Colors.white,
       child: CustomScrollView(
         controller: _homeScrollController,
@@ -260,7 +260,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                     height: 24,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: Color(0xFF15803D),
+                      color: Color(0xFF176B3A),
                     ),
                   ),
                 ),
@@ -327,7 +327,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                       child: Text(
                         'View All Products',
                         style: GoogleFonts.plusJakartaSans(
-                          color: const Color(0xFF15803D),
+                          color: const Color(0xFF176B3A),
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -378,7 +378,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     );
 
     return Container(
-      color: Colors.white,
+      color: const Color(0xFFF1F7F1),
       padding: EdgeInsets.fromLTRB(
         16,
         MediaQuery.paddingOf(context).top + 6,
@@ -402,9 +402,9 @@ class _HomePageState extends ConsumerState<HomePage> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
-                color: const Color(0xFFE8F5E9),
+                color: Colors.white,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFFD1FAE5), width: 1),
+                border: Border.all(color: const Color(0xFFE2EBE3), width: 1),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -412,13 +412,13 @@ class _HomePageState extends ConsumerState<HomePage> {
                   const Icon(
                     Icons.language_rounded,
                     size: 15,
-                    color: Color(0xFF15803D),
+                    color: Color(0xFF176B3A),
                   ),
                   const SizedBox(width: 4),
                   Text(
                     activeLang.shortCode,
                     style: GoogleFonts.plusJakartaSans(
-                      color: const Color(0xFF15803D),
+                      color: const Color(0xFF176B3A),
                       fontWeight: FontWeight.w700,
                       fontSize: 12.5,
                     ),
@@ -427,7 +427,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                   const Icon(
                     Icons.keyboard_arrow_down_rounded,
                     size: 16,
-                    color: Color(0xFF15803D),
+                    color: Color(0xFF176B3A),
                   ),
                 ],
               ),
@@ -451,7 +451,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 const Icon(
                   Icons.shopping_cart_outlined,
                   size: 24,
-                  color: Color(0xFF15803D),
+                  color: Color(0xFF176B3A),
                 ),
                 if (cartCount > 0)
                   Positioned(
@@ -492,7 +492,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                   content: Text('No new notifications'),
                   duration: Duration(seconds: 1),
                   behavior: SnackBarBehavior.floating,
-                  backgroundColor: Color(0xFF15803D),
+                  backgroundColor: Color(0xFF176B3A),
                   margin: EdgeInsets.all(20),
                 ),
               );
@@ -500,7 +500,7 @@ class _HomePageState extends ConsumerState<HomePage> {
             child: const Icon(
               Icons.notifications_none_rounded,
               size: 25,
-              color: Color(0xFF15803D),
+              color: Color(0xFF176B3A),
             ),
           ),
         ],
@@ -516,8 +516,19 @@ class _HomePageState extends ConsumerState<HomePage> {
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 10),
       height: 44,
       decoration: BoxDecoration(
-        color: const Color(0xFFF3F4F6),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: const Color(0xFFE2EBE3),
+          width: 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Row(
         children: [
@@ -626,9 +637,15 @@ class _HomePageState extends ConsumerState<HomePage> {
                     ),
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? const Color(0xFF15803D)
-                          : const Color(0xFFF3F4F6),
+                          ? const Color(0xFF176B3A)
+                          : Colors.white,
                       borderRadius: BorderRadius.circular(20),
+                      border: isSelected
+                          ? null
+                          : Border.all(
+                              color: const Color(0xFFE2EBE3),
+                              width: 1,
+                            ),
                     ),
                     alignment: Alignment.center,
                     child: Text(
@@ -651,9 +668,10 @@ class _HomePageState extends ConsumerState<HomePage> {
             child: Container(
               margin: const EdgeInsets.only(right: 12),
               padding: const EdgeInsets.all(6),
-              decoration: const BoxDecoration(
-                color: Color(0xFFF3F4F6),
+              decoration: BoxDecoration(
+                color: Colors.white,
                 shape: BoxShape.circle,
+                border: Border.all(color: const Color(0xFFE2EBE3), width: 1),
               ),
               child: const Icon(
                 Icons.chevron_right_rounded,
@@ -724,7 +742,7 @@ class _HomePageState extends ConsumerState<HomePage> {
               height: 6,
               decoration: BoxDecoration(
                 color: isActive
-                    ? const Color(0xFF15803D)
+                    ? const Color(0xFF176B3A)
                     : const Color(0xFFD1D5DB),
                 borderRadius: BorderRadius.circular(3),
               ),
@@ -790,7 +808,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                     width: 4,
                     height: 18,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF15803D),
+                      color: const Color(0xFF176B3A),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -812,7 +830,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                     Text(
                       'See All',
                       style: GoogleFonts.plusJakartaSans(
-                        color: const Color(0xFF15803D),
+                        color: const Color(0xFF176B3A),
                         fontWeight: FontWeight.w700,
                         fontSize: 13,
                       ),
@@ -821,7 +839,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                     const Icon(
                       Icons.arrow_forward_rounded,
                       size: 15,
-                      color: Color(0xFF15803D),
+                      color: Color(0xFF176B3A),
                     ),
                   ],
                 ),
@@ -849,8 +867,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: const Color(0xFFE5E7EB),
-                      width: 0.8,
+                      color: const Color(0xFFE2EBE3),
+                      width: 1,
                     ),
                     boxShadow: [
                       BoxShadow(
@@ -941,7 +959,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 width: 4,
                 height: 18,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF15803D),
+                  color: const Color(0xFF176B3A),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -994,8 +1012,8 @@ class _HomePageState extends ConsumerState<HomePage> {
           color: Colors.white,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: const Color(0xFFE5E7EB),
-            width: 0.8,
+            color: const Color(0xFFE2EBE3),
+            width: 1,
           ),
           boxShadow: [
             BoxShadow(
@@ -1032,7 +1050,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                       vertical: 3,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF15803D),
+                      color: const Color(0xFF176B3A),
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
@@ -1063,7 +1081,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                               ? (l10n?.removedFromSaved ?? 'Removed from wishlist')
                               : (l10n?.addedToSaved ?? 'Saved to wishlist')),
                           duration: const Duration(seconds: 1),
-                          backgroundColor: const Color(0xFF15803D),
+                          backgroundColor: const Color(0xFF176B3A),
                           behavior: SnackBarBehavior.floating,
                           margin: const EdgeInsets.all(20),
                         ),
@@ -1137,7 +1155,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w800,
-                                color: const Color(0xFF15803D),
+                                color: const Color(0xFF176B3A),
                                 height: 1.1,
                               ),
                             ),
@@ -1152,7 +1170,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                             const SnackBar(
                               content: Text('Added to cart'),
                               duration: Duration(seconds: 1),
-                              backgroundColor: Color(0xFF15803D),
+                              backgroundColor: Color(0xFF176B3A),
                               behavior: SnackBarBehavior.floating,
                               margin: EdgeInsets.all(20),
                             ),
@@ -1168,7 +1186,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                           child: const Icon(
                             Icons.shopping_cart_outlined,
                             size: 17,
-                            color: Color(0xFF15803D),
+                            color: Color(0xFF176B3A),
                           ),
                         ),
                       ),
@@ -1199,7 +1217,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 width: 4,
                 height: 20,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF15803D),
+                  color: const Color(0xFF176B3A),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -1223,7 +1241,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 Text(
                   'See All',
                   style: GoogleFonts.plusJakartaSans(
-                    color: const Color(0xFF15803D),
+                    color: const Color(0xFF176B3A),
                     fontWeight: FontWeight.w700,
                     fontSize: 13.5,
                   ),
@@ -1232,7 +1250,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 const Icon(
                   Icons.arrow_forward_rounded,
                   size: 15,
-                  color: Color(0xFF15803D),
+                  color: Color(0xFF176B3A),
                 ),
               ],
             ),
@@ -1294,7 +1312,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 vertical: 7,
               ),
               decoration: BoxDecoration(
-                color: isSelected ? const Color(0xFF15803D) : Colors.white,
+                color: isSelected ? const Color(0xFF176B3A) : Colors.white,
                 borderRadius: BorderRadius.circular(20),
                 border: isSelected
                     ? null
@@ -1305,7 +1323,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 boxShadow: isSelected
                     ? [
                         BoxShadow(
-                          color: const Color(0xFF15803D).withValues(alpha: 0.25),
+                          color: const Color(0xFF176B3A).withValues(alpha: 0.25),
                           blurRadius: 6,
                           offset: const Offset(0, 2),
                         )
@@ -1357,7 +1375,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     return Icon(
       iconData,
       size: 15,
-      color: isSelected ? Colors.white : const Color(0xFF15803D),
+      color: isSelected ? Colors.white : const Color(0xFF176B3A),
     );
   }
 

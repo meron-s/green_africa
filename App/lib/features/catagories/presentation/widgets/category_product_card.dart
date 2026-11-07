@@ -31,7 +31,7 @@ class CategoryProductCard extends ConsumerWidget {
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: const Color(0xFFE5E7EB),
+            color: const Color(0xFFE2EBE3),
             width: 1,
           ),
           boxShadow: [
@@ -113,7 +113,7 @@ class CategoryProductCard extends ConsumerWidget {
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w800,
-                          color: const Color(0xFF1B6B48),
+                          color: const Color(0xFF176B3A),
                         ),
                       ),
                       const SizedBox(height: 3),

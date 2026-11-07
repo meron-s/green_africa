@@ -648,7 +648,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.green.shade200, width: 2),
+                border: Border.all(color: const Color(0xFFE2EBE3), width: 1.5),
               ),
               child: Icon(
                 isSaved ? Icons.favorite_rounded : Icons.favorite_border_rounded,

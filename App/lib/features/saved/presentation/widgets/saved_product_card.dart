@@ -38,6 +38,7 @@ class SavedProductCard extends ConsumerWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: AppColors.borderLight, width: 1),
           boxShadow: [
             BoxShadow(
               color: AppColors.slate200.withValues(alpha: 0.6),
