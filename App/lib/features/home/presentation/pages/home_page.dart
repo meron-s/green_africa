@@ -13,7 +13,6 @@ import 'package:ecommerce_app_1/features/catagories/presentation/providers/categ
 import 'package:ecommerce_app_1/features/cart/presentation/providers/cart_provider.dart';
 import 'package:ecommerce_app_1/features/cart/presentation/screens/cart_gatekeeper_screen.dart';
 import 'package:ecommerce_app_1/features/chat/presentation/screens/chat_gatekeeper_screen.dart';
-import 'package:ecommerce_app_1/features/profile/presentation/screens/about_screen.dart';
 import 'package:ecommerce_app_1/features/profile/presentation/screens/auth_gatekeeper_screen.dart';
 import 'package:ecommerce_app_1/features/saved/presentation/screens/saved_screen.dart';
 import 'package:ecommerce_app_1/features/saved/presentation/providers/wishlist_provider.dart';
@@ -270,12 +269,7 @@ class _HomePageState extends ConsumerState<HomePage> {
             child: _buildPopularProductsSection(filteredProducts, productsAsync),
           ),
 
-          // ── 7. Green Africa Farm Bottom Banner ──
-          SliverToBoxAdapter(
-            child: _buildGreenAfricaFooterBanner(),
-          ),
-
-          // ── 8. More Products Grid (Feed) ──
+          // ── 7. More Products Grid (Feed) ──
           if (filteredProducts.length > 3) ...[
             SliverToBoxAdapter(
               child: Padding(
@@ -1147,42 +1141,6 @@ class _HomePageState extends ConsumerState<HomePage> {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  // ═══════════════════════════════════════════════════════════
-  // 7. GREEN AFRICA FARM FOOTER BANNER
-  // ═══════════════════════════════════════════════════════════
-  Widget _buildGreenAfricaFooterBanner() {
-    return GestureDetector(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const AboutScreen()),
-        );
-      },
-      child: Container(
-        margin: const EdgeInsets.fromLTRB(16, 18, 16, 16),
-        height: 76,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: Image.asset(
-            'assets/images/home_footer_banner.png',
-            fit: BoxFit.cover,
-            width: double.infinity,
-          ),
         ),
       ),
     );
