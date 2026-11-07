@@ -1,0 +1,479 @@
+@import "./styles/customTable.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+   margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.trigger {
+  padding: 0 24px;
+  font-size: 18px;
+  line-height: 64px;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.trigger:hover {
+  color: #1890ff;
+}
+
+.logo {
+  height: 32px;
+  margin: 16px;
+  background: rgba(255, 255, 255, 0.3);
+}
+.ant-layout {
+  min-height: 100vh;
+}
+.ant-layout-sider {
+  flex: 0 0 250px !important;
+  max-width: 250px !important;
+  min-width: 250px !important;
+  width: 250px !important;
+}
+.ant-layout-sider-collapsed {
+  flex: 0 0 80px !important;
+  max-width: 80px !important;
+  min-width: 80px !important;
+  width: 80px !important;
+}
+.sm-logo {
+  display: none;
+}
+
+.ant-layout-sider-collapsed .sm-logo {
+  display: block;
+}
+.ant-layout-sider-collapsed .lg-logo {
+  display: none;
+}
+.logo {
+  background-color: #ffd333;
+  margin: 0;
+  height: 64px;
+}
+main {
+  height: 85vh;
+  overflow-y: scroll;
+  background-color: transparent !important;
+}
+main::-webkit-scrollbar {
+  width: 0px;
+}
+.ant-menu-title-content {
+  font-size: 16px;
+}
+.ant-layout-header h5 {
+  line-height: 20px;
+  font-size: 14px;
+}
+.ant-layout-header p {
+  line-height: 20px;
+  font-size: 13px;
+}
+.ant-layout-header div .badge {
+  top: 16px;
+  right: -6px;
+}
+.error {
+  color: red;
+  font-size: 14px;
+}
+
+.data-skeleton {
+  overflow: hidden;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.data-skeleton__row {
+  display: grid;
+  align-items: center;
+  gap: 20px;
+  min-width: 680px;
+  padding: 16px 20px;
+  background: #ffffff;
+  border-radius: 14px;
+  border: 1px solid #f1f5f9;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.02);
+}
+
+.data-skeleton__row--header {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding-block: 8px;
+}
+
+.data-skeleton .ant-skeleton-input {
+  min-width: 36px;
+  height: 16px !important;
+  border-radius: 6px !important;
+}
+
+.skeleton-card-grid,
+.skeleton-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 24px;
+}
+
+.skeleton-card,
+.skeleton-chart,
+.page-skeleton {
+  border: 1px solid #f0f0f0;
+  border-radius: 14px;
+  background: #fff;
+  padding: 24px;
+}
+
+.skeleton-chart {
+  margin-top: 24px;
+  min-height: 320px;
+}
+
+.page-skeleton {
+  min-height: 250px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ant-skeleton.ant-skeleton-active .ant-skeleton-content .ant-skeleton-title,
+  .ant-skeleton.ant-skeleton-active .ant-skeleton-content .ant-skeleton-paragraph > li,
+  .ant-skeleton.ant-skeleton-active .ant-skeleton-avatar,
+  .ant-skeleton.ant-skeleton-active .ant-skeleton-button,
+  .ant-skeleton.ant-skeleton-active .ant-skeleton-image,
+  .ant-skeleton.ant-skeleton-active .ant-skeleton-input {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   MODERN CARD-ROW TABLE DESIGN SYSTEM (Matches User Reference Image)
+   ========================================================================== */
+
+/* 1. Global Ant Design Table Overrides */
+.ant-table-wrapper {
+  clear: both;
+  max-width: 100%;
+}
+
+.ant-table {
+  background: transparent !important;
+  color: #334155 !important;
+  font-size: 15px !important;
+}
+
+.ant-table-container,
+.ant-table-content {
+  background: transparent !important;
+}
+
+/* Force border-separate so each row acts as a standalone card pill */
+.ant-table table {
+  border-collapse: separate !important;
+  border-spacing: 0 12px !important;
+  width: 100% !important;
+  background: transparent !important;
+}
+
+/* Headers: clean, muted gray, no background, no vertical borders */
+.ant-table-thead > tr > th,
+.ant-table-thead > tr > td {
+  background: transparent !important;
+  color: #64748b !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em !important;
+  padding: 8px 20px !important;
+  border: none !important;
+  border-bottom: none !important;
+  white-space: nowrap !important;
+}
+
+.ant-table-thead > tr > th::before {
+  display: none !important; /* Removes Ant Design vertical column lines */
+}
+
+/* Body Rows (Floating rounded white cards) */
+.ant-table-tbody > tr {
+  background: transparent !important;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.025), 0 1px 2px -1px rgba(0, 0, 0, 0.015) !important;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.ant-table-tbody > tr > td {
+  background: #ffffff !important;
+  padding: 16px 20px !important;
+  border: none !important;
+  border-top: 1px solid #f1f5f9 !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+  color: #334155 !important;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  vertical-align: middle !important;
+  transition: background 0.2s ease, border-color 0.2s ease !important;
+}
+
+/* First Column: Rounded left side & darker/bolder key text */
+.ant-table-tbody > tr > td:first-child {
+  border-top-left-radius: 14px !important;
+  border-bottom-left-radius: 14px !important;
+  border-left: 1px solid #f1f5f9 !important;
+  font-weight: 600 !important;
+  color: #0f172a !important;
+}
+
+/* Last Column: Rounded right side */
+.ant-table-tbody > tr > td:last-child {
+  border-top-right-radius: 14px !important;
+  border-bottom-right-radius: 14px !important;
+  border-right: 1px solid #f1f5f9 !important;
+}
+
+/* Hover effect on table rows */
+.ant-table-tbody > tr:hover {
+  transform: translateY(-1.5px) !important;
+  box-shadow: 0 8px 20px -3px rgba(0, 0, 0, 0.06), 0 2px 6px -2px rgba(0, 0, 0, 0.03) !important;
+}
+
+.ant-table-tbody > tr:hover > td {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+
+/* Placeholder / Empty Table Card */
+.ant-table-tbody > tr.ant-table-placeholder > td {
+  border-radius: 14px !important;
+  border: 1px dashed #e2e8f0 !important;
+  background: #ffffff !important;
+  padding: 40px !important;
+  text-align: center !important;
+}
+
+/* 2. Global Native HTML Table Overrides */
+table:not(.ant-table table):not(.legacy-raw-table) {
+  border-collapse: separate !important;
+  border-spacing: 0 12px !important;
+  width: 100% !important;
+  border: none !important;
+  background: transparent !important;
+}
+
+table:not(.ant-table table):not(.legacy-raw-table) thead tr {
+  background: transparent !important;
+  border: none !important;
+}
+
+table:not(.ant-table table):not(.legacy-raw-table) thead th {
+  background: transparent !important;
+  color: #64748b !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em !important;
+  padding: 8px 20px !important;
+  border: none !important;
+  text-align: left !important;
+}
+
+table:not(.ant-table table):not(.legacy-raw-table) tbody tr {
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.025), 0 1px 2px -1px rgba(0, 0, 0, 0.015) !important;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+table:not(.ant-table table):not(.legacy-raw-table) tbody tr:hover {
+  transform: translateY(-1.5px) !important;
+  box-shadow: 0 8px 20px -3px rgba(0, 0, 0, 0.06), 0 2px 6px -2px rgba(0, 0, 0, 0.03) !important;
+}
+
+table:not(.ant-table table):not(.legacy-raw-table) tbody tr td {
+  background: #ffffff !important;
+  padding: 16px 20px !important;
+  border: none !important;
+  border-top: 1px solid #f1f5f9 !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+  color: #334155 !important;
+  font-size: 15px !important;
+  vertical-align: middle !important;
+}
+
+table:not(.ant-table table):not(.legacy-raw-table) tbody tr td:first-child {
+  border-top-left-radius: 14px !important;
+  border-bottom-left-radius: 14px !important;
+  border-left: 1px solid #f1f5f9 !important;
+  font-weight: 600 !important;
+  color: #0f172a !important;
+}
+
+table:not(.ant-table table):not(.legacy-raw-table) tbody tr td:last-child {
+  border-top-right-radius: 14px !important;
+  border-bottom-right-radius: 14px !important;
+  border-right: 1px solid #f1f5f9 !important;
+}
+
+/* 3. Modern Pill Status Badges */
+.badge-status,
+.status-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 6px 16px !important;
+  border-radius: 9999px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em !important;
+  white-space: nowrap !important;
+  line-height: 1.25 !important;
+}
+
+/* Delivered / Approved / Paid / Active / Completed / Success */
+.status-delivered,
+.status-approved,
+.status-active,
+.status-paid,
+.status-completed,
+.status-success,
+.status-open {
+  background-color: #dcfce7 !important;
+  color: #15803d !important;
+}
+
+/* Picked Up / Shipped / In Progress / Processing */
+.status-pickedup,
+.status-shipped,
+.status-processing,
+.status-inprogress,
+.status-purple {
+  background-color: #ede9fe !important;
+  color: #6d28d9 !important;
+}
+
+/* In Transit / Pending / Ordered / Out for Delivery / Warning */
+.status-intransit,
+.status-pending,
+.status-ordered,
+.status-outfordelivery,
+.status-warning {
+  background-color: #fef3c7 !important;
+  color: #2D6A4F !important;
+}
+
+/* Rejected / Cancelled / Closed / Inactive / Danger */
+.status-rejected,
+.status-cancelled,
+.status-closed,
+.status-inactive,
+.status-failed,
+.status-danger {
+  background-color: #ffe4e6 !important;
+  color: #be123c !important;
+}
+
+/* 4. Table Form Controls & Action Buttons */
+.ant-table select,
+table select.form-select,
+.table-select {
+  border-radius: 9999px !important;
+  padding: 7px 14px !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  border: 1px solid #e2e8f0 !important;
+  background-color: #f8fafc !important;
+  color: #334155 !important;
+  cursor: pointer !important;
+  outline: none !important;
+  transition: all 0.2s ease !important;
+}
+
+.ant-table select:focus,
+table select.form-select:focus,
+.table-select:focus {
+  border-color: #94a3b8 !important;
+  background-color: #ffffff !important;
+  box-shadow: 0 0 0 2px rgba(148, 163, 184, 0.2) !important;
+}
+
+/* Action Icons Container */
+.table-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.table-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: #64748b;
+  transition: all 0.2s ease;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.table-action-btn:hover {
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+
+/* 5. Ant Design Pagination */
+.ant-pagination {
+  margin-top: 24px !important;
+  margin-bottom: 24px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+}
+
+.ant-pagination-item {
+  border-radius: 8px !important;
+  border: 1px solid #e2e8f0 !important;
+  background: #ffffff !important;
+  font-weight: 500 !important;
+  font-size: 14px !important;
+  transition: all 0.2s ease !important;
+}
+
+.ant-pagination-item:hover {
+  border-color: #0f172a !important;
+}
+
+.ant-pagination-item-active {
+  background: #0f172a !important;
+  border-color: #0f172a !important;
+}
+
+.ant-pagination-item-active a {
+  color: #ffffff !important;
+}
+
+.ant-pagination-prev .ant-pagination-item-link,
+.ant-pagination-next .ant-pagination-item-link {
+  border-radius: 8px !important;
+  border: 1px solid #e2e8f0 !important;
+  background: #ffffff !important;
+}

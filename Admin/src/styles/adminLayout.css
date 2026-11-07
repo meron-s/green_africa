@@ -1,0 +1,394 @@
+/* ═══════════════════════════════════════════════════════════════════
+   GREEN AFRICA FARM — Admin & SuperAdmin Layout Design System
+   Light sidebar + Green accent + Clean modern dashboard
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* Admin typography and spacing scope */
+.admin-shell {
+  --admin-font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+  --admin-text-xs: 13px;
+  --admin-text-sm: 14.5px;
+  --admin-text-base: 16px;
+  --admin-text-lg: 18px;
+  --admin-text-xl: 21px;
+  --admin-text-2xl: 25px;
+  --admin-text-3xl: 31px;
+  --admin-text-4xl: 38px;
+  --admin-muted: #64748b;
+
+  /* Light sidebar tokens */
+  --sidebar-bg: #FAFCFA;
+  --sidebar-border: #E2E8E5;
+  --sidebar-text: #3D5A4C;
+  --sidebar-text-muted: #7A8F82;
+  --sidebar-hover-bg: #EDF5EF;
+  --sidebar-active-bg: #0B4A2D;
+  --sidebar-active-text: #FFFFFF;
+  --sidebar-icon: #1B7A4A;
+  --sidebar-icon-muted: #5A7D66;
+  --sidebar-submenu-bg: #F3F7F4;
+  --sidebar-accent: #0B4A2D;
+
+  color: #172033;
+  font-family: var(--admin-font-family);
+  font-size: var(--admin-text-base);
+  line-height: 1.55;
+}
+
+.admin-shell .text-xs { font-size: var(--admin-text-xs) !important; line-height: 1.45 !important; }
+.admin-shell .text-sm { font-size: var(--admin-text-sm) !important; line-height: 1.5 !important; }
+.admin-shell .text-base { font-size: var(--admin-text-base) !important; line-height: 1.55 !important; }
+.admin-shell .text-lg { font-size: var(--admin-text-lg) !important; line-height: 1.45 !important; }
+.admin-shell .text-xl { font-size: var(--admin-text-xl) !important; line-height: 1.3 !important; }
+.admin-shell .text-2xl { font-size: var(--admin-text-2xl) !important; line-height: 1.22 !important; }
+.admin-shell .text-3xl { font-size: var(--admin-text-3xl) !important; line-height: 1.15 !important; }
+.admin-shell .text-4xl { font-size: var(--admin-text-4xl) !important; line-height: 1.1 !important; }
+.admin-shell .text-\[9px\] { font-size: 11px !important; line-height: 1.25 !important; }
+.admin-shell .text-\[10px\] { font-size: 12px !important; line-height: 1.25 !important; }
+.admin-shell .text-\[11px\] { font-size: 12.5px !important; line-height: 1.35 !important; }
+
+.admin-shell h1,
+.admin-shell h2,
+.admin-shell h3,
+.admin-shell h4 {
+  color: #111827;
+  font-family: var(--admin-font-family);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.admin-shell h1 { font-size: var(--admin-text-3xl); line-height: 1.15; }
+.admin-shell h2 { font-size: var(--admin-text-2xl); line-height: 1.2; }
+.admin-shell h3 { font-size: var(--admin-text-xl); line-height: 1.3; }
+.admin-shell .title {
+  margin-bottom: 22px !important;
+  color: #111827 !important;
+  font-family: var(--admin-font-family) !important;
+  font-size: var(--admin-text-3xl) !important;
+  font-weight: 800 !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.025em !important;
+}
+
+.admin-shell .sub-title {
+  color: #1f2937 !important;
+  font-family: var(--admin-font-family) !important;
+  font-size: var(--admin-text-2xl) !important;
+  font-weight: 750 !important;
+  line-height: 1.25 !important;
+}
+
+.admin-shell .desc {
+  color: var(--admin-muted) !important;
+  font-family: var(--admin-font-family) !important;
+  font-size: var(--admin-text-base) !important;
+  line-height: 1.55 !important;
+}
+
+.admin-shell p,
+.admin-shell li,
+.admin-shell label,
+.admin-shell .ant-form-item-label > label {
+  font-size: var(--admin-text-base);
+  line-height: 1.55;
+}
+
+.admin-shell .max-w-3xl { max-width: 920px !important; }
+.admin-shell .max-w-4xl { max-width: 1024px !important; }
+.admin-shell .max-w-5xl { max-width: 1120px !important; }
+.admin-shell .max-w-6xl { max-width: 1240px !important; }
+.admin-shell .max-w-7xl { max-width: 1360px !important; }
+
+.admin-shell .site-layout-content {
+  height: auto !important;
+  min-height: calc(100vh - 96px) !important;
+  margin: 18px !important;
+  padding: 30px !important;
+  overflow-x: auto;
+}
+
+.admin-shell input,
+.admin-shell textarea,
+.admin-shell select,
+.admin-shell .ant-input,
+.admin-shell .ant-select-selector,
+.admin-shell .form-control {
+  min-height: 44px;
+  font-size: 15.5px !important;
+  line-height: 1.45 !important;
+}
+
+.admin-shell .ant-btn,
+.admin-shell button {
+  font-size: 14.5px;
+}
+
+.admin-shell .ql-toolbar,
+.admin-shell .ql-container,
+.admin-shell .ql-editor {
+  font-size: 15.5px !important;
+}
+
+.admin-shell .ql-editor {
+  min-height: 150px;
+  line-height: 1.65;
+}
+
+.admin-shell .ant-card,
+.admin-shell .rounded-xl,
+.admin-shell .rounded-2xl {
+  scroll-margin-top: 90px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   LIGHT SIDEBAR — Clean white/green theme
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* Sidebar Container — Light Background */
+.ant-layout-sider {
+  background: var(--sidebar-bg) !important;
+  border-right: 1px solid var(--sidebar-border) !important;
+}
+
+/* ─── Menu: Override dark theme to look light ─── */
+.admin-sidebar-menu.ant-menu-dark,
+.admin-sidebar-menu.ant-menu {
+  background: var(--sidebar-bg) !important;
+  font-family: inherit;
+  color: var(--sidebar-text) !important;
+}
+
+/* Menu Items */
+.admin-sidebar-menu.ant-menu-dark .ant-menu-item,
+.admin-sidebar-menu .ant-menu-item {
+  color: var(--sidebar-text) !important;
+  margin: 3px 10px !important;
+  border-radius: 10px !important;
+  padding-left: 16px !important;
+  height: 44px !important;
+  line-height: 44px !important;
+  transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) !important;
+  font-size: 14px !important;
+  font-weight: 550;
+}
+
+/* Menu Icons — Green */
+.admin-sidebar-menu .anticon,
+.admin-sidebar-menu svg {
+  color: var(--sidebar-icon) !important;
+  font-size: 17px !important;
+  margin-right: 10px !important;
+  transition: all 0.2s ease !important;
+}
+
+/* Hover State — Light green background */
+.admin-sidebar-menu.ant-menu-dark .ant-menu-item:hover,
+.admin-sidebar-menu .ant-menu-item:hover {
+  background: var(--sidebar-hover-bg) !important;
+  color: var(--sidebar-accent) !important;
+}
+
+.admin-sidebar-menu.ant-menu-dark .ant-menu-item:hover svg,
+.admin-sidebar-menu.ant-menu-dark .ant-menu-item:hover .anticon,
+.admin-sidebar-menu .ant-menu-item:hover svg,
+.admin-sidebar-menu .ant-menu-item:hover .anticon {
+  color: var(--sidebar-accent) !important;
+  transform: scale(1.05);
+}
+
+/* Selected / Active Item — Solid deep green */
+.admin-sidebar-menu.ant-menu-dark .ant-menu-item-selected,
+.admin-sidebar-menu .ant-menu-item-selected {
+  background: var(--sidebar-active-bg) !important;
+  color: var(--sidebar-active-text) !important;
+  font-weight: 600 !important;
+  box-shadow: 0 2px 8px rgba(11, 74, 45, 0.2) !important;
+}
+
+.admin-sidebar-menu.ant-menu-dark .ant-menu-item-selected svg,
+.admin-sidebar-menu.ant-menu-dark .ant-menu-item-selected .anticon,
+.admin-sidebar-menu .ant-menu-item-selected svg,
+.admin-sidebar-menu .ant-menu-item-selected .anticon {
+  color: #FFFFFF !important;
+}
+
+.admin-sidebar-menu.ant-menu-dark .ant-menu-item-selected::after,
+.admin-sidebar-menu .ant-menu-item-selected::after {
+  display: none !important;
+}
+
+/* Active item left accent strip — green */
+.admin-sidebar-menu.ant-menu-dark .ant-menu-item-selected::before,
+.admin-sidebar-menu .ant-menu-item-selected::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 55%;
+  background: var(--sidebar-accent);
+  border-radius: 0 3px 3px 0;
+}
+
+/* ─── Submenu Styling ─── */
+.admin-sidebar-menu.ant-menu-dark .ant-menu-submenu-title,
+.admin-sidebar-menu .ant-menu-submenu-title {
+  color: var(--sidebar-text) !important;
+  margin: 3px 10px !important;
+  border-radius: 10px !important;
+  padding-left: 16px !important;
+  height: 44px !important;
+  line-height: 44px !important;
+  transition: all 0.2s ease !important;
+  font-size: 14px !important;
+  font-weight: 550;
+}
+
+/* Submenu open state */
+.admin-sidebar-menu.ant-menu-dark .ant-menu-submenu-open > .ant-menu-submenu-title,
+.admin-sidebar-menu .ant-menu-submenu-open > .ant-menu-submenu-title {
+  border: 1px solid rgba(11, 74, 45, 0.15) !important;
+  background: var(--sidebar-hover-bg) !important;
+  color: var(--sidebar-accent) !important;
+}
+
+.admin-sidebar-menu.ant-menu-dark .ant-menu-submenu-title:hover,
+.admin-sidebar-menu .ant-menu-submenu-title:hover {
+  background: var(--sidebar-hover-bg) !important;
+  color: var(--sidebar-accent) !important;
+}
+
+.admin-sidebar-menu.ant-menu-dark .ant-menu-submenu-title:hover svg,
+.admin-sidebar-menu .ant-menu-submenu-title:hover svg {
+  color: var(--sidebar-accent) !important;
+}
+
+.admin-sidebar-menu.ant-menu-dark .ant-menu-submenu-selected > .ant-menu-submenu-title,
+.admin-sidebar-menu .ant-menu-submenu-selected > .ant-menu-submenu-title {
+  color: var(--sidebar-accent) !important;
+}
+
+/* Submenu Children — Slightly darker light */
+.admin-sidebar-menu.ant-menu-dark .ant-menu-sub,
+.admin-sidebar-menu .ant-menu-sub {
+  background: var(--sidebar-submenu-bg) !important;
+  padding: 4px 0 !important;
+}
+
+.admin-sidebar-menu.ant-menu-dark .ant-menu-sub .ant-menu-item,
+.admin-sidebar-menu .ant-menu-sub .ant-menu-item {
+  padding-left: 36px !important;
+  height: 40px !important;
+  line-height: 40px !important;
+  margin: 2px 10px !important;
+  font-size: 13.5px !important;
+}
+
+.admin-sidebar-menu.ant-menu-dark .ant-menu-sub .ant-menu-item svg,
+.admin-sidebar-menu .ant-menu-sub .ant-menu-item svg {
+  font-size: 15px !important;
+}
+
+/* Submenu arrow */
+.admin-sidebar-menu.ant-menu-dark .ant-menu-submenu-arrow,
+.admin-sidebar-menu .ant-menu-submenu-arrow {
+  color: var(--sidebar-text-muted) !important;
+}
+
+.admin-sidebar-menu.ant-menu-dark .ant-menu-submenu-open > .ant-menu-submenu-title .ant-menu-submenu-arrow,
+.admin-sidebar-menu .ant-menu-submenu-open > .ant-menu-submenu-title .ant-menu-submenu-arrow {
+  color: var(--sidebar-accent) !important;
+}
+
+/* ─── Scrollbar — Light theme ─── */
+.ant-layout-sider::-webkit-scrollbar,
+.ant-layout-sider .ant-layout-sider-children::-webkit-scrollbar {
+  width: 4px;
+}
+
+.ant-layout-sider::-webkit-scrollbar-track,
+.ant-layout-sider .ant-layout-sider-children::-webkit-scrollbar-track {
+  background: var(--sidebar-bg);
+}
+
+.ant-layout-sider::-webkit-scrollbar-thumb,
+.ant-layout-sider .ant-layout-sider-children::-webkit-scrollbar-thumb {
+  background: #c8d6cc;
+  border-radius: 4px;
+}
+
+.ant-layout-sider::-webkit-scrollbar-thumb:hover,
+.ant-layout-sider .ant-layout-sider-children::-webkit-scrollbar-thumb:hover {
+  background: #9bb3a2;
+}
+
+/* Collapsed menu */
+.ant-layout-sider-collapsed .admin-sidebar-menu .ant-menu-item,
+.ant-layout-sider-collapsed .admin-sidebar-menu .ant-menu-submenu-title {
+  padding-left: 0 !important;
+  text-align: center !important;
+}
+
+.ant-layout-sider-collapsed .admin-sidebar-menu .anticon,
+.ant-layout-sider-collapsed .admin-sidebar-menu svg {
+  margin-right: 0 !important;
+}
+
+/* ─── Mobile Drawer — Light theme ─── */
+.mobile-admin-drawer .ant-drawer-content {
+  background: var(--sidebar-bg) !important;
+}
+
+.mobile-admin-drawer .ant-drawer-body {
+  padding: 0 !important;
+  background: var(--sidebar-bg) !important;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow-y: auto !important;
+}
+
+.mobile-admin-drawer .ant-drawer-body::-webkit-scrollbar {
+  width: 4px;
+}
+
+.mobile-admin-drawer .ant-drawer-body::-webkit-scrollbar-thumb {
+  background: #c8d6cc;
+  border-radius: 4px;
+}
+
+/* ─── Mobile responsive tweaks ─── */
+@media (max-width: 991px) {
+  .site-layout-content {
+    margin: 10px 8px !important;
+    padding: 18px 14px !important;
+  }
+
+  .admin-shell {
+    --admin-text-3xl: 28px;
+    --admin-text-4xl: 32px;
+  }
+}
+
+/* Content card polish */
+.admin-shell .site-layout-content {
+  background: #ffffff !important;
+  border: 1px solid #E8ECE9 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.02) !important;
+}
+
+/* Button link color */
+.admin-shell .ant-btn-link {
+  color: #0B4A2D !important;
+}
+.admin-shell .ant-btn-link:hover {
+  color: #1B7A4A !important;
+}
+
+/* ─── Ant menu popup (collapsed tooltip/submenu) light override ─── */
+.ant-menu-dark.ant-menu-inline-collapsed > .ant-menu-item .ant-menu-item-icon + span,
+.ant-menu-dark.ant-menu-inline-collapsed > .ant-menu-submenu > .ant-menu-submenu-title .ant-menu-item-icon + span {
+  color: var(--sidebar-text) !important;
+}

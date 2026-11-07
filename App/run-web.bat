@@ -1,0 +1,3 @@
+@echo off
+echo Starting Flutter App on fixed Web Port 3000 for Google OAuth...
+flutter run -d chrome --web-port 3000

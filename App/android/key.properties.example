@@ -1,0 +1,11 @@
+# Keystore credentials for Android release signing
+# Store your actual upload-keystore.jks either in android/app/ or android/
+# DO NOT commit the actual key.properties or keystore to source control
+
+storePassword=YOUR_STORE_PASSWORD
+keyPassword=YOUR_KEY_PASSWORD
+keyAlias=upload
+# If upload-keystore.jks is placed in android/app/ directory:
+storeFile=upload-keystore.jks
+# Or if placed in android/ directory:
+# storeFile=../upload-keystore.jks

@@ -1,0 +1,189 @@
+/* Custom Table Styling - Green & Orange Theme with Prominent Horizontal Scrollbars */
+
+.custom-table .ant-table {
+  font-size: 15px;
+}
+
+.custom-table .ant-table-thead > tr > th {
+  background-color: #f9fafb !important;
+  color: #6b7280 !important;
+  font-weight: 700 !important;
+  font-size: 14px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+  padding: 16px 16px !important;
+  border-bottom: 2px solid #e5e7eb !important;
+  white-space: nowrap !important;
+}
+
+.custom-table .ant-table-tbody > tr > td {
+  padding: 16px !important;
+  border-bottom: 1px solid #f3f4f6 !important;
+  color: #374151 !important;
+  font-size: 15px !important;
+  white-space: nowrap !important;
+}
+
+.custom-table .ant-table-tbody > tr:hover > td {
+  background-color: rgba(45, 106, 79, 0.05) !important;
+}
+
+.custom-table .ant-table-tbody > tr:last-child > td {
+  border-bottom: none !important;
+}
+
+.custom-table .ant-table-cell {
+  vertical-align: middle !important;
+}
+
+/* Pagination styling with green theme */
+.custom-table .ant-pagination {
+  margin-top: 24px !important;
+}
+
+.custom-table .ant-pagination-item {
+  border-radius: 6px !important;
+  border-color: #e5e7eb !important;
+}
+
+.custom-table .ant-pagination-item-active {
+  background-color: #1B4332 !important;
+  border-color: #1B4332 !important;
+}
+
+.custom-table .ant-pagination-item-active a {
+  color: #ffffff !important;
+}
+
+.custom-table .ant-pagination-item:hover {
+  border-color: #2D6A4F !important;
+}
+
+.custom-table .ant-pagination-item:hover a {
+  color: #2D6A4F !important;
+}
+
+.custom-table .ant-pagination-next:hover button,
+.custom-table .ant-pagination-prev:hover button {
+  color: #2D6A4F !important;
+  border-color: #2D6A4F !important;
+}
+
+/* Table borders */
+.custom-table .ant-table-bordered .ant-table-container {
+  border: 1px solid #e5e7eb !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+}
+
+.custom-table .ant-table-bordered .ant-table-thead > tr > th,
+.custom-table .ant-table-bordered .ant-table-tbody > tr > td {
+  border-right: 1px solid #e5e7eb !important;
+}
+
+.custom-table .ant-table-bordered .ant-table-thead > tr > th:last-child,
+.custom-table .ant-table-bordered .ant-table-tbody > tr > td:last-child {
+  border-right: none !important;
+}
+
+/* Sorter icons with green accent */
+.custom-table .ant-table-column-sorter {
+  color: #9ca3af !important;
+}
+
+.custom-table .ant-table-column-sorter-up.active,
+.custom-table .ant-table-column-sorter-down.active {
+  color: #2D6A4F !important;
+}
+
+/* Action buttons with green/orange theme */
+.action-btn-view {
+  color: #2D6A4F !important;
+}
+
+.action-btn-view:hover {
+  background-color: rgba(45, 106, 79, 0.1) !important;
+  color: #1B4332 !important;
+}
+
+.action-btn-edit {
+  color: #111827 !important;
+}
+
+.action-btn-edit:hover {
+  background-color: rgba(17, 24, 39, 0.08);
+  color: #0B0F0C !important;
+}
+
+.action-btn-delete {
+  color: #dc2626 !important;
+}
+
+.action-btn-delete:hover {
+  background-color: rgba(220, 38, 38, 0.1) !important;
+  color: #991b1b !important;
+}
+
+/* =========================================================
+   PROMINENT VISIBLE HORIZONTAL SCROLLBARS FOR ALL TABLES
+   ========================================================= */
+
+.ant-table-wrapper,
+.ant-table-container,
+.ant-table-content,
+.ant-table-body,
+.table-scroll-inner,
+.table-scroll-wrapper {
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+/* Prominent Custom Scrollbar for all table containers */
+.ant-table-content::-webkit-scrollbar,
+.ant-table-body::-webkit-scrollbar,
+.table-scroll-inner::-webkit-scrollbar,
+.custom-table .ant-table-content::-webkit-scrollbar,
+.custom-table .ant-table-body::-webkit-scrollbar {
+  height: 10px !important;
+  width: 10px !important;
+}
+
+.ant-table-content::-webkit-scrollbar-track,
+.ant-table-body::-webkit-scrollbar-track,
+.table-scroll-inner::-webkit-scrollbar-track,
+.custom-table .ant-table-content::-webkit-scrollbar-track,
+.custom-table .ant-table-body::-webkit-scrollbar-track {
+  background: #f1f5f9 !important;
+  border-radius: 8px !important;
+  border: 1px solid #e2e8f0 !important;
+}
+
+.ant-table-content::-webkit-scrollbar-thumb,
+.ant-table-body::-webkit-scrollbar-thumb,
+.table-scroll-inner::-webkit-scrollbar-thumb,
+.custom-table .ant-table-content::-webkit-scrollbar-thumb,
+.custom-table .ant-table-body::-webkit-scrollbar-thumb {
+  background: linear-gradient(90deg, #1B4332 0%, #2D6A4F 100%) !important;
+  border-radius: 8px !important;
+  border: 2px solid #f1f5f9 !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1) !important;
+}
+
+.ant-table-content::-webkit-scrollbar-thumb:hover,
+.ant-table-body::-webkit-scrollbar-thumb:hover,
+.table-scroll-inner::-webkit-scrollbar-thumb:hover,
+.custom-table .ant-table-content::-webkit-scrollbar-thumb:hover,
+.custom-table .ant-table-body::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(90deg, #1B4332 0%, #2D6A4F 100%) !important;
+}
+
+/* Table Scroller Bars (Top & Bottom) */
+.table-scroller-bar {
+  background: #f8fafc;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+}
+
+.table-scroller-bar button {
+  outline: none;
+  user-select: none;
+}

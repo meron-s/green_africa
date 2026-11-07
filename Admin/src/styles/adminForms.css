@@ -1,0 +1,94 @@
+.admin-shell { background: var(--gaf-green-50); color: var(--gaf-ink); font-family: var(--gaf-font); }
+.admin-shell .site-layout-background { background: var(--gaf-white) !important; }
+
+.admin-page-header {
+  display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
+  gap: 16px; margin-bottom: 24px;
+}
+.admin-page-header .title { margin-bottom: 4px !important; color: var(--gaf-black) !important; }
+.admin-page-header .desc { margin: 0; max-width: 640px; color: var(--gaf-grey-500) !important; }
+
+.admin-filter-bar, .admin-panel, .admin-form-panel {
+  background: var(--gaf-white);
+  border: 1px solid var(--gaf-grey-200);
+  border-radius: var(--gaf-radius-md);
+  box-shadow: var(--gaf-shadow);
+  padding: 20px;
+  margin-bottom: 18px;
+}
+
+.admin-kpi-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px; margin-bottom: 24px;
+}
+.admin-kpi-card {
+  background: var(--gaf-white);
+  border: 1px solid var(--gaf-grey-200);
+  border-radius: var(--gaf-radius-md);
+  padding: 18px 20px;
+  box-shadow: var(--gaf-shadow);
+}
+.admin-kpi-card .kpi-label {
+  color: var(--gaf-grey-500); font-size: 12px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.04em;
+}
+.admin-kpi-card .kpi-value {
+  color: var(--gaf-green-900); font-size: 28px; font-weight: 800;
+  letter-spacing: -0.03em; margin-top: 6px;
+}
+
+.admin-shell .ant-btn-primary {
+  background: var(--gaf-green-900) !important;
+  border-color: var(--gaf-green-900) !important;
+}
+.admin-shell .ant-btn-primary:hover,
+.admin-shell .ant-btn-primary:focus {
+  background: var(--gaf-green-700) !important;
+  border-color: var(--gaf-green-700) !important;
+}
+.admin-shell .ant-btn-default:hover {
+  color: var(--gaf-green-700) !important;
+  border-color: var(--gaf-green-700) !important;
+}
+.admin-shell a { color: var(--gaf-green-700); }
+.admin-shell a:hover { color: var(--gaf-green-900); }
+
+.admin-shell .ant-input:focus,
+.admin-shell .ant-input-focused,
+.admin-shell .ant-input-affix-wrapper-focused,
+.admin-shell .ant-select-focused .ant-select-selector {
+  border-color: var(--gaf-green-700) !important;
+  box-shadow: 0 0 0 2px rgba(45, 106, 79, 0.15) !important;
+}
+.admin-shell .ant-checkbox-checked .ant-checkbox-inner,
+.admin-shell .ant-radio-checked .ant-radio-inner,
+.admin-shell .ant-switch-checked {
+  background-color: var(--gaf-green-900) !important;
+  border-color: var(--gaf-green-900) !important;
+}
+.admin-shell .ant-tabs-ink-bar { background: var(--gaf-green-900) !important; }
+.admin-shell .ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn { color: var(--gaf-green-900) !important; }
+
+.gaf-auth-shell {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at top left, rgba(45, 106, 79, 0.12), transparent 50%),
+    radial-gradient(ellipse at bottom right, rgba(9, 19, 14, 0.08), transparent 45%),
+    linear-gradient(160deg, #f3f7f4 0%, #ffffff 55%, #f3f4f6 100%);
+}
+.gaf-auth-card {
+  background: #fff;
+  border: 1px solid var(--gaf-grey-200);
+  border-radius: var(--gaf-radius-lg);
+  box-shadow: var(--gaf-shadow);
+}
+
+/* Landing helpers */
+.gaf-landing { font-family: var(--gaf-font); color: var(--gaf-ink); background: var(--gaf-white); }
+.gaf-landing .gaf-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 12px; border-radius: 999px;
+  background: var(--gaf-green-100); border: 1px solid rgba(27,67,50,0.12);
+  color: var(--gaf-green-900); font-size: 12px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.04em;
+}

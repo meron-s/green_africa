@@ -1,0 +1,24 @@
+/* GAF UI V2 — green / white / black / grey only */
+:root,
+.admin-shell,
+.gaf-auth-shell,
+.gaf-landing {
+  --gaf-black: #0b0f0c;
+  --gaf-ink: #111827;
+  --gaf-green-950: #09130e;
+  --gaf-green-900: #1b4332;
+  --gaf-green-700: #2d6a4f;
+  --gaf-green-100: #e8f5ef;
+  --gaf-green-50: #f3f7f4;
+  --gaf-white: #ffffff;
+  --gaf-grey-500: #6b7280;
+  --gaf-grey-400: #9ca3af;
+  --gaf-grey-200: #e5e7eb;
+  --gaf-grey-100: #f3f4f6;
+  --gaf-danger: #b91c1c;
+  --gaf-radius-sm: 10px;
+  --gaf-radius-md: 16px;
+  --gaf-radius-lg: 20px;
+  --gaf-shadow: 0 8px 24px rgba(11, 15, 12, 0.08);
+  --gaf-font: Inter, "Segoe UI", Roboto, system-ui, sans-serif;
+}
