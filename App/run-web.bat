@@ -1,3 +1,5 @@
 @echo off
-echo Starting Flutter App on fixed Web Port 3000 for Google OAuth...
-flutter run -d chrome --web-port 3000
+title Green Africa Farm - Flutter Web Server
+cd /d "D:\green-africa-farm\App"
+node serve-flutter.js
+pause
