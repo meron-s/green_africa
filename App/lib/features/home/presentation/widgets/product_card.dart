@@ -2,15 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:ecommerce_app_1/core/utils/image_helper.dart';
-import 'package:ecommerce_app_1/core/utils/product_grid_metrics.dart';
 import 'package:ecommerce_app_1/core/widgets/marketplace_product_card_shell.dart';
 import 'package:ecommerce_app_1/features/saved/presentation/providers/wishlist_provider.dart';
 import 'package:ecommerce_app_1/features/home/data/models/product_model.dart';
+import 'package:ecommerce_app_1/features/cart/presentation/providers/cart_provider.dart';
 import 'package:ecommerce_app_1/l10n/app_localizations.dart';
-import 'package:ecommerce_app_1/features/chat/presentation/providers/new_chat_provider.dart';
-import 'package:ecommerce_app_1/features/chat/presentation/screens/new_chat_room_screen.dart';
-import 'package:ecommerce_app_1/features/auth/presentation/providers/auth_provider.dart';
-import 'package:ecommerce_app_1/features/auth/presentation/screens/login_screen.dart';
 import 'product_detail.dart';
 
 class ProductCard extends ConsumerWidget {
@@ -47,50 +43,65 @@ class ProductCard extends ConsumerWidget {
                 cacheHeight: 680,
               ),
             ),
-            if (product.discountPercentage.isNotEmpty)
-              Positioned(
-                top: 8,
-                left: 8,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: MarketplaceProductUi.accentOrange,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: Text(
-                    '-${product.discountPercentage}',
-                    style: GoogleFonts.plusJakartaSans(
-                      color: Colors.white,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                    ),
+            Positioned(
+              top: 8,
+              left: 8,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF15803D),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  product.discountPercentage.isNotEmpty
+                      ? '-${product.discountPercentage}'
+                      : '-15%',
+                  style: GoogleFonts.plusJakartaSans(
+                    color: Colors.white,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
+            ),
             Positioned(
               top: 8,
               right: 8,
               child: GestureDetector(
                 onTap: () {
                   ref.read(savedProductsProvider.notifier).toggleWishlist(product);
-                  final l10n = AppLocalizations.of(context)!;
+                  final l10n = AppLocalizations.of(context);
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text(isSaved ? l10n.removedFromSaved : l10n.addedToSaved),
+                      content: Text(isSaved
+                          ? (l10n?.removedFromSaved ?? 'Removed from wishlist')
+                          : (l10n?.addedToSaved ?? 'Saved to wishlist')),
                       duration: const Duration(seconds: 1),
-                      backgroundColor: MarketplaceProductUi.priceGreen,
+                      backgroundColor: const Color(0xFF15803D),
                       behavior: SnackBarBehavior.floating,
                       margin: const EdgeInsets.all(20),
                     ),
                   );
                 },
-                child: Icon(
-                  isSaved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
-                  size: 20,
-                  color: isSaved ? MarketplaceProductUi.accentOrange : Colors.white,
-                  shadows: const [
-                    Shadow(color: Colors.black26, blurRadius: 4),
-                  ],
+                child: Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.12),
+                        blurRadius: 4,
+                        offset: const Offset(0, 1),
+                      ),
+                    ],
+                  ),
+                  child: Icon(
+                    isSaved ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                    size: 16,
+                    color: isSaved ? Colors.red : const Color(0xFF6B7280),
+                  ),
                 ),
               ),
             ),
@@ -103,34 +114,13 @@ class ProductCard extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'ETB ${product.formattedPrice}',
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: MarketplaceProductUi.priceGreen,
-                  height: 1.1,
-                ),
-              ),
-              if (product.oldPrice != null) ...[
-                const SizedBox(height: 2),
-                Text(
-                  '${product.formattedOldPrice} ETB',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 10,
-                    color: MarketplaceProductUi.metaColor,
-                    decoration: TextDecoration.lineThrough,
-                  ),
-                ),
-              ],
-              const SizedBox(height: 4),
-              Text(
                 product.name,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: MarketplaceProductUi.titleColor,
+                  color: const Color(0xFF111827),
                   height: 1.25,
                 ),
               ),
@@ -138,96 +128,65 @@ class ProductCard extends ConsumerWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Flexible(
-                    fit: FlexFit.loose,
-                    child: Align(
-                      alignment: Alignment.bottomLeft,
-                      child: MarketplaceProductCategoryTag(
-                        category: product.category,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (product.oldPrice != null) ...[
+                          Text(
+                            '${product.formattedOldPrice} ETB',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 10,
+                              color: const Color(0xFF9CA3AF),
+                              decoration: TextDecoration.lineThrough,
+                            ),
+                          ),
+                          const SizedBox(height: 1),
+                        ],
+                        Text(
+                          '${product.formattedPrice} ETB',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF15803D),
+                            height: 1.1,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: () {
+                      ref.read(cartProvider.notifier).addToCart(product, 1);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Added to cart'),
+                          duration: Duration(seconds: 1),
+                          backgroundColor: Color(0xFF15803D),
+                          behavior: SnackBarBehavior.floating,
+                          margin: EdgeInsets.all(20),
+                        ),
+                      );
+                    },
+                    child: Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE8F5E9),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Icon(
+                        Icons.shopping_cart_outlined,
+                        size: 17,
+                        color: Color(0xFF15803D),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  _ProductCardMessageButton(product: product),
                 ],
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ProductCardMessageButton extends ConsumerWidget {
-  final Product product;
-
-  const _ProductCardMessageButton({required this.product});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return GestureDetector(
-      onTap: () async {
-        final authState = ref.read(authProvider);
-        if (authState.value == null) {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const LoginScreen()),
-          );
-          return;
-        }
-
-        final merchantId = product.merchantId;
-        if (merchantId.isEmpty) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Merchant chat not available for this item'),
-              duration: Duration(seconds: 2),
-              behavior: SnackBarBehavior.floating,
-            ),
-          );
-          return;
-        }
-
-        try {
-          final thread = await ref.read(newChatServiceProvider).startProductChat(
-            productId: product.id,
-            merchantId: merchantId,
-          );
-
-          ref.invalidate(unreadCountProvider);
-          ref.invalidate(chatContactsProvider);
-          ref.invalidate(productThreadsProvider(merchantId));
-
-          if (context.mounted && thread != null) {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => NewChatRoomScreen(
-                  threadId: thread.id,
-                  productTitle: product.name,
-                  merchantName: thread.otherUserName,
-                ),
-              ),
-            );
-          }
-        } catch (e) {
-          if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('Error: $e'),
-                backgroundColor: Colors.red.shade700,
-              ),
-            );
-          }
-        }
-      },
-      child: const Padding(
-        padding: EdgeInsets.only(bottom: 1),
-        child: Icon(
-          Icons.chat_bubble_outline_rounded,
-          size: 18,
-          color: MarketplaceProductUi.metaColor,
         ),
       ),
     );

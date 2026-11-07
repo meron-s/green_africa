@@ -12,7 +12,7 @@ final bottomNavIndexProvider = NotifierProvider<_IntNotifier, int>(_IntNotifier.
 
 class _IntNotifier extends Notifier<int> {
   @override
-  int build() => 2;
+  int build() => 0;
   void set(int v) => state = v;
 }
 

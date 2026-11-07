@@ -85,7 +85,7 @@ class EmptyCartView extends ConsumerWidget {
             // Continue Shopping -> Goes back to Home Tab
             TextButton(
               onPressed: () {
-                ref.read(bottomNavIndexProvider.notifier).set(2);
+                ref.read(bottomNavIndexProvider.notifier).set(0);
               },
               child: Text(
                 l10n.continueShopping,

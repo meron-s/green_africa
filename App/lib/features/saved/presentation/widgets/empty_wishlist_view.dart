@@ -49,7 +49,7 @@ class EmptyWishlistView extends ConsumerWidget {
             height: 50,
             child: ElevatedButton(
               onPressed: () {
-                ref.read(bottomNavIndexProvider.notifier).set(2);
+                ref.read(bottomNavIndexProvider.notifier).set(0);
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primaryGreen,
