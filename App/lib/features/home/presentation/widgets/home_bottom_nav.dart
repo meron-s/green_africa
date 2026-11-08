@@ -99,7 +99,7 @@ class CustomBottomNavBar extends ConsumerWidget {
     required bool isSelected,
     int badge = 0,
   }) {
-    const activeColor = Color(0xFF176B3A);
+    const activeColor = Color(0xFF168442);
     const inactiveColor = Color(0xFF6B7280);
 
     return Expanded(
@@ -160,6 +160,18 @@ class CustomBottomNavBar extends ConsumerWidget {
                   color: isSelected ? activeColor : inactiveColor,
                 ),
               ),
+              const SizedBox(height: 2.5),
+              if (isSelected)
+                Container(
+                  width: 32,
+                  height: 2.2,
+                  decoration: BoxDecoration(
+                    color: activeColor,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                )
+              else
+                const SizedBox(height: 2.2),
             ],
           ),
         ),
