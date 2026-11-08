@@ -36,10 +36,10 @@ class AppColors {
   static const Color greenWhite = Color(
     0xFFF1F7F1,
   ); // Soft Natural Green #F1F7F1 (main background)
-  /// Header / logo tile background — sampled directly from [assets/images/icon.png] surround.
-  static const Color logoHeaderBackground = Color(0xFFD5C6B6);
+  /// Header / logo tile background — Soft Natural Green #F1F7F1
+  static const Color logoHeaderBackground = Color(0xFFF1F7F1);
   /// Subtle divider border tailored for [logoHeaderBackground].
-  static const Color logoHeaderBorder = Color(0xFFC4B3A2);
+  static const Color logoHeaderBorder = Color(0xFFE2EBE3);
   /// Home / Categories scroll canvas (scaffold + category blocks).
   static const Color marketplaceCanvas = Color(0xFFF1F7F1); // Soft Natural Green #F1F7F1
   static const Color borderLight = Color(0xFFE2EBE3); // Subtle Green #E2EBE3 (card border)
