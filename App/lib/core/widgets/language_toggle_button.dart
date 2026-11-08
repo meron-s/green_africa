@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:ecommerce_app_1/core/providers/locale_provider.dart';
-import 'package:ecommerce_app_1/l10n/app_localizations.dart';
 
 class LanguageModel {
   final String code;
@@ -136,12 +135,13 @@ class LanguageToggleButton extends ConsumerWidget {
   }
 }
 
-/// Opens a beautiful modal bottom sheet to select language
+/// Opens a simplified modal bottom sheet to select language
 void showLanguageSelectorSheet(BuildContext context) {
   showModalBottomSheet(
     context: context,
     backgroundColor: Colors.transparent,
     isScrollControlled: true,
+    constraints: const BoxConstraints(maxWidth: 540),
     builder: (context) => const _LanguageSelectorSheetContent(),
   );
 }
@@ -149,248 +149,181 @@ void showLanguageSelectorSheet(BuildContext context) {
 class _LanguageSelectorSheetContent extends ConsumerWidget {
   const _LanguageSelectorSheetContent();
 
+  static const Color forestGreen = Color(0xFF176B3A);
+  static const Color softNaturalGreen = Color(0xFFF1F7F1);
+  static const Color subtleGreenBorder = Color(0xFFE2EBE3);
+  static const Color darkTextColor = Color(0xFF202B25);
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final currentLocale = ref.watch(localeProvider);
-    final l10n = AppLocalizations.of(context);
-    final primaryColor = Colors.green.shade700;
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
       decoration: const BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
         boxShadow: [
           BoxShadow(
             color: Colors.black12,
             blurRadius: 20,
-            offset: Offset(0, -6),
+            offset: Offset(0, -4),
           ),
         ],
       ),
       child: SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Drag handle
-            Center(
-              child: Container(
-                width: 44,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 16),
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
-                  borderRadius: BorderRadius.circular(10),
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Drag handle
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 16),
+                  decoration: BoxDecoration(
+                    color: subtleGreenBorder,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
               ),
-            ),
 
-            // Header Row
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: Colors.green.shade50,
-                    shape: BoxShape.circle,
+              // Title Row: "Select Language"
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Select Language',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: darkTextColor,
+                      letterSpacing: -0.2,
+                    ),
                   ),
-                  child: Icon(
-                    Icons.language_rounded,
-                    color: primaryColor,
-                    size: 22,
+                  IconButton(
+                    onPressed: () => Navigator.pop(context),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      size: 22,
+                      color: Color(0xFF718079),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n?.selectLanguage ?? 'Select Language',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.grey.shade900,
+                ],
+              ),
+
+              const SizedBox(height: 12),
+              const Divider(height: 1, thickness: 1, color: subtleGreenBorder),
+              const SizedBox(height: 6),
+
+              // Four simple language rows: English, አማርኛ, Afaan Oromoo, Af-Soomaali
+              ...List.generate(appSupportedLanguages.length, (index) {
+                final lang = appSupportedLanguages[index];
+                final isSelected = currentLocale.languageCode == lang.code;
+                final isLast = index == appSupportedLanguages.length - 1;
+
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: GestureDetector(
+                        onTap: () async {
+                          HapticFeedback.selectionClick();
+                          await ref
+                              .read(localeProvider.notifier)
+                              .setLocale(Locale(lang.code));
+                        },
+                        behavior: HitTestBehavior.opaque,
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 14,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? softNaturalGreen
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                lang.nativeName,
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 15,
+                                  fontWeight: isSelected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: isSelected
+                                      ? forestGreen
+                                      : darkTextColor,
+                                ),
+                              ),
+                              if (isSelected)
+                                const Icon(
+                                  Icons.check_rounded,
+                                  color: forestGreen,
+                                  size: 20,
+                                )
+                              else
+                                const SizedBox(width: 20, height: 20),
+                            ],
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'ቋንቋ ይምረጡ • Filadhu • Dooro Luqadda',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.grey.shade500,
-                        ),
+                    ),
+                    if (!isLast)
+                      const Divider(
+                        height: 1,
+                        thickness: 1,
+                        color: subtleGreenBorder,
+                        indent: 8,
+                        endIndent: 8,
                       ),
-                    ],
+                  ],
+                );
+              }),
+
+              const SizedBox(height: 18),
+
+              // Simple Green "Done" Button
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: ElevatedButton(
+                  onPressed: () {
+                    HapticFeedback.lightImpact();
+                    Navigator.pop(context);
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: forestGreen,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
-                ),
-                IconButton(
-                  onPressed: () => Navigator.pop(context),
-                  icon: Icon(
-                    Icons.close_rounded,
-                    color: Colors.grey.shade600,
-                    size: 22,
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 18),
-            const Divider(height: 1, color: Color(0xFFEEEEEE)),
-            const SizedBox(height: 14),
-
-            // Language Options
-            ...appSupportedLanguages.map((lang) {
-              final isSelected = currentLocale.languageCode == lang.code;
-
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: MouseRegion(
-                  cursor: SystemMouseCursors.click,
-                  child: GestureDetector(
-                    onTap: () async {
-                      HapticFeedback.selectionClick();
-                      await ref
-                          .read(localeProvider.notifier)
-                          .setLocale(Locale(lang.code));
-                      if (context.mounted) {
-                        Navigator.pop(context);
-                      }
-                    },
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 220),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 14,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? Colors.green.shade50.withValues(alpha: 0.8)
-                            : Colors.grey.shade50,
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(
-                          color: isSelected
-                              ? primaryColor
-                              : Colors.grey.shade200,
-                          width: isSelected ? 1.8 : 1.0,
-                        ),
-                        boxShadow: isSelected
-                            ? [
-                                BoxShadow(
-                                  color: Colors.green.withValues(alpha: 0.12),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ]
-                            : [],
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 44,
-                            height: 44,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? primaryColor.withValues(alpha: 0.12)
-                                  : Colors.grey.shade100,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: isSelected
-                                    ? primaryColor.withValues(alpha: 0.3)
-                                    : Colors.grey.shade200,
-                                width: 1.2,
-                              ),
-                            ),
-                            child: Text(
-                              lang.shortCode,
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w800,
-                                color: isSelected
-                                    ? primaryColor
-                                    : Colors.grey.shade800,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Text(
-                                      lang.nativeName,
-                                      style: GoogleFonts.plusJakartaSans(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w800,
-                                        color: isSelected
-                                            ? Colors.green.shade900
-                                            : Colors.grey.shade900,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      '(${lang.englishName})',
-                                      style: GoogleFonts.plusJakartaSans(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
-                                        color: Colors.grey.shade500,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  lang.subtitle,
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 11,
-                                    color: isSelected
-                                        ? Colors.green.shade700
-                                        : Colors.grey.shade500,
-                                    fontWeight: isSelected
-                                        ? FontWeight.w600
-                                        : FontWeight.w500,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            width: 24,
-                            height: 24,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: isSelected
-                                  ? primaryColor
-                                  : Colors.transparent,
-                              border: Border.all(
-                                color: isSelected
-                                    ? primaryColor
-                                    : Colors.grey.shade400,
-                                width: 2,
-                              ),
-                            ),
-                            child: isSelected
-                                ? const Icon(
-                                    Icons.check_rounded,
-                                    color: Colors.white,
-                                    size: 16,
-                                  )
-                                : null,
-                          ),
-                        ],
-                      ),
+                  child: Text(
+                    'Done',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
                     ),
                   ),
                 ),
-              );
-            }),
-          ],
+              ),
+              const SizedBox(height: 6),
+            ],
+          ),
         ),
       ),
     );
