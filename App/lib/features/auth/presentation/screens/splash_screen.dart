@@ -16,19 +16,16 @@ class SplashScreen extends ConsumerStatefulWidget {
   ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProviderStateMixin {
-  late AnimationController _logoController;
-  late AnimationController _textController;
-  late Animation<double> _logoScale;
-  late Animation<double> _logoFade;
-  late Animation<double> _textFade;
-  late Animation<Offset> _textSlide;
+class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerProviderStateMixin {
+  late AnimationController _fadeController;
+  late Animation<double> _fadeAnimation;
+  late Animation<double> _scaleAnimation;
 
   @override
   void initState() {
     super.initState();
 
-    // Prefetch products and categories in parallel immediately
+    // Prefetch products, categories and blogs in parallel immediately
     Future.microtask(() {
       try {
         ref.read(productsProvider.future);
@@ -37,46 +34,33 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
       } catch (_) {}
     });
 
-    _logoController = AnimationController(
+    _fadeController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 600),
-    );
-    _textController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 400),
+      duration: const Duration(milliseconds: 700),
     );
 
-    _logoScale = Tween<double>(begin: 0.7, end: 1.0).animate(
-      CurvedAnimation(parent: _logoController, curve: Curves.easeOutBack),
-    );
-    _logoFade = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _logoController, curve: const Interval(0.0, 0.6, curve: Curves.easeIn)),
-    );
-    _textFade = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _textController, curve: Curves.easeIn),
-    );
-    _textSlide = Tween<Offset>(begin: const Offset(0, 0.2), end: Offset.zero).animate(
-      CurvedAnimation(parent: _textController, curve: Curves.easeOut),
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _fadeController, curve: Curves.easeOut),
     );
 
-    // Start animations
-    _logoController.forward();
-    Future.delayed(const Duration(milliseconds: 150), () {
-      if (mounted) _textController.forward();
-    });
+    _scaleAnimation = Tween<double>(begin: 0.90, end: 1.0).animate(
+      CurvedAnimation(parent: _fadeController, curve: Curves.easeOutBack),
+    );
 
-    // Swift transition: 600ms on Web (or 800ms on mobile) instead of 2500ms
-    final delayMs = kIsWeb ? 500 : 750;
-    Future.delayed(Duration(milliseconds: delayMs), _navigateToNextScreen);
+    _fadeController.forward();
+
+    // Smooth splash dwell time: 1.8s for smooth branding experience, then navigate
+    const delayMs = kIsWeb ? 1500 : 1900;
+    Future.delayed(const Duration(milliseconds: delayMs), _navigateToNextScreen);
   }
 
   Future<void> _navigateToNextScreen() async {
     try {
       final hasToken = await TokenService.hasToken();
       final onboardingCompleted = await TokenService.isOnboardingCompleted();
-      
+
       if (!mounted) return;
-      
+
       final nextScreen = await RoleAwareHome.forColdStart(
         hasToken: hasToken,
         onboardingCompleted: onboardingCompleted,
@@ -91,7 +75,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
           pageBuilder: (_, __, ___) => nextScreen,
           transitionsBuilder: (_, anim, __, child) =>
               FadeTransition(opacity: anim, child: child),
-          transitionDuration: const Duration(milliseconds: 300),
+          transitionDuration: const Duration(milliseconds: 400),
         ),
       );
     } catch (e) {
@@ -106,126 +90,194 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
 
   @override
   void dispose() {
-    _logoController.dispose();
-    _textController.dispose();
+    _fadeController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+    final bool isCompact = size.height < 720;
+    final double logoSize = isCompact ? 145 : 172;
+
     return Scaffold(
-      backgroundColor: const Color(0xFF0A2E1A),
+      backgroundColor: const Color(0xFF041B0E),
       body: Stack(
         children: [
+          // 1. Full Background Artwork: Deep Forest Gradient, Botanical Leaves, Ethiopian Farmland & Harvest Crate
           Positioned.fill(
-            child: CustomPaint(painter: _BackgroundPainter()),
+            child: Image.asset(
+              'assets/images/splash_bg.png',
+              fit: BoxFit.cover,
+              alignment: Alignment.center,
+              errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF062D17)),
+            ),
           ),
-          Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                FadeTransition(
-                  opacity: _logoFade,
-                  child: ScaleTransition(
-                    scale: _logoScale,
-                    child: Container(
-                      width: 160,
-                      height: 160,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFF2E7D32).withOpacity(0.5),
-                            blurRadius: 50,
-                            spreadRadius: 12,
+
+          // 2. Foreground Branding Content
+          SafeArea(
+            child: FadeTransition(
+              opacity: _fadeAnimation,
+              child: Column(
+                children: [
+                  Spacer(flex: isCompact ? 2 : 3),
+
+                  // Circular Glowing Badge with Original Brand Logo Asset
+                  ScaleTransition(
+                    scale: _scaleAnimation,
+                    child: Center(
+                      child: Container(
+                        width: logoSize,
+                        height: logoSize,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white,
+                          border: Border.all(
+                            color: const Color(0xFF6AE28B),
+                            width: 3.5,
                           ),
-                        ],
-                      ),
-                      child: ClipOval(
-                        child: Image.asset(
-                          'assets/images/splash.png',
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => Image.asset(
-                            'assets/images/agri_shop_logo.png',
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, ___, ____) => const Icon(
-                              Icons.eco_rounded,
-                              color: Color(0xFF2E7D32),
-                              size: 72,
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF4ADE80).withValues(alpha: 0.55),
+                              blurRadius: 36,
+                              spreadRadius: 4,
+                            ),
+                            BoxShadow(
+                              color: const Color(0xFF6AE28B).withValues(alpha: 0.30),
+                              blurRadius: 65,
+                              spreadRadius: 8,
+                            ),
+                          ],
+                        ),
+                        padding: const EdgeInsets.all(14),
+                        child: ClipOval(
+                          child: Image.asset(
+                            'assets/images/splash.png',
+                            fit: BoxFit.contain,
+                            errorBuilder: (_, __, ___) => Image.asset(
+                              'assets/images/agri_shop_logo.png',
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, ___, ____) => const Icon(
+                                Icons.eco_rounded,
+                                color: Color(0xFF1B8444),
+                                size: 68,
+                              ),
                             ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 36),
-                FadeTransition(
-                  opacity: _textFade,
-                  child: SlideTransition(
-                    position: _textSlide,
-                    child: Column(
-                      children: [
-                        Text(
-                          'Green Africa Farm',
-                          style: GoogleFonts.playfairDisplay(
-                            color: Colors.white,
-                            fontSize: 32,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'MARKETPLACE',
-                          style: GoogleFonts.plusJakartaSans(
-                            color: const Color(0xFF81C784),
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 4.0,
-                          ),
-                        ),
-                        const SizedBox(height: 60),
-                        SizedBox(
-                          width: 36,
-                          height: 36,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              Colors.white.withOpacity(0.4),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          'Loading marketplace...',
-                          style: GoogleFonts.plusJakartaSans(
-                            color: Colors.white.withOpacity(0.6),
-                            fontSize: 12,
-                          ),
+
+                  SizedBox(height: isCompact ? 18 : 26),
+
+                  // Brand Title: "Green Africa Farm"
+                  Text(
+                    'Green Africa Farm',
+                    style: GoogleFonts.playfairDisplay(
+                      fontSize: isCompact ? 30 : 35,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                      letterSpacing: 0.3,
+                      shadows: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.5),
+                          blurRadius: 10,
+                          offset: const Offset(0, 2),
                         ),
                       ],
                     ),
                   ),
-                ),
-              ],
-            ),
-          ),
-          Positioned(
-            bottom: 36,
-            left: 0,
-            right: 0,
-            child: FadeTransition(
-              opacity: _textFade,
-              child: Text(
-                'v 1.0.1',
-                textAlign: TextAlign.center,
-                style: GoogleFonts.plusJakartaSans(
-                  color: Colors.white.withOpacity(0.2),
-                  fontSize: 11,
-                  letterSpacing: 2,
-                ),
+
+                  const SizedBox(height: 10),
+
+                  // Elegant Botanical Leaf Divider
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 75,
+                        height: 1.2,
+                        color: const Color(0xFF4ADE80).withValues(alpha: 0.45),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        child: Icon(
+                          Icons.eco_rounded,
+                          size: 15,
+                          color: const Color(0xFF4ADE80).withValues(alpha: 0.90),
+                        ),
+                      ),
+                      Container(
+                        width: 75,
+                        height: 1.2,
+                        color: const Color(0xFF4ADE80).withValues(alpha: 0.45),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  // Subtitle: "FRESH • ORGANIC • LOCAL"
+                  Text(
+                    'FRESH  •  ORGANIC  •  LOCAL',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFFE2F3E9),
+                      letterSpacing: 3.5,
+                      shadows: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.4),
+                          blurRadius: 6,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  SizedBox(height: isCompact ? 28 : 42),
+
+                  // Smooth Animated Glowing Loading Ring
+                  const _SmoothLoadingRing(),
+
+                  const SizedBox(height: 12),
+
+                  // Loading Label
+                  Text(
+                    'Loading marketplace...',
+                    style: GoogleFonts.plusJakartaSans(
+                      color: Colors.white.withValues(alpha: 0.90),
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w500,
+                      letterSpacing: 0.2,
+                      shadows: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.5),
+                          blurRadius: 6,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  Spacer(flex: isCompact ? 5 : 6),
+
+                  // Subtle Version Footer
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Text(
+                      '— v 1.0.1 —',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.plusJakartaSans(
+                        color: const Color(0xFF86EFAC).withValues(alpha: 0.40),
+                        fontSize: 11,
+                        letterSpacing: 2.2,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -235,21 +287,56 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
   }
 }
 
-class _BackgroundPainter extends CustomPainter {
+/// A smooth animated glowing loading ring with a dark translucent track and bright lime active arc
+class _SmoothLoadingRing extends StatefulWidget {
+  const _SmoothLoadingRing();
+
   @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..style = PaintingStyle.fill;
+  State<_SmoothLoadingRing> createState() => _SmoothLoadingRingState();
+}
 
-    paint.color = const Color(0xFF1B5E20).withOpacity(0.15);
-    canvas.drawCircle(Offset(size.width * 0.85, size.height * 0.12), 180, paint);
+class _SmoothLoadingRingState extends State<_SmoothLoadingRing> with SingleTickerProviderStateMixin {
+  late final AnimationController _rotationController;
 
-    paint.color = const Color(0xFF2E7D32).withOpacity(0.1);
-    canvas.drawCircle(Offset(size.width * 0.1, size.height * 0.85), 220, paint);
-
-    paint.color = const Color(0xFF388E3C).withOpacity(0.07);
-    canvas.drawCircle(Offset(size.width * 0.5, size.height * 0.5), 300, paint);
+  @override
+  void initState() {
+    super.initState();
+    _rotationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1100),
+    )..repeat();
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  void dispose() {
+    _rotationController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RotationTransition(
+      turns: _rotationController,
+      child: Container(
+        width: 38,
+        height: 38,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF4ADE80).withValues(alpha: 0.35),
+              blurRadius: 14,
+              spreadRadius: 2,
+            ),
+          ],
+        ),
+        child: CircularProgressIndicator(
+          strokeWidth: 3.2,
+          strokeCap: StrokeCap.round,
+          backgroundColor: const Color(0xFF134E2A).withValues(alpha: 0.65),
+          valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF4ADE80)),
+        ),
+      ),
+    );
+  }
 }
