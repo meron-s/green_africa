@@ -55,6 +55,10 @@ class _AppCupertinoLocalizationsDelegate extends LocalizationsDelegate<Cupertino
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // High-performance image cache: keep up to 3000 images & 350MB decoded in RAM for 0ms reload
+  PaintingBinding.instance.imageCache.maximumSize = 3000;
+  PaintingBinding.instance.imageCache.maximumSizeBytes = 350 << 20;
+
   GoogleFonts.config.allowRuntimeFetching = true;
 
   try {

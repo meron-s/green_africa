@@ -3,7 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ecommerce_app_1/features/home/presentation/providers/bottom_nav_visibility_provider.dart';
 import 'package:ecommerce_app_1/features/home/presentation/widgets/home_bottom_nav.dart';
 
-/// Hides on scroll down, shows on scroll up (see [BottomNavVisibleNotifier]).
+/// Permanent fixed bottom navigation bar: rock-solid at the bottom of the screen,
+/// never floats, hides, or causes viewport shifting on phones.
 class SlidingMarketplaceBottomNav extends ConsumerWidget {
   const SlidingMarketplaceBottomNav({
     super.key,
@@ -21,27 +22,9 @@ class SlidingMarketplaceBottomNav extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final visible = ref.watch(bottomNavVisibleProvider);
-    final height = totalHeight(context);
-
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 260),
-      curve: Curves.easeInOutCubic,
-      height: visible ? height : 0,
-      clipBehavior: Clip.hardEdge,
-      decoration: const BoxDecoration(color: Colors.transparent),
-      child: AnimatedOpacity(
-        opacity: visible ? 1 : 0,
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOut,
-        child: Transform.translate(
-          offset: Offset(0, visible ? 0 : 12),
-          child: CustomBottomNavBar(
-            currentIndex: currentIndex,
-            onTap: onTap,
-          ),
-        ),
-      ),
+    return CustomBottomNavBar(
+      currentIndex: currentIndex,
+      onTap: onTap,
     );
   }
 }

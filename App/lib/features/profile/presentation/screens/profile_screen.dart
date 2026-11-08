@@ -117,6 +117,7 @@ class ProfileScreen extends ConsumerWidget {
                 'Version 1.0.0 (Stable)',
                 style: GoogleFonts.plusJakartaSans(color: Colors.grey.shade400, fontSize: 12),
               ),
+              const SizedBox(height: 100),
             ],
           ),
         ),
@@ -202,9 +203,9 @@ class ProfileScreen extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: primaryGreen.withOpacity(0.04),
+        color: primaryGreen.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(25),
-        border: Border.all(color: primaryGreen.withOpacity(0.1)),
+        border: Border.all(color: primaryGreen.withValues(alpha: 0.12)),
       ),
       child: Row(
         children: [
@@ -254,7 +255,12 @@ class ProfileScreen extends ConsumerWidget {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(12),
-                boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10)],
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 10,
+                  ),
+                ],
               ),
               child: Icon(Icons.edit_square, color: primaryGreen, size: 20),
             ),

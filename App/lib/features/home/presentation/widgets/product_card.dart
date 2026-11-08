@@ -61,8 +61,8 @@ class ProductCard extends ConsumerWidget {
                           fit: BoxFit.cover,
                           width: double.infinity,
                           height: double.infinity,
-                          cacheWidth: 520,
-                          cacheHeight: 680,
+                          cacheWidth: 360,
+                          cacheHeight: 460,
                         ),
                       ),
                       // Top-Left Discount Badge

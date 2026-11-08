@@ -1,5 +1,7 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ecommerce_app_1/core/utils/catalog_subcategory_filter.dart';
+import 'package:ecommerce_app_1/core/utils/image_helper.dart';
 import 'package:ecommerce_app_1/core/utils/product_list_filters.dart';
 import 'package:ecommerce_app_1/features/catagories/presentation/providers/category_provider.dart';
 import 'package:ecommerce_app_1/features/home/presentation/providers/price_range_filter_provider.dart';
@@ -38,18 +40,37 @@ class ProductsNotifier extends AsyncNotifier<List<Product>> {
   @override
   Future<List<Product>> build() async {
     try {
-      return await ref.read(homeRepositoryProvider).fetchProducts(forceRefresh: true);
+      final products = await ref.read(homeRepositoryProvider).fetchProducts(forceRefresh: true);
+      _prewarmProductImages(products);
+      return products;
     } catch (e) {
       print('Error fetching products: $e');
       return [];
     }
   }
 
+  void _prewarmProductImages(List<Product> products) {
+    if (products.isEmpty) return;
+    Future.microtask(() {
+      for (final p in products.take(16)) {
+        if (p.image.isNotEmpty) {
+          final opt = ImageHelper.optimizeUrl(p.image, width: 360, quality: 75);
+          final targetUrl = opt.isNotEmpty ? opt : p.image;
+          try {
+            NetworkImage(targetUrl).resolve(ImageConfiguration.empty);
+          } catch (_) {}
+        }
+      }
+    });
+  }
+
   Future<void> refresh() async {
     final fallback = state.value ?? [];
     state = await AsyncValue.guard(() async {
       try {
-        return await ref.read(homeRepositoryProvider).fetchProducts(forceRefresh: true);
+        final products = await ref.read(homeRepositoryProvider).fetchProducts(forceRefresh: true);
+        _prewarmProductImages(products);
+        return products;
       } catch (e) {
         print('Error refreshing products: $e');
         return fallback;

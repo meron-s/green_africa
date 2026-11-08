@@ -44,7 +44,7 @@ class ImageHelper {
 
   /// Automatically transforms image URLs (Cloudinary, Unsplash, etc.)
   /// into compressed, auto-formatted, high-performance web-optimized URLs.
-  static String optimizeUrl(String? originalUrl, {int width = 800, int quality = 80}) {
+  static String optimizeUrl(String? originalUrl, {int width = 360, int quality = 75}) {
     if (originalUrl == null || originalUrl.isEmpty) {
       return '';
     }
@@ -56,14 +56,14 @@ class ImageHelper {
 
     final trimmed = safe;
 
-    // 1. Cloudinary Optimization (auto format WebP/AVIF, auto quality, max width)
+    // 1. Cloudinary Optimization (auto format WebP, auto quality, max width)
     if (trimmed.contains('res.cloudinary.com') && trimmed.contains('/upload/')) {
-      if (!trimmed.contains('q_auto') && !trimmed.contains('f_auto')) {
-        return trimmed.replaceFirst('/upload/', '/upload/f_auto,q_auto,w_$width,c_limit/');
+      if (!trimmed.contains('w_')) {
+        return trimmed.replaceFirst('/upload/', '/upload/f_auto,q_auto:eco,w_$width,c_limit/');
       }
     }
 
-    // 2. Unsplash Optimization
+    // 2. Unsplash Optimization (fast load: target width & quality)
     if (trimmed.contains('images.unsplash.com')) {
       final uri = Uri.tryParse(trimmed);
       if (uri != null) {
@@ -86,8 +86,8 @@ class ImageHelper {
     BoxFit fit = BoxFit.cover,
     double? width,
     double? height,
-    int cacheWidth = 600,
-    int cacheHeight = 600,
+    int cacheWidth = 360,
+    int? cacheHeight,
     Widget? placeholder,
     Widget? errorWidget,
     BorderRadius? borderRadius,
@@ -110,35 +110,45 @@ class ImageHelper {
     }
 
     final optimized = optimizeUrl(safeUrl, width: cacheWidth);
+    final targetUrl = optimized.isNotEmpty ? optimized : safeUrl;
+    final int resolvedCacheHeight = cacheHeight ?? (cacheWidth * 1.3).round();
 
     Widget imageWidget = Image.network(
-      optimized.isNotEmpty ? optimized : safeUrl,
+      targetUrl,
       fit: fit,
       width: width,
       height: height,
       cacheWidth: cacheWidth,
-      cacheHeight: cacheHeight,
-      filterQuality: FilterQuality.medium,
+      cacheHeight: resolvedCacheHeight,
+      filterQuality: FilterQuality.low,
+      gaplessPlayback: true,
       frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-        if (wasSynchronouslyLoaded || frame != null) {
+        if (wasSynchronouslyLoaded) {
           return child;
         }
-        return placeholder ??
-            Container(
-              width: width,
-              height: height,
-              color: Colors.grey.shade100,
-              child: const Center(
-                child: SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Color(0xFF2D7D46),
-                  ),
-                ),
-              ),
-            );
+        return AnimatedOpacity(
+          opacity: frame == null ? 0.0 : 1.0,
+          duration: const Duration(milliseconds: 160),
+          curve: Curves.easeOut,
+          child: frame == null
+              ? (placeholder ??
+                  Container(
+                    width: width,
+                    height: height,
+                    color: const Color(0xFFF3F9F4),
+                    child: const Center(
+                      child: SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Color(0xFF168442),
+                        ),
+                      ),
+                    ),
+                  ))
+              : child,
+        );
       },
       errorBuilder: (context, error, stackTrace) {
         return errorWidget ??

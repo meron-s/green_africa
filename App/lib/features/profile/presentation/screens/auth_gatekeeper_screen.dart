@@ -60,59 +60,53 @@ class _GuestProfileView extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // 1. HERO HEADER AREA (Clean Landscape Image + Curved Wave Transition + Logo Badge)
+            // 1. HERO HEADER AREA (Clean Landscape Image + Anchored Logo Badge)
             Stack(
-              clipBehavior: Clip.none,
-              alignment: Alignment.topCenter,
+              alignment: Alignment.bottomCenter,
               children: [
-                // Clean farm landscape image with curved transition at bottom (full width edge-to-edge)
-                SizedBox(
-                  height: 200 + topPadding,
-                  width: double.infinity,
-                  child: Image.asset(
-                    'assets/images/profile_hero_farm.png',
-                    fit: BoxFit.cover,
-                    alignment: Alignment.topCenter,
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 48),
+                  child: SizedBox(
+                    height: 195 + topPadding,
+                    width: double.infinity,
+                    child: Image.asset(
+                      'assets/images/profile_hero_farm.png',
+                      fit: BoxFit.cover,
+                      alignment: Alignment.topCenter,
+                    ),
                   ),
                 ),
 
-                // Circular Logo Container overlapping the hero section
-                Positioned(
-                  bottom: -52,
-                  left: 0,
-                  right: 0,
-                  child: Center(
-                    child: Container(
-                      width: 104,
-                      height: 104,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: primaryGreen,
-                          width: 3.5,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: darkGreen.withValues(alpha: 0.16),
-                            blurRadius: 16,
-                            offset: const Offset(0, 6),
-                          ),
-                        ],
-                      ),
-                      padding: const EdgeInsets.all(12),
-                      child: Image.asset(
-                        'assets/images/favi1.png',
-                        fit: BoxFit.contain,
-                      ),
+                // Circular Logo Container anchored firmly at the base
+                Container(
+                  width: 104,
+                  height: 104,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: primaryGreen,
+                      width: 3.5,
                     ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: darkGreen.withValues(alpha: 0.16),
+                        blurRadius: 16,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  padding: const EdgeInsets.all(12),
+                  child: Image.asset(
+                    'assets/images/favi1.png',
+                    fit: BoxFit.contain,
                   ),
                 ),
               ],
             ),
 
-                // Spacing to clear the 52px overlapping circular badge
-                const SizedBox(height: 60),
+            // Spacing to clear the circular badge
+            const SizedBox(height: 16),
 
                 // 2. BRANDING: Title and Tagline
                 Text(
