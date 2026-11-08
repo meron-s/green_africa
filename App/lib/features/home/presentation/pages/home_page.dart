@@ -581,10 +581,11 @@ class _HomePageState extends ConsumerState<HomePage> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final screenWidth = constraints.maxWidth;
-        // ~3:1 ratio on desktop/tablet, prominent responsive height on mobile
-        final double bannerHeight = screenWidth >= 600
-            ? (screenWidth / 3.0).clamp(210.0, 320.0)
-            : 200.0;
+        final bool isDesktop = screenWidth >= 600;
+        // ~3:1 ratio on desktop/tablet, prominent and balanced responsive height on mobile
+        final double bannerHeight = isDesktop
+            ? (screenWidth / 3.0).clamp(210.0, 290.0)
+            : 192.0;
 
         return Column(
           children: [
@@ -593,16 +594,20 @@ class _HomePageState extends ConsumerState<HomePage> {
               height: bannerHeight,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: const Color(0xFFE2EBE3),
+                  width: 1,
+                ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.08),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
+                    color: Colors.black.withValues(alpha: 0.04),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
                   ),
                 ],
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(19),
                 child: PageView.builder(
                   controller: _bannerController,
                   itemCount: _heroBannerSlides.length,
@@ -610,13 +615,13 @@ class _HomePageState extends ConsumerState<HomePage> {
                       setState(() => _currentBannerPage = page),
                   itemBuilder: (context, index) {
                     final item = _heroBannerSlides[index];
-                    return _buildHeroSlide(item, bannerHeight);
+                    return _buildHeroSlide(item, bannerHeight, isDesktop, screenWidth);
                   },
                 ),
               ),
             ),
-            const SizedBox(height: 8),
-            // 5 Indicator Dots
+            const SizedBox(height: 7),
+            // 5 Subtle Indicator Dots
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: List.generate(_heroBannerSlides.length, (index) {
@@ -624,13 +629,13 @@ class _HomePageState extends ConsumerState<HomePage> {
                 return AnimatedContainer(
                   duration: const Duration(milliseconds: 300),
                   margin: const EdgeInsets.symmetric(horizontal: 3),
-                  width: isActive ? 20 : 6,
-                  height: 6,
+                  width: isActive ? 18 : 5,
+                  height: 5,
                   decoration: BoxDecoration(
                     color: isActive
                         ? const Color(0xFF176B3A)
                         : const Color(0xFFD1D5DB),
-                    borderRadius: BorderRadius.circular(3),
+                    borderRadius: BorderRadius.circular(2.5),
                   ),
                 );
               }),
@@ -641,17 +646,26 @@ class _HomePageState extends ConsumerState<HomePage> {
     );
   }
 
-  Widget _buildHeroSlide(_HeroBannerSlideData item, double bannerHeight) {
+  Widget _buildHeroSlide(
+    _HeroBannerSlideData item,
+    double bannerHeight,
+    bool isDesktop,
+    double screenWidth,
+  ) {
+    final double textMaxWidth = isDesktop
+        ? screenWidth * 0.44
+        : (screenWidth - 28) * 0.52;
+
     return GestureDetector(
       onTap: () => _handleBannerNavigation(item),
       child: Stack(
         fit: StackFit.expand,
         children: [
-          // 1. Promotional Background Photo (Preserving original visual quality)
+          // 1. Promotional Background Photo (Preserving original natural colors & vibrant photography)
           Image.asset(
             item.asset,
             fit: BoxFit.cover,
-            alignment: Alignment.centerRight,
+            alignment: item.imageAlignment,
             errorBuilder: (_, __, ___) => Container(
               color: const Color(0xFFE8F5E9),
               child: const Center(
@@ -660,94 +674,87 @@ class _HomePageState extends ConsumerState<HomePage> {
             ),
           ),
 
-          // 2. Smooth Legibility Gradient Overlay on Left
+          // 2. Soft, Subtle White-to-Transparent Gradient (Light mist behind text on left, fading to 100% transparent toward center)
           Container(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
                 colors: [
-                  Colors.white.withValues(alpha: 0.94),
-                  Colors.white.withValues(alpha: 0.84),
-                  Colors.white.withValues(alpha: 0.40),
+                  Colors.white.withValues(alpha: 0.86),
+                  Colors.white.withValues(alpha: 0.68),
+                  Colors.white.withValues(alpha: 0.28),
+                  Colors.white.withValues(alpha: 0.04),
                   Colors.transparent,
                 ],
-                stops: const [0.0, 0.48, 0.70, 1.0],
+                stops: const [0.0, 0.24, 0.44, 0.58, 0.70],
               ),
             ),
           ),
 
-          // 3. Banner Content (Main Message + Subtitle + CTA)
+          // 3. Banner Content (Refined Headline, Subtitle, and Sleek CTA)
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                // Main Message Title (Forest Green #176B3A)
-                Text(
-                  item.title,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    color: const Color(0xFF176B3A),
-                    height: 1.15,
-                  ),
-                ),
-                const SizedBox(height: 5),
-
-                // Subtitle
-                Text(
-                  item.subtitle,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
-                    color: const Color(0xFF4B5563),
-                  ),
-                ),
-                const SizedBox(height: 12),
-
-                // CTA Button (Shop Now ->)
-                GestureDetector(
-                  onTap: () => _handleBannerNavigation(item),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 7.5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF176B3A),
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF176B3A).withValues(alpha: 0.28),
-                          blurRadius: 6,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'Shop Now',
-                          style: GoogleFonts.plusJakartaSans(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
+            padding: EdgeInsets.fromLTRB(
+              isDesktop ? 26 : 18,
+              14,
+              isDesktop ? 24 : 14,
+              14,
+            ),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: textMaxWidth),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    // Headline: Bold Forest Green (#176B3A), refined typography & line spacing
+                    Text(
+                      item.title,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: isDesktop ? 22.0 : 18.0,
+                        fontWeight: FontWeight.w800,
+                        color: const Color(0xFF176B3A),
+                        letterSpacing: -0.3,
+                        height: 1.16,
+                        shadows: [
+                          Shadow(
+                            color: Colors.white.withValues(alpha: 0.85),
+                            blurRadius: 6,
+                            offset: const Offset(0, 1),
                           ),
-                        ),
-                        const SizedBox(width: 4),
-                        const Icon(
-                          Icons.arrow_forward_rounded,
-                          size: 14,
-                          color: Colors.white,
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 5),
+
+                    // Subtitle: Clean dark-gray (#374151) typography
+                    Text(
+                      item.subtitle,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: isDesktop ? 12.0 : 11.0,
+                        fontWeight: FontWeight.w600,
+                        color: const Color(0xFF374151),
+                        letterSpacing: 0.1,
+                        height: 1.25,
+                        shadows: [
+                          Shadow(
+                            color: Colors.white.withValues(alpha: 0.85),
+                            blurRadius: 4,
+                            offset: const Offset(0, 1),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 11),
+
+                    // CTA: Redesigned Shop Now button with forest green, white text, subtle hover & simple arrow
+                    _HeroCtaButton(
+                      onTap: () => _handleBannerNavigation(item),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ],
@@ -1426,6 +1433,7 @@ class _HeroBannerSlideData {
   final String asset;
   final String targetCategory;
   final int categoryIndex;
+  final Alignment imageAlignment;
 
   const _HeroBannerSlideData({
     required this.position,
@@ -1435,6 +1443,7 @@ class _HeroBannerSlideData {
     required this.asset,
     required this.targetCategory,
     required this.categoryIndex,
+    this.imageAlignment = Alignment.centerRight,
   });
 }
 
@@ -1447,6 +1456,7 @@ const List<_HeroBannerSlideData> _heroBannerSlides = [
     asset: 'assets/images/hero_fresh_produce.jpg',
     targetCategory: 'Fruits',
     categoryIndex: 5,
+    imageAlignment: Alignment(1.0, 0.1),
   ),
   _HeroBannerSlideData(
     position: 2,
@@ -1456,6 +1466,7 @@ const List<_HeroBannerSlideData> _heroBannerSlides = [
     asset: 'assets/images/hero_vehicles.jpg',
     targetCategory: 'Vehicles',
     categoryIndex: 0,
+    imageAlignment: Alignment(0.65, 0.12),
   ),
   _HeroBannerSlideData(
     position: 3,
@@ -1465,6 +1476,7 @@ const List<_HeroBannerSlideData> _heroBannerSlides = [
     asset: 'assets/images/hero_electronics.jpg',
     targetCategory: 'Electronics',
     categoryIndex: 3,
+    imageAlignment: Alignment(0.75, -0.05),
   ),
   _HeroBannerSlideData(
     position: 4,
@@ -1474,6 +1486,7 @@ const List<_HeroBannerSlideData> _heroBannerSlides = [
     asset: 'assets/images/hero_furniture.jpg',
     targetCategory: 'Home & Furniture',
     categoryIndex: 4,
+    imageAlignment: Alignment(0.65, -0.22),
   ),
   _HeroBannerSlideData(
     position: 5,
@@ -1483,5 +1496,72 @@ const List<_HeroBannerSlideData> _heroBannerSlides = [
     asset: 'assets/images/hero_property.jpg',
     targetCategory: 'Property',
     categoryIndex: 1,
+    imageAlignment: Alignment(0.55, -0.42),
   ),
 ];
+
+class _HeroCtaButton extends StatefulWidget {
+  final VoidCallback onTap;
+
+  const _HeroCtaButton({required this.onTap});
+
+  @override
+  State<_HeroCtaButton> createState() => _HeroCtaButtonState();
+}
+
+class _HeroCtaButtonState extends State<_HeroCtaButton> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6.5),
+          decoration: BoxDecoration(
+            color: _isHovered
+                ? const Color(0xFF13572E)
+                : const Color(0xFF176B3A),
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF176B3A).withValues(alpha: _isHovered ? 0.36 : 0.20),
+                blurRadius: _isHovered ? 8 : 5,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Shop Now',
+                style: GoogleFonts.plusJakartaSans(
+                  color: Colors.white,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.1,
+                ),
+              ),
+              const SizedBox(width: 4),
+              AnimatedSlide(
+                duration: const Duration(milliseconds: 180),
+                offset: _isHovered ? const Offset(0.18, 0) : Offset.zero,
+                child: const Icon(
+                  Icons.arrow_forward_rounded,
+                  size: 13,
+                  color: Colors.white,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
