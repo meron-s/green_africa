@@ -13,7 +13,6 @@ import 'language_screen.dart';
 import 'edit_profile_screen.dart';
 import 'change_pin_screen.dart';
 
-import 'package:ecommerce_app_1/features/merchant/presentation/screens/merchant_shell_screen.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -27,7 +26,6 @@ class ProfileScreen extends ConsumerWidget {
     final String displayName = user?.fullName ?? 'Green Africa Farm User';
     final String displayEmail = user?.email ?? '';
     final String displayRole = user?.role ?? 'user';
-    final bool isMerchantUser = displayRole.toLowerCase() == 'merchant';
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
@@ -52,29 +50,6 @@ class ProfileScreen extends ConsumerWidget {
             children: [
               _buildUserHeader(context, displayName, displayEmail, displayRole, primaryGreen),
               const SizedBox(height: 35),
-
-              // MERCHANT SWITCH / PORTAL TILE
-              ProfileMenuTile(
-                icon: Icons.storefront_rounded,
-                title: isMerchantUser ? l10n.merchantDashboard : l10n.becomeMerchant,
-                trailingText: isMerchantUser ? 'Portal' : l10n.exploreMore,
-                onTap: () {
-                  if (isMerchantUser) {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const MerchantShellScreen()),
-                    );
-                  } else {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const LoginScreen(initialIsMerchant: true),
-                      ),
-                    );
-                  }
-                },
-              ),
-              const Divider(height: 1),
 
               ProfileMenuTile(
                 icon: Icons.person_outline_rounded,

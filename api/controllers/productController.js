@@ -187,14 +187,15 @@ const normalizeProductPayload = (body) => {
 };
 
 const createProduct = asyncHandler(async (req, res) => {
+  const currentUserId = req.user?._id || req.user?.id || req.body.PostedByuserId || req.body.postedbyuserid;
   const { validStoreId, validUserId } = await resolveValidStoreAndUser(
     req.body.store,
-    req.body.PostedByuserId || req.body.postedbyuserid || req.user?._id || req.user?.id
+    currentUserId
   );
 
   const payload = normalizeProductPayload(req.body);
   payload.store = validStoreId;
-  payload.postedbyuserid = validUserId;
+  payload.postedbyuserid = currentUserId || validUserId;
   payload.slug = await resolveUniqueSlug(payload.title);
 
   if (!payload.subcategory || !payload.subcategory.trim()) {
@@ -209,11 +210,11 @@ const createProduct = asyncHandler(async (req, res) => {
     clearCache("product");
     clearCache("MerchantdashBoard");
     createActivity({
-      action: "create Product",
+      action: "Create Product",
       resource: "Product",
       resourceId: newProduct._id,
-      user: newProduct.PostedByuserId,
-      details: { newProduct },
+      user: payload.postedbyuserid,
+      details: { title: newProduct.title, price: newProduct.price, category: newProduct.category },
     }).catch((err) => console.error("Activity log error:", err.message));
 
     return res.status(201).json(newProduct);
@@ -231,15 +232,6 @@ const updateProduct = asyncHandler(async (req, res) => {
   validateMongoDbId(req.params.id);
   const payload = normalizeProductPayload(req.body);
 
-  if (payload.store || payload.postedbyuserid) {
-    const { validStoreId, validUserId } = await resolveValidStoreAndUser(
-      payload.store,
-      payload.postedbyuserid
-    );
-    if (validStoreId) payload.store = validStoreId;
-    if (validUserId) payload.postedbyuserid = validUserId;
-  }
-
   if (payload.title) {
     payload.slug = await resolveUniqueSlug(payload.title, req.params.id);
   }
@@ -252,8 +244,8 @@ const updateProduct = asyncHandler(async (req, res) => {
       action: "Update Product",
       resource: "Product",
       resourceId: updatedProduct._id,
-      user: updatedProduct.PostedByuserId,
-      details: { updateProduct: updatedProduct },
+      user: req.user?._id || req.user?.id || updatedProduct.PostedByuserId,
+      details: { title: updatedProduct.title, price: updatedProduct.price },
     }).catch((err) => console.error("Activity log error:", err.message));
 
     return res.json(updatedProduct);
@@ -270,17 +262,9 @@ const updateProduct = asyncHandler(async (req, res) => {
 const deleteProduct = asyncHandler(async (req, res) => {
   validateMongoDbId(req.params.id);
   
-  // Get the product first to check ownership
   const product = await productRepository.findById(req.params.id);
   if (!product) {
     return res.status(404).json({ message: "Product not found" });
-  }
-  
-  // If user is a merchant, verify they own the product
-  const productOwner = product.postedbyuserid || product.PostedByuserId;
-  const requestUserId = req.user?._id || req.user?.id || req.body?.userId;
-  if (req.user?.role === "merchant" && productOwner && requestUserId && String(productOwner) !== String(requestUserId)) {
-    return res.status(403).json({ message: "You can only delete your own products" });
   }
   
   const deletedProduct = await productRepository.deleteById(req.params.id);
@@ -290,10 +274,10 @@ const deleteProduct = asyncHandler(async (req, res) => {
     action: "Delete Product",
     resource: "Product",
     resourceId: req.params.id,
-    user: req.body?.userId || req.user?._id,
-    details: { deletedProduct },
+    user: req.user?._id || req.user?.id,
+    details: { title: product.title },
   }).catch((err) => console.error("Activity log error:", err.message));
-  res.json(deletedProduct);
+  res.json({ message: "Product successfully deleted", deletedProduct });
 });
 
 const getaProduct = asyncHandler(async (req, res) => {

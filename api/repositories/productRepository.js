@@ -57,9 +57,14 @@ const create = async (payload) => {
 const findById = async (id) => {
   const result = await db.query(
     `
-      SELECT p.*, s.store_name
+      SELECT p.*, s.store_name,
+             u.firstname AS admin_firstname,
+             u.lastname AS admin_lastname,
+             u.whatsapp AS admin_whatsapp,
+             u.telegram AS admin_telegram
       FROM products p
       LEFT JOIN stores s ON s.id = p.store
+      LEFT JOIN users u ON u.id = p.postedbyuserid
       WHERE p.id = $1
     `,
     [id]
@@ -67,12 +72,24 @@ const findById = async (id) => {
 
   const product = serializeRow(result.rows[0]);
 
-  if (product && product.storeName) {
-    product.store = {
-      _id: product.store,
-      storeName: product.storeName,
+  if (product) {
+    if (product.storeName) {
+      product.store = {
+        _id: product.store,
+        storeName: product.storeName,
+      };
+      delete product.storeName;
+    }
+
+    product.admin = {
+      name: `${product.adminFirstname || ""} ${product.adminLastname || ""}`.trim() || "Green Africa Admin",
+      whatsapp: product.adminWhatsapp || "",
+      telegram: product.adminTelegram || "",
     };
-    delete product.storeName;
+    delete product.adminFirstname;
+    delete product.adminLastname;
+    delete product.adminWhatsapp;
+    delete product.adminTelegram;
   }
 
   return product;
@@ -97,9 +114,14 @@ const findAll = async ({
   });
 
   let sql = `
-    SELECT p.*, s.store_name
+    SELECT p.*, s.store_name,
+           u.firstname AS admin_firstname,
+           u.lastname AS admin_lastname,
+           u.whatsapp AS admin_whatsapp,
+           u.telegram AS admin_telegram
     FROM products p
     LEFT JOIN stores s ON s.id = p.store
+    LEFT JOIN users u ON u.id = p.postedbyuserid
   `;
 
   if (whereClauses.length) {
@@ -128,6 +150,16 @@ const findAll = async ({
       };
       delete product.storeName;
     }
+
+    product.admin = {
+      name: `${product.adminFirstname || ""} ${product.adminLastname || ""}`.trim() || "Green Africa Admin",
+      whatsapp: product.adminWhatsapp || "",
+      telegram: product.adminTelegram || "",
+    };
+    delete product.adminFirstname;
+    delete product.adminLastname;
+    delete product.adminWhatsapp;
+    delete product.adminTelegram;
 
     return product;
   });

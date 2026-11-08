@@ -13,6 +13,8 @@ const writableFields = [
   "role",
   "is_blocked",
   "address",
+  "whatsapp",
+  "telegram",
   "wishlist",
   "profile_picture",
   "email_verification_otp",

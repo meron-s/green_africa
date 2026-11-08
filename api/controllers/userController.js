@@ -18,18 +18,19 @@ const { hashPassword, comparePassword, createHashedOTP } = require("../services/
 const generateOTPPassword = () => Math.floor(100000 + Math.random() * 900000).toString();
 
 const createUser = asyncHandler(async (req, res) => {
-  const { firstname, lastname, email, role, mobile } = req.body;
+  const { firstname, lastname, email, mobile } = req.body;
   const normalizedEmail = email.toLowerCase().trim();
   const existingUser = await userRepository.findOneByEmail(normalizedEmail);
   if (existingUser) throw new Error("User already exists with this email.");
 
   const otpPassword = generateOTPPassword();
   const emailVerification = createHashedOTP();
+  // Public registration strictly registers buyers ('user' role)
   const newUser = await userRepository.create({
     firstname,
     lastname,
     email: normalizedEmail,
-    role: role || "user",
+    role: "user",
     mobile,
     password: await hashPassword(otpPassword),
     email_verification_otp: emailVerification.hashedOtp,
@@ -56,35 +57,24 @@ const createUser = asyncHandler(async (req, res) => {
 });
 
 const createAppUser = asyncHandler(async (req, res) => {
-  const { firstname, lastname, email, password, mobile, role } = req.body;
+  const { firstname, lastname, email, password, mobile } = req.body;
   const normalizedEmail = email.toLowerCase().trim();
   const existingUser = await userRepository.findOneByEmail(normalizedEmail);
   if (existingUser) throw new Error("User already exists with this email.");
 
   const verification = createHashedOTP();
+  // Public mobile registration strictly registers buyers ('user' role)
   const newUser = await userRepository.create({
     firstname,
     lastname,
     email: normalizedEmail,
     password: await hashPassword(password),
     mobile,
-    role: role || "user",
+    role: "user",
     email_verification_otp: verification.hashedOtp,
     email_verification_expires: verification.expiresAt,
   });
 
-  if ((role === "merchant" || req.body.storeName) && req.body.storeName) {
-    try {
-      await storeRepository.create({
-        store_id: uniqid(),
-        store_name: req.body.storeName,
-        owner_id: newUser._id,
-        address: req.body.address || "Main Store / Farm",
-      });
-    } catch (storeErr) {
-      console.error("Failed to auto-create store for merchant:", storeErr);
-    }
-  }
 
   await sendEmail({
     email: newUser.email,
@@ -611,7 +601,7 @@ const logout = asyncHandler(async (req, res) => {
 });
 
 const updatedUser = asyncHandler(async (req, res) => {
-  const userId = req.params.id || req.user?._id;
+  const userId = req.params.id || req.user?._id || req.user?.id;
   const profile = req.body.profileInfo || req.body;
 
   const updateData = {};
@@ -621,15 +611,34 @@ const updatedUser = asyncHandler(async (req, res) => {
   if (profile.mobile !== undefined) updateData.mobile = profile.mobile;
   if (profile.email !== undefined) updateData.email = profile.email;
   if (profile.address !== undefined) updateData.address = profile.address;
+  if (profile.whatsapp !== undefined) updateData.whatsapp = profile.whatsapp;
+  if (profile.telegram !== undefined) updateData.telegram = profile.telegram;
+
   if (profile.ProfilePicture !== undefined || profile.profilePicture !== undefined) {
     updateData.profile_picture = profile.ProfilePicture || profile.profilePicture;
   }
-  if (profile.role !== undefined) updateData.role = profile.role;
-  if (profile.isActive !== undefined) updateData.is_active = profile.isActive;
-  if (profile.isBlocked !== undefined) updateData.is_blocked = profile.isBlocked;
+
+  // Only SuperAdmin can modify roles or activation status of users
+  const isSuper = (req.user?.role || "").toLowerCase() === "superadmin";
+  if (isSuper) {
+    if (profile.role !== undefined) updateData.role = profile.role;
+    if (profile.isActive !== undefined) updateData.is_active = profile.isActive;
+    if (profile.is_active !== undefined) updateData.is_active = profile.is_active;
+    if (profile.isBlocked !== undefined) updateData.is_blocked = profile.isBlocked;
+    if (profile.is_blocked !== undefined) updateData.is_blocked = profile.is_blocked;
+  }
 
   const user = await userRepository.updateById(userId, updateData);
   if (!user) return res.status(404).json({ message: "User not found" });
+
+  createActivity({
+    action: "Update User Profile",
+    resource: "User",
+    resourceId: userId,
+    user: req.user?._id || req.user?.id || userId,
+    details: { updatedFields: Object.keys(updateData) },
+  }).catch((err) => console.error("Activity log error:", err.message));
+
   res.status(200).json({ message: "Profile updated successfully", user });
 });
 
@@ -872,7 +881,50 @@ const getUserCount = async (req, res) => {
   }
 };
 
+const createAdminUser = asyncHandler(async (req, res) => {
+  const { firstname, lastname, email, mobile, password, whatsapp, telegram } = req.body;
+  if (!email || !firstname || !lastname) {
+    return res.status(400).json({ success: false, message: "First name, last name, and email are required" });
+  }
+
+  const normalizedEmail = email.toLowerCase().trim();
+  const existingUser = await userRepository.findOneByEmail(normalizedEmail);
+  if (existingUser) {
+    return res.status(400).json({ success: false, message: "A user already exists with this email address." });
+  }
+
+  const adminPassword = password || generateOTPPassword();
+  const newAdmin = await userRepository.create({
+    firstname,
+    lastname,
+    email: normalizedEmail,
+    role: "admin",
+    mobile: mobile || `+2519${Math.floor(10000000 + Math.random() * 90000000)}`,
+    password: await hashPassword(adminPassword),
+    whatsapp: whatsapp || mobile || "",
+    telegram: telegram || "",
+    is_email_verified: true,
+    is_active: true,
+  });
+
+  const { createActivity } = require("../services/activityService");
+  createActivity({
+    action: "Create Admin Account",
+    resource: "User",
+    resourceId: newAdmin._id,
+    user: req.user?._id || req.user?.id,
+    details: { adminEmail: newAdmin.email, name: `${newAdmin.firstname} ${newAdmin.lastname}` },
+  }).catch((err) => console.error("Activity log error:", err.message));
+
+  res.status(201).json({
+    success: true,
+    message: "Admin account created successfully.",
+    user: newAdmin,
+  });
+});
+
 module.exports = {
+  createAdminUser,
   createUser,
   createAppUser,
   verifyEmail,

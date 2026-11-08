@@ -32,9 +32,8 @@ class _ChangePinScreenState extends ConsumerState<ChangePinScreen> {
   int _resendCountdown = 0;
 
   final Color primaryGreen = const Color(0xFF2D7D46);
-  final Color merchantGreen = AppColors.primaryGreen;
 
-  Color get activeColor => _userRole == 'merchant' ? merchantGreen : primaryGreen;
+  Color get activeColor => primaryGreen;
 
   @override
   void initState() {
@@ -280,7 +279,7 @@ class _ChangePinScreenState extends ConsumerState<ChangePinScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            _userRole == 'merchant' ? 'Merchant Farm Security' : 'Customer Account Security',
+                            'Customer Account Security',
                             style: GoogleFonts.plusJakartaSans(
                               fontWeight: FontWeight.bold,
                               fontSize: 14,

@@ -11,7 +11,7 @@ const {
 const { authMiddleware, isAdmin } = require("../middlewares/authMiddleware");
 
 const router = express.Router();
-router.post("/", createStore);
+router.post("/", authMiddleware, isAdmin, createStore);
 router.get("/storeList/:id", getStoresByUser);
 router.get("/", getallStore);
 router.get("/:id", getStore);

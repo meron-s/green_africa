@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:ecommerce_app_1/core/constants/app_colors.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -38,9 +37,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   int _resendCountdown = 0;
 
   final Color primaryGreen = const Color(0xFF2D7D46);
-  final Color merchantGreen = AppColors.primaryGreen;
 
-  Color get activeColor => widget.isMerchant ? merchantGreen : primaryGreen;
+  Color get activeColor => primaryGreen;
 
   @override
   void dispose() {
@@ -78,8 +76,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     });
 
     try {
-      final role = widget.isMerchant ? 'merchant' : 'user';
-      await ref.read(authProvider.notifier).forgotPassword(email, role: role);
+      await ref.read(authProvider.notifier).forgotPassword(email, role: 'user');
 
       _startResendCountdown();
       setState(() {
@@ -276,7 +273,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           },
         ),
         title: Text(
-          widget.isMerchant ? 'Merchant Reset' : 'Account Recovery',
+          'Account Recovery',
           style: GoogleFonts.plusJakartaSans(
             color: Colors.black87,
             fontSize: 16,
@@ -291,7 +288,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Role indicator badge
+              // Security indicator badge
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
@@ -303,13 +300,13 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      widget.isMerchant ? Icons.storefront_rounded : Icons.person_rounded,
+                      Icons.shield_outlined,
                       size: 14,
                       color: activeColor,
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      widget.isMerchant ? 'MERCHANT PORTAL' : 'CUSTOMER PORTAL',
+                      'SECURE VERIFICATION',
                       style: GoogleFonts.plusJakartaSans(
                         fontWeight: FontWeight.w800,
                         fontSize: 11,
@@ -460,7 +457,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          widget.isMerchant ? 'Forgot Merchant Password 🚜' : 'Forgot Password 🔑',
+          'Forgot Password 🔑',
           style: GoogleFonts.plusJakartaSans(
             fontSize: 24,
             fontWeight: FontWeight.w900,
@@ -469,9 +466,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         ),
         const SizedBox(height: 8),
         Text(
-          widget.isMerchant
-              ? 'Enter your registered merchant email. We will verify your merchant account and send a 6-digit verification code.'
-              : 'Enter your registered customer email to receive a 6-digit security code.',
+          'Enter your registered customer email to receive a 6-digit security code.',
           style: GoogleFonts.plusJakartaSans(
             color: Colors.grey.shade600,
             fontSize: 14,
@@ -493,7 +488,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           keyboardType: TextInputType.emailAddress,
           style: GoogleFonts.plusJakartaSans(fontSize: 15),
           decoration: InputDecoration(
-            hintText: widget.isMerchant ? 'merchant@farm.com' : 'you@example.com',
+            hintText: 'you@example.com',
             hintStyle: TextStyle(color: Colors.grey.shade400),
             prefixIcon: Icon(Icons.alternate_email_rounded, color: activeColor),
             filled: true,

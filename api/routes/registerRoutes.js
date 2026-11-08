@@ -1,9 +1,9 @@
 const express = require("express");
-const { authMiddleware, isAdmin } = require("../middlewares/authMiddleware");
+const { authMiddleware, isSuperAdmin } = require("../middlewares/authMiddleware");
 const { registerUser } = require("../controllers/registerController");  
 
 const router = express.Router();
 
-router.post("/register", authMiddleware, isAdmin, registerUser);  
+router.post("/register", authMiddleware, isSuperAdmin, registerUser);  
 
 module.exports = router;

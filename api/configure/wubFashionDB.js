@@ -49,6 +49,15 @@ const initializeSchema = async () => {
     const schemaPath = path.join(__dirname, "..", "db", "schema.sql");
     const schemaSql = fs.readFileSync(schemaPath, "utf8");
     await pool.query(schemaSql);
+
+    // Apply incremental alterations for centralized marketplace
+    await pool.query(`
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS whatsapp TEXT DEFAULT '';
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS telegram TEXT DEFAULT '';
+      ALTER TABLE products ALTER COLUMN store DROP NOT NULL;
+      UPDATE users SET role = 'user' WHERE LOWER(role) = 'merchant';
+    `);
+
     schemaInitialized = true;
   } catch (err) {
     console.error("Schema initialization warning:", err.message);

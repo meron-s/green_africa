@@ -20,6 +20,8 @@ function Profile() {
     lastname: localUser?.lastname || "",
     mobile: localUser?.mobile || "",
     email: localUser?.email || "",
+    whatsapp: localUser?.whatsapp || "",
+    telegram: localUser?.telegram || "",
     ProfilePicture: [],
   });
   const [previewImage, setPreviewImage] = useState("");
@@ -47,6 +49,8 @@ function Profile() {
         lastname: userState.lastname || localUser?.lastname || "",
         mobile: userState.mobile || localUser?.mobile || "",
         email: userState.email || localUser?.email || "",
+        whatsapp: userState.whatsapp || localUser?.whatsapp || "",
+        telegram: userState.telegram || localUser?.telegram || "",
         ProfilePicture: userState.ProfilePicture
           ? [{
               secure_url: userState.ProfilePicture[0]?.secure_url,
@@ -262,6 +266,44 @@ function Profile() {
                       : "bg-gray-50 border-gray-200 text-gray-500"
                   } focus:outline-none`}
                 />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-base sm:text-lg font-semibold text-gray-800 mb-2">WhatsApp Contact Number</label>
+                <input
+                  type="text"
+                  name="whatsapp"
+                  placeholder="e.g. +251912345678"
+                  value={profileInfo.whatsapp}
+                  onChange={handleChange}
+                  readOnly={!isEditing}
+                  className={`w-full px-4.5 py-3.5 rounded-xl border text-base sm:text-lg text-gray-800 transition min-h-[52px] ${
+                    isEditing
+                      ? "bg-white border-gray-200 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20"
+                      : "bg-gray-50 border-gray-200 text-gray-500"
+                  } focus:outline-none`}
+                />
+                <span className="text-xs text-gray-400 mt-1 block">Displayed on your published product cards for WhatsApp buyers</span>
+              </div>
+
+              <div>
+                <label className="block text-base sm:text-lg font-semibold text-gray-800 mb-2">Telegram Username / Link</label>
+                <input
+                  type="text"
+                  name="telegram"
+                  placeholder="e.g. @green_admin or https://t.me/..."
+                  value={profileInfo.telegram}
+                  onChange={handleChange}
+                  readOnly={!isEditing}
+                  className={`w-full px-4.5 py-3.5 rounded-xl border text-base sm:text-lg text-gray-800 transition min-h-[52px] ${
+                    isEditing
+                      ? "bg-white border-gray-200 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20"
+                      : "bg-gray-50 border-gray-200 text-gray-500"
+                  } focus:outline-none`}
+                />
+                <span className="text-xs text-gray-400 mt-1 block">Allows customer buyers to contact you directly on Telegram</span>
               </div>
             </div>
 

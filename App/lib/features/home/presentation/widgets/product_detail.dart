@@ -10,6 +10,7 @@ import 'package:ecommerce_app_1/features/chat/presentation/screens/new_chat_room
 import 'package:ecommerce_app_1/features/home/presentation/providers/home_providers.dart';
 import 'package:ecommerce_app_1/core/services/token_service.dart';
 import 'package:ecommerce_app_1/l10n/app_localizations.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class ProductDetailScreen extends ConsumerStatefulWidget {
   final Product product;
@@ -23,6 +24,63 @@ class ProductDetailScreen extends ConsumerStatefulWidget {
 
 class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   bool _isStartingChat = false;
+
+  Future<void> _launchWhatsApp(String phone, String productTitle) async {
+    String cleaned = phone.replaceAll(RegExp(r'[^0-9]'), '');
+    if (cleaned.isEmpty) {
+      cleaned = "251911000000";
+    }
+    final text = Uri.encodeComponent("Hello! I am interested in ordering '${productTitle}' from Green Africa Farm.");
+    final url = Uri.parse("https://wa.me/$cleaned?text=$text");
+    try {
+      if (await canLaunchUrl(url)) {
+        await launchUrl(url, mode: LaunchMode.externalApplication);
+      } else {
+        await launchUrl(url, mode: LaunchMode.platformDefault);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Could not open WhatsApp: $e'),
+            backgroundColor: Colors.red.shade700,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _launchTelegram(String telegramInput) async {
+    String handle = telegramInput.trim();
+    if (handle.startsWith('@')) {
+      handle = handle.substring(1);
+    }
+    Uri url;
+    if (handle.startsWith('http://') || handle.startsWith('https://')) {
+      url = Uri.parse(handle);
+    } else if (handle.isNotEmpty) {
+      url = Uri.parse("https://t.me/$handle");
+    } else {
+      url = Uri.parse("https://t.me/greenafricafarm");
+    }
+
+    try {
+      if (await canLaunchUrl(url)) {
+        await launchUrl(url, mode: LaunchMode.externalApplication);
+      } else {
+        await launchUrl(url, mode: LaunchMode.platformDefault);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Could not open Telegram: $e'),
+            backgroundColor: Colors.red.shade700,
+          ),
+        );
+      }
+    }
+  }
 
   void _handleMessageMerchant(BuildContext context, WidgetRef ref) async {
     final isLoggedIn = await TokenService.hasToken();
@@ -41,16 +99,12 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       print('🚀 Starting chat for product: ${widget.product.id}, merchant: $targetMerchantId');
 
       if (targetMerchantId.isEmpty) {
-        throw Exception('This product has no merchant assigned');
+        throw Exception('This product has no marketplace Admin assigned');
       }
 
       final myUserId = await TokenService.getUserId();
-      final myRole = await TokenService.getUserRole();
       if (myUserId != null && myUserId == targetMerchantId) {
-        throw Exception('You cannot message yourself about your own product');
-      }
-      if (myRole != null && myRole.trim().toLowerCase() == 'merchant') {
-        throw Exception('Merchant accounts cannot message other merchants as customers. Please switch to a customer account.');
+        throw Exception('You are managing this product');
       }
 
       // Use NEW chat system
@@ -77,7 +131,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           print('❌ Failed to create thread');
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: const Text("Could not initiate chat with merchant"),
+              content: const Text("Could not initiate chat with Marketplace Admin"),
               backgroundColor: Colors.red.shade700,
             ),
           );
@@ -232,6 +286,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                     ),
                   ),
                   _buildDescription(),
+                  _buildAdminContactSection(),
                   _buildRelatedProducts(),
                   const SizedBox(height: 120), 
                 ],
@@ -483,6 +538,127 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     );
   }
 
+  Widget _buildAdminContactSection() {
+    final adminName = widget.product.adminName.isNotEmpty
+        ? widget.product.adminName
+        : 'Marketplace Operations Admin';
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+      child: Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: const Color(0xFFE9F7EC),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: const Color(0xFFC7EBD0), width: 1.2),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF168442),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.verified_user_rounded, color: Colors.white, size: 20),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Managed by $adminName',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 15,
+                          color: const Color(0xFF075C32),
+                        ),
+                      ),
+                      Text(
+                        'Direct Green Africa Marketplace Manager',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 12,
+                          color: Colors.grey.shade700,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Text(
+              'Questions about bulk purchase, harvesting dates, or shipping? Contact the responsible Marketplace Admin directly:',
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 13,
+                color: const Color(0xFF202B25),
+                height: 1.45,
+              ),
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: ElevatedButton.icon(
+                    onPressed: () => _launchWhatsApp(
+                      widget.product.adminWhatsapp,
+                      widget.product.name,
+                    ),
+                    icon: const Icon(Icons.chat_rounded, color: Colors.white, size: 18),
+                    label: Text(
+                      'WhatsApp',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                        color: Colors.white,
+                      ),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF25D366),
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: ElevatedButton.icon(
+                    onPressed: () => _launchTelegram(
+                      widget.product.adminTelegram,
+                    ),
+                    icon: const Icon(Icons.send_rounded, color: Colors.white, size: 18),
+                    label: Text(
+                      'Telegram',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                        color: Colors.white,
+                      ),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF0088CC),
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildRelatedProducts() {
     return Consumer(
       builder: (context, ref, child) {
@@ -617,21 +793,23 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     
     return Container(
       padding: EdgeInsets.only(
-        left: 20,
-        right: 20,
-        top: 12,
-        bottom: MediaQuery.of(context).padding.bottom + 10,
+        left: 16,
+        right: 16,
+        top: 10,
+        bottom: MediaQuery.of(context).padding.bottom + 8,
       ),
       decoration: BoxDecoration(
         color: Colors.white,
         border: Border(top: BorderSide(color: Colors.grey.shade200)),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, -3)),
+        ],
       ),
       child: Row(
         children: [
           GestureDetector(
             onTap: () {
               ref.read(savedProductsProvider.notifier).toggleWishlist(widget.product);
-              
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(isSaved ? l10n.removedFromSaved : l10n.addedToSaved),
@@ -643,8 +821,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               );
             },
             child: Container(
-              height: 55,
-              width: 55,
+              height: 48,
+              width: 48,
               decoration: BoxDecoration(
                 color: Colors.white,
                 shape: BoxShape.circle,
@@ -653,14 +831,48 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               child: Icon(
                 isSaved ? Icons.favorite_rounded : Icons.favorite_border_rounded,
                 color: isSaved ? Colors.red.shade500 : Colors.grey.shade400,
-                size: 24,
+                size: 22,
               ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 8),
+          // WhatsApp quick icon button
+          GestureDetector(
+            onTap: () => _launchWhatsApp(widget.product.adminWhatsapp, widget.product.name),
+            child: Container(
+              height: 48,
+              width: 48,
+              decoration: BoxDecoration(
+                color: const Color(0xFF25D366),
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(color: const Color(0xFF25D366).withOpacity(0.3), blurRadius: 6, offset: const Offset(0, 2)),
+                ],
+              ),
+              child: const Icon(Icons.chat_rounded, color: Colors.white, size: 22),
+            ),
+          ),
+          const SizedBox(width: 8),
+          // Telegram quick icon button
+          GestureDetector(
+            onTap: () => _launchTelegram(widget.product.adminTelegram),
+            child: Container(
+              height: 48,
+              width: 48,
+              decoration: BoxDecoration(
+                color: const Color(0xFF0088CC),
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(color: const Color(0xFF0088CC).withOpacity(0.3), blurRadius: 6, offset: const Offset(0, 2)),
+                ],
+              ),
+              child: const Icon(Icons.send_rounded, color: Colors.white, size: 22),
+            ),
+          ),
+          const SizedBox(width: 10),
           Expanded(
             child: SizedBox(
-              height: 55,
+              height: 48,
               child: ElevatedButton.icon(
                 onPressed: _isStartingChat ? null : () => _handleMessageMerchant(context, ref),
                 icon: _isStartingChat
@@ -669,15 +881,15 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         height: 18,
                         child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                       )
-                    : const Icon(Icons.chat_bubble_rounded, color: Colors.white),
+                    : const Icon(Icons.forum_rounded, color: Colors.white, size: 18),
                 label: Text(
-                  _isStartingChat ? l10n.connecting : l10n.messageMerchant,
-                  style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 13, letterSpacing: 0.3),
+                  _isStartingChat ? l10n.connecting : 'Chat with Admin',
+                  style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 13, letterSpacing: 0.2),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryGreen,
+                  backgroundColor: const Color(0xFF168442),
                   elevation: 0,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 ),
               ),
             ),

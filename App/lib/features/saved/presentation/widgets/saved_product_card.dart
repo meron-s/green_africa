@@ -233,7 +233,7 @@ class SavedProductCard extends ConsumerWidget {
                             if (merchantId.isEmpty) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
-                                  content: Text('Merchant chat not available for this item'),
+                                  content: Text('Chat not available for this item'),
                                   duration: Duration(seconds: 2),
                                   behavior: SnackBarBehavior.floating,
                                 ),

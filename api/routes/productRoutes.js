@@ -38,16 +38,14 @@ router.get('/Rejected', cacheMiddleware(60), RejectedProducts);
 
 
 
-router.post("/", createProduct);
+// Protected Admin endpoints for centralized product management
+router.post("/", authMiddleware, isAdmin, createProduct);
+router.put("/:id", authMiddleware, isAdmin, updateProduct);
+router.delete("/:id", authMiddleware, isAdmin, deleteProduct);
 
 router.get("/:id", cacheMiddleware(300), getaProduct);
-
 router.put("/wishlist", authMiddleware, addToWishlist);
 router.put("/rating", authMiddleware, rating);
-
-router.put("/:id", updateProduct);
-router.delete("/:id", authMiddleware, isAdminSuperAdminOrMerchant, deleteProduct);
-
 router.get("/", cacheMiddleware(180), getAllProduct);
 
 

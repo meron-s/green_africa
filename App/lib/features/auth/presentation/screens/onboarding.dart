@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'dart:ui';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:ecommerce_app_1/core/services/token_service.dart';
 import 'package:ecommerce_app_1/features/home/presentation/pages/home_page.dart';
 
@@ -10,45 +10,35 @@ class OnboardingScreen extends StatefulWidget {
   State<OnboardingScreen> createState() => _OnboardingScreenState();
 }
 
-class _OnboardingScreenState extends State<OnboardingScreen> with TickerProviderStateMixin {
+class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _pageController = PageController();
-  late AnimationController _shinyController;
   int _currentPage = 0;
 
-  final List<Map<String, dynamic>> _onboardingData = [
+  static const Color primaryGreen = Color(0xFF095A2C);
+  static const Color brandDark = Color(0xFF0D4726);
+  static const Color textGray = Color(0xFF2C3E50);
+
+  final List<Map<String, String>> _onboardingData = [
     {
       "title": "Highland\nFreshness",
       "subtitle": "ETHIOPIAN ORGANICS",
-      "desc": "Directly from the highlands to your kitchen. Fresh, organic, and chemical-free produce.",
-      "path": "assets/images/splash.png",
-      "accent": const Color(0xFF1B8444),
+      "desc":
+          "Directly from the highlands to your kitchen. Fresh, organic, and chemical-free produce.",
     },
     {
       "title": "24h Rapid\nSupply",
       "subtitle": "FARM TO TABLE",
-      "desc": "Our efficient supply chain ensures your produce arrives within 24 hours of harvest.",
-      "path": "assets/images/agri_shop_logo.png",
-      "accent": const Color(0xFF4CAF50),
+      "desc":
+          "Our efficient supply chain ensures your produce arrives within 24 hours of harvest.",
     },
   ];
 
   @override
-  void initState() {
-    super.initState();
-    _shinyController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 4),
-    )..repeat(reverse: true);
-  }
-
-  @override
   void dispose() {
-    _shinyController.dispose();
     _pageController.dispose();
     super.dispose();
   }
 
-  // Centralized navigation function
   void _navigateToHome() async {
     await TokenService.markOnboardingCompleted();
     if (mounted) {
@@ -61,314 +51,258 @@ class _OnboardingScreenState extends State<OnboardingScreen> with TickerProvider
 
   @override
   Widget build(BuildContext context) {
-    final Color currentAccent = _onboardingData[_currentPage]['accent'] as Color;
+    final bool isLastPage = _currentPage == _onboardingData.length - 1;
+    final size = MediaQuery.of(context).size;
 
     return Scaffold(
       backgroundColor: Colors.white,
       body: Stack(
         children: [
-          // 1. Dynamic Mesh-style Background
-          _buildDynamicBackground(currentAccent),
-
-          // 2. Main Content
-          PageView.builder(
-            controller: _pageController,
-            onPageChanged: (index) => setState(() => _currentPage = index),
-            itemCount: _onboardingData.length,
-            itemBuilder: (context, index) {
-              return _buildPage(
-                title: _onboardingData[index]['title']!,
-                subtitle: _onboardingData[index]['subtitle']!,
-                desc: _onboardingData[index]['desc']!,
-                assetPath: _onboardingData[index]['path']!,
-                accent: _onboardingData[index]['accent'] as Color,
-              );
-            },
+          // 1. Pristine Agricultural Landscape & Wave Background
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/onboarding_bg_clean.png',
+              fit: BoxFit.cover,
+              alignment: Alignment.center,
+              errorBuilder: (_, __, ___) => const ColoredBox(color: Colors.white),
+            ),
           ),
 
-          // 3. Floating Glass Header (Skip Button)
+          // 2. Official Brand Logo at Top Center
+          SafeArea(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: Padding(
+                padding: EdgeInsets.only(top: size.height > 750 ? 32 : 16),
+                child: Image.asset(
+                  'assets/images/onboarding_logo.png',
+                  height: size.height > 750 ? 116 : 96,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => Image.asset(
+                    'assets/images/agri_shop_logo.png',
+                    height: 100,
+                    fit: BoxFit.contain,
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          // 3. Floating Glass SKIP Button at Top Right
+          SafeArea(
+            child: Align(
+              alignment: Alignment.topRight,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 10, right: 18),
+                child: GestureDetector(
+                  onTap: _navigateToHome,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE2F3E9).withValues(alpha: 0.92),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: const Color(0xFFC4EAD2).withValues(alpha: 0.7),
+                        width: 1,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.04),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Text(
+                      "SKIP",
+                      style: GoogleFonts.plusJakartaSans(
+                        color: const Color(0xFF0F5A2F),
+                        fontWeight: FontWeight.w800,
+                        fontSize: 11.5,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          // 4. Content Carousel (Highland Freshness / 24h Rapid Supply)
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  if (_currentPage != _onboardingData.length - 1)
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        color: Colors.black.withOpacity(0.06),
-                        child: TextButton(
-                          onPressed: _navigateToHome, // Linked to Home
-                          style: TextButton.styleFrom(
-                            foregroundColor: Colors.black87,
+              padding: EdgeInsets.only(
+                top: size.height > 750 ? 175 : 135,
+                bottom: size.height > 750 ? 110 : 90,
+              ),
+              child: PageView.builder(
+                controller: _pageController,
+                onPageChanged: (index) => setState(() => _currentPage = index),
+                itemCount: _onboardingData.length,
+                itemBuilder: (context, index) {
+                  final data = _onboardingData[index];
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 26.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Subtitle with stylish horizontal dividing rule
+                        Row(
+                          children: [
+                            Text(
+                              data['subtitle']!,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
+                                color: const Color(0xFF136838),
+                                letterSpacing: 2.2,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Container(
+                                height: 1.2,
+                                color: const Color(0xFF136838).withValues(alpha: 0.35),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+
+                        // Large Headline Display
+                        Text(
+                          data['title']!,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: size.height > 750 ? 38 : 32,
+                            fontWeight: FontWeight.w800,
+                            color: brandDark,
+                            height: 1.12,
+                            letterSpacing: -1.2,
                           ),
-                          child: const Text(
-                            "SKIP",
-                            style: TextStyle(
-                              letterSpacing: 1.5, 
-                              fontWeight: FontWeight.w900, 
-                              fontSize: 11,
+                        ),
+                        const SizedBox(height: 8),
+
+                        // Curved Green Swoosh Accent Line
+                        Image.asset(
+                          'assets/images/onboarding_swoosh.png',
+                          width: 155,
+                          fit: BoxFit.contain,
+                          alignment: Alignment.centerLeft,
+                          errorBuilder: (_, __, ___) => Container(
+                            width: 120,
+                            height: 3,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF16A34A),
+                              borderRadius: BorderRadius.circular(2),
                             ),
                           ),
                         ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
+                        const SizedBox(height: 16),
 
-          // 4. Enhanced Control Bar (Next / Get Started)
-          _buildBottomControlBar(currentAccent),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDynamicBackground(Color accent) {
-    return AnimatedBuilder(
-      animation: _shinyController,
-      builder: (context, child) {
-        return Stack(
-          children: [
-            Positioned(
-              top: -100 + (20 * _shinyController.value),
-              right: -50,
-              child: _blurCircle(450, accent.withOpacity(0.08)),
-            ),
-            Positioned(
-              bottom: 100 - (30 * _shinyController.value),
-              left: -80,
-              child: _blurCircle(400, accent.withOpacity(0.12)),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _blurCircle(double size, Color color) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: RadialGradient(colors: [color, Colors.transparent]),
-      ),
-    );
-  }
-
-  Widget _buildPage({
-    required String title,
-    required String subtitle,
-    required String desc,
-    required String assetPath,
-    required Color accent,
-  }) {
-    return Column(
-      children: [
-        const Spacer(flex: 2),
-        Stack(
-          alignment: Alignment.center,
-          children: [
-            AnimatedBuilder(
-              animation: _shinyController,
-              builder: (context, child) {
-                return Container(
-                  width: 240,
-                  height: 240,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        accent.withOpacity(0.2),
-                        accent.withOpacity(0.03),
+                        // Description Body Copy
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 340),
+                          child: Text(
+                            data['desc']!,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w500,
+                              color: textGray.withValues(alpha: 0.88),
+                              height: 1.5,
+                              letterSpacing: 0.1,
+                            ),
+                          ),
+                        ),
                       ],
                     ),
-                  ),
-                );
-              },
-            ),
-            RotationTransition(
-              turns: _shinyController,
-              child: Container(
-                width: 280,
-                height: 280,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: accent.withOpacity(0.15),
-                    width: 1.5,
-                  ),
-                ),
-              ),
-            ),
-            Container(
-              width: 210,
-              height: 210,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: accent.withOpacity(0.22),
-                  width: 2,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: accent.withOpacity(0.12),
-                    blurRadius: 28,
-                    offset: const Offset(0, 10),
-                  ),
-                ],
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: Image.asset(
-                assetPath,
-                width: 210,
-                height: 210,
-                fit: BoxFit.cover,
-                alignment: Alignment.center,
-                errorBuilder: (_, __, ___) => ColoredBox(
-                  color: Colors.white,
-                  child: Icon(
-                    Icons.eco_rounded,
-                    size: 88,
-                    color: accent,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-        const Spacer(),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 40),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                subtitle,
-                style: TextStyle(
-                  color: accent,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 4,
-                ),
-              ),
-              const SizedBox(height: 12),
-              ShaderMask(
-                shaderCallback: (bounds) => LinearGradient(
-                  colors: [const Color(0xFF0A0E0C), accent.withOpacity(0.8)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ).createShader(bounds),
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 46,
-                    fontWeight: FontWeight.w900,
-                    height: 1.1,
-                    letterSpacing: -1.5,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                desc,
-                style: TextStyle(
-                  color: Colors.black.withOpacity(0.5),
-                  fontSize: 16,
-                  height: 1.6,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const Spacer(flex: 3),
-      ],
-    );
-  }
-
-  Widget _buildBottomControlBar(Color accent) {
-    bool isLastPage = _currentPage == _onboardingData.length - 1;
-
-    return Align(
-      alignment: Alignment.bottomCenter,
-      child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(25),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              // Page Indicators
-              Row(
-                children: List.generate(
-                  _onboardingData.length,
-                  (index) => AnimatedContainer(
-                    duration: const Duration(milliseconds: 500),
-                    margin: const EdgeInsets.only(right: 6),
-                    height: 6,
-                    width: _currentPage == index ? 32 : 6,
-                    decoration: BoxDecoration(
-                      color: _currentPage == index ? accent : const Color(0xFFE8E8E8),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                ),
-              ),
-
-              // Action Button (Next or Get Started)
-              GestureDetector(
-                onTap: () {
-                  if (!isLastPage) {
-                    _pageController.nextPage(
-                      duration: const Duration(milliseconds: 800),
-                      curve: Curves.easeOutQuart,
-                    );
-                  } else {
-                    _navigateToHome(); // Linked to Home
-                  }
+                  );
                 },
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 15),
-                  decoration: BoxDecoration(
-                    color: accent,
-                    borderRadius: BorderRadius.circular(25),
-                    boxShadow: [
-                      BoxShadow(
-                        color: accent.withOpacity(0.3),
-                        blurRadius: 20,
-                        offset: const Offset(0, 8),
-                      )
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        isLastPage ? "GET STARTED" : "NEXT",
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w900,
-                          fontSize: 13,
-                          letterSpacing: 1,
+              ),
+            ),
+          ),
+
+          // 5. Bottom Navigation Controls (Page Indicators & NEXT / GET STARTED Button)
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 18),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    // Dynamic Page Indicators matching design
+                    Row(
+                      children: List.generate(
+                        _onboardingData.length,
+                        (index) => AnimatedContainer(
+                          duration: const Duration(milliseconds: 350),
+                          curve: Curves.easeOutCubic,
+                          margin: const EdgeInsets.only(right: 6),
+                          height: 6.5,
+                          width: _currentPage == index ? 32 : 6.5,
+                          decoration: BoxDecoration(
+                            color: _currentPage == index
+                                ? const Color(0xFF0F5A2F)
+                                : const Color(0xFFBFE0CB),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      const Icon(Icons.arrow_forward_rounded, size: 18, color: Colors.white),
-                    ],
-                  ),
+                    ),
+
+                    // Solid Emerald NEXT / GET STARTED Pill Button
+                    GestureDetector(
+                      onTap: () {
+                        if (!isLastPage) {
+                          _pageController.nextPage(
+                            duration: const Duration(milliseconds: 600),
+                            curve: Curves.easeInOutCubic,
+                          );
+                        } else {
+                          _navigateToHome();
+                        }
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 13),
+                        decoration: BoxDecoration(
+                          color: primaryGreen,
+                          borderRadius: BorderRadius.circular(28),
+                          boxShadow: [
+                            BoxShadow(
+                              color: primaryGreen.withValues(alpha: 0.35),
+                              blurRadius: 16,
+                              offset: const Offset(0, 6),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              isLastPage ? "GET STARTED" : "NEXT",
+                              style: GoogleFonts.plusJakartaSans(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 13,
+                                letterSpacing: 1.0,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            const Icon(
+                              Icons.arrow_forward_rounded,
+                              size: 17,
+                              color: Colors.white,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

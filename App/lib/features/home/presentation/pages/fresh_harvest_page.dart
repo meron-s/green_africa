@@ -472,7 +472,7 @@ class _FreshHarvestPageState extends ConsumerState<FreshHarvestPage>
                                             ).showSnackBar(
                                               const SnackBar(
                                                 content: Text(
-                                                  'Merchant chat not available for this item',
+                                                  'Chat not available for this item',
                                                 ),
                                                 duration: Duration(seconds: 2),
                                                 behavior:

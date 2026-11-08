@@ -82,16 +82,6 @@ const MainLayout = () => {
           label: "Product List",
         },
         {
-          key: "Add-Store",
-          icon: <AiOutlineShoppingCart className="fs-4" />,
-          label: "Add store",
-        },
-        {
-          key: "list-Store",
-          icon: <AiOutlineShoppingCart className="fs-4" />,
-          label: "Store List",
-        },
-        {
           key: "category",
           icon: <BiCategoryAlt className="fs-4" />,
           label: "Category",

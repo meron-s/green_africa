@@ -21,6 +21,13 @@ const authMiddleware = asyncHandler(async (req, res, next) => {
       return res.status(404).json({ message: "User not found. Please login again." });
     }
 
+    // Instant revocation: Check if user/admin is deactivated or blocked
+    if (user.is_active === false || user.isActive === false || user.is_blocked === true || user.isBlocked === true) {
+      return res.status(403).json({
+        message: "Your account is deactivated or blocked. Access has been revoked.",
+      });
+    }
+
     req.user = { ...user, id: user._id };
     next();
   } catch (error) {
@@ -46,10 +53,12 @@ const requireRole = (...roles) =>
 
 module.exports = {
   authMiddleware,
+  requireRole,
   isSuperAdmin: requireRole("superAdmin"),
   isAdmin: requireRole("admin", "superAdmin"),
-  isMerchant: requireRole("merchant"),
   isSuperAdminOrAdmin: requireRole("superAdmin", "admin"),
-  isSuperAdminOrMerchant: requireRole("superAdmin", "merchant"),
-  isAdminSuperAdminOrMerchant: requireRole("superAdmin", "merchant", "admin"),
+  // Backward compatibility alias: only authorized admins/superadmins can access
+  isMerchant: requireRole("admin", "superAdmin"),
+  isSuperAdminOrMerchant: requireRole("superAdmin", "admin"),
+  isAdminSuperAdminOrMerchant: requireRole("superAdmin", "admin"),
 };

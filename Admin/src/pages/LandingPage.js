@@ -525,8 +525,8 @@ export default function LandingPage() {
 
           <ScrollReveal delay={400}>
             <div className="mt-14 text-center">
-              <button onClick={() => navigate('/merchant-signup')} className="btn-primary px-8 py-4 rounded-full text-sm sm:text-base inline-flex items-center gap-2">
-                <span>Open Your Merchant Store — 100% Free</span>
+              <button onClick={() => navigate('/login')} className="btn-primary px-8 py-4 rounded-full text-sm sm:text-base inline-flex items-center gap-2">
+                <span>Access Marketplace Management Portal</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
               <p className="text-xs text-[#6B6B6B] mt-3 font-normal font-body">No setup fees, subscriptions, or hidden charges</p>
@@ -667,7 +667,7 @@ export default function LandingPage() {
                   </div>
 
                   <button
-                    onClick={() => navigate('/merchant-signup')}
+                    onClick={() => navigate('/login')}
                     className={`w-full py-3.5 sm:py-4 rounded-full text-sm font-bold text-center transition-all cursor-pointer border-0 font-body ${plan.isPopular ? 'pricing-cta' : 'btn-primary'}`}
                   >
                     {plan.cta}
@@ -780,14 +780,13 @@ export default function LandingPage() {
               </ul>
             </div>
 
-            {/* Merchants Column */}
+            {/* Platform Management Column */}
             <div>
-              <h4 className="text-xs font-bold tracking-wider text-white mb-4 uppercase font-body">For Merchants</h4>
+              <h4 className="text-xs font-bold tracking-wider text-white mb-4 uppercase font-body">Platform Portal</h4>
               <ul className="space-y-2.5 text-sm text-white/40 list-none p-0 m-0">
-                <li className="text-[#2ECC71] font-medium text-xs font-body">Manage on Mobile App</li>
-                <li><button onClick={() => navigate('/login')} className="hover:text-[#2ECC71] transition-colors font-normal bg-transparent border-0 text-white/40 cursor-pointer p-0 font-body text-sm">Admin & Staff Portal</button></li>
-                <li><a href="#how-it-works" className="hover:text-[#2ECC71] transition-colors font-normal no-underline text-white/40 font-body">Direct Chat Flow</a></li>
-                <li><a href="#pricing" className="hover:text-[#2ECC71] transition-colors font-normal no-underline text-white/40 font-body">Zero Commission</a></li>
+                <li className="text-[#2ECC71] font-medium text-xs font-body">Centralized Marketplace</li>
+                <li><button onClick={() => navigate('/login')} className="hover:text-[#2ECC71] transition-colors font-normal bg-transparent border-0 text-white/40 cursor-pointer p-0 font-body text-sm">Admin & SuperAdmin Login</button></li>
+                <li><a href="#how-it-works" className="hover:text-[#2ECC71] transition-colors font-normal no-underline text-white/40 font-body">Direct Buyer Inquiries</a></li>
               </ul>
             </div>
 
@@ -796,7 +795,7 @@ export default function LandingPage() {
               <h4 className="text-xs font-bold tracking-wider text-white mb-4 uppercase font-body">Support & Contact</h4>
               <ul className="space-y-2.5 text-sm text-white/40 list-none p-0 m-0">
                 <li className="font-medium text-white font-body">support@greenafricafarm.com</li>
-                <li className="font-medium text-white font-body">Merchant Helpline: 24/7</li>
+                <li className="font-medium text-white font-body">Marketplace Helpline: 24/7</li>
                 <li className="text-xs text-white/30 pt-1 font-normal font-body">Dealer Verification & Technical Assistance</li>
                 <li className="pt-1">
                   <a href="/privacy-policy" className="text-xs text-[#2ECC71] hover:underline font-medium font-body no-underline">Privacy Policy & Compliance →</a>

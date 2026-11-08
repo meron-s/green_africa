@@ -43,8 +43,9 @@ const {
   getUsersByRole,
   getUserCount,
   updateUserStatus,
+  createAdminUser,
 } = require("../controllers/userController");
-const { authMiddleware, isAdmin, isSuperAdminOrAdmin, isAdminSuperAdminOrMerchant, isSuperAdminOrMerchant } = require("../middlewares/authMiddleware");
+const { authMiddleware, isAdmin, isSuperAdmin, isSuperAdminOrAdmin } = require("../middlewares/authMiddleware");
 const { cacheMiddleware } = require("../middlewares/cacheMiddleware");
 //const { checkout, paymentVerification } = require("../controller/paymentCtrl");
 const router = express.Router();
@@ -62,6 +63,7 @@ router.get("/userCounts", cacheMiddleware(180), getUserCount);
 
 router.post("/register", createUser);
 router.post("/appRegister", createAppUser);
+router.post("/admin", authMiddleware, isSuperAdmin, createAdminUser);
 router.post("/verify-email", verifyEmail);
 
 router.put("/ForgotPassword", forgotPassword);
@@ -105,23 +107,17 @@ router.delete("/remove-wishlist/:id", authMiddleware, removeFromWishlist); // pr
 
 router.delete("/empty-cart", authMiddleware, emptyCart);
 
-router.put("/:role/:id/status", authMiddleware, isSuperAdminOrAdmin, updateUserStatus);
-router.put("/:id/status", authMiddleware, isSuperAdminOrAdmin, updateUserStatus);
-router.delete("/:role/:id", authMiddleware, isSuperAdminOrAdmin, deleteaUser);
-router.delete("/:id", deleteaUser);
+router.put("/:role/:id/status", authMiddleware, isSuperAdmin, updateUserStatus);
+router.put("/:id/status", authMiddleware, isSuperAdmin, updateUserStatus);
+router.delete("/:role/:id", authMiddleware, isSuperAdmin, deleteaUser);
+router.delete("/:id", authMiddleware, isSuperAdmin, deleteaUser);
 
 router.put("/edit-user", authMiddleware, updatedUser);
 router.put("/save-address", authMiddleware, saveAddress);
-router.put("/block-user/:id", authMiddleware, isAdmin, blockUser);
-router.put("/unblock-user/:id", authMiddleware, isAdmin, unblockUser);
-
-
-
-
-
-
+router.put("/block-user/:id", authMiddleware, isSuperAdmin, blockUser);
+router.put("/unblock-user/:id", authMiddleware, isSuperAdmin, unblockUser);
 
 router.get("/:id", cacheMiddleware(120), getaUser);
-router.put("/:id", updatedUser);
+router.put("/:id", authMiddleware, updatedUser);
 
 module.exports = router;

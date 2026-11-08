@@ -39,7 +39,10 @@ class Product {
   final bool isAvailable;
   final double rating;
   final int stockCount;
-  final String merchantId;
+  final String adminId;
+  final String adminName;
+  final String adminWhatsapp;
+  final String adminTelegram;
   final String? rawStatus;
   final DateTime? createdAt;
 
@@ -56,10 +59,17 @@ class Product {
     this.isAvailable = true,
     this.rating = 0.0,
     this.stockCount = 0,
-    this.merchantId = '',
+    String? merchantId,
+    this.adminId = '',
+    this.adminName = '',
+    this.adminWhatsapp = '',
+    this.adminTelegram = '',
     this.rawStatus,
     this.createdAt,
-  });
+  }) : _legacyMerchantId = merchantId;
+
+  final String? _legacyMerchantId;
+  String get merchantId => adminId.isNotEmpty ? adminId : (_legacyMerchantId ?? '');
 
   factory Product.fromJson(Map<String, dynamic> json) {
     String imageUrl = '';
@@ -120,7 +130,10 @@ class Product {
       isAvailable: (json['quantity'] as num? ?? json['stockCount'] as num? ?? 1) > 0,
       rating: _parseDouble(json['totalrating'] ?? json['rating']) ?? 0.0,
       stockCount: (json['quantity'] ?? json['stockCount'] as num?)?.toInt() ?? 0,
-      merchantId: (json['postedByUserId'] ?? json['PostedByuserId'] ?? json['postedbyuserid'] ?? json['merchantId'] ?? json['postedBy'])?.toString() ?? '',
+      adminId: (json['postedByUserId'] ?? json['PostedByuserId'] ?? json['postedbyuserid'] ?? json['adminId'] ?? json['merchantId'] ?? json['postedBy'])?.toString() ?? '',
+      adminName: (json['admin'] is Map ? json['admin']['name'] : json['adminName'])?.toString() ?? '',
+      adminWhatsapp: (json['admin'] is Map ? json['admin']['whatsapp'] : (json['adminWhatsapp'] ?? json['whatsapp']))?.toString() ?? '',
+      adminTelegram: (json['admin'] is Map ? json['admin']['telegram'] : (json['adminTelegram'] ?? json['telegram']))?.toString() ?? '',
       rawStatus: json['status']?.toString(),
       createdAt: _parseDateTime(
         json['createdAt'] ?? json['created_at'] ?? json['updatedAt'] ?? json['updated_at'],

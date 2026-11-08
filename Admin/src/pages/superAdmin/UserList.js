@@ -18,11 +18,14 @@ const baseColumns = (role) => [
   { title: "First Name", dataIndex: "firstname" },
   { title: "Last Name", dataIndex: "lastname" },
   { title: "Email", dataIndex: "email" },
-  { title: "Contact", dataIndex: "mobile" },
-  { title: "Show In Detail", dataIndex: "ShowInDetail" },
-  ...(role === "merchant"
-    ? [{ title: "Stores", dataIndex: "stores" }]
+  { title: "Phone", dataIndex: "mobile" },
+  ...(role === "admin"
+    ? [
+        { title: "WhatsApp", dataIndex: "whatsapp" },
+        { title: "Telegram", dataIndex: "telegram" },
+      ]
     : []),
+  { title: "Activity", dataIndex: "ShowInDetail" },
 ];
 
 const UserList = ({ role }) => {
@@ -86,6 +89,8 @@ const UserList = ({ role }) => {
         lastname: user.lastname,
         email: user.email,
         mobile: user.mobile,
+        whatsapp: user.whatsapp || "—",
+        telegram: user.telegram || "—",
         ShowInDetail: (
           <Button
             type="link"

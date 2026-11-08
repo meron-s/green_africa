@@ -6,7 +6,6 @@ import 'package:ecommerce_app_1/features/auth/presentation/providers/auth_provid
 import 'package:ecommerce_app_1/features/auth/presentation/widgets/auth_background.dart';
 import 'package:ecommerce_app_1/features/home/presentation/pages/home_page.dart';
 import 'package:ecommerce_app_1/l10n/app_localizations.dart';
-import 'package:ecommerce_app_1/features/merchant/presentation/screens/merchant_shell_screen.dart';
 import 'signup_screen.dart';
 import 'forgot_password_screen.dart';
 
@@ -23,7 +22,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _passwordController = TextEditingController();
   bool _isPasswordVisible = false;
   bool _isGoogleLoading = false;
-  late bool _isMerchant;
   String? _errorMessage;
 
   // Signature colors matching admin dashboard
@@ -31,12 +29,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   static const Color brandGreen = Color(0xFF1B7A4A);
   static const Color textDark = Color(0xFF111827);
   static const Color inputBg = Color(0xFFFAFCFA);
-
-  @override
-  void initState() {
-    super.initState();
-    _isMerchant = widget.initialIsMerchant;
-  }
 
   @override
   void dispose() {
@@ -62,59 +54,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       return;
     }
 
-    // Enforce strict role matching per tab (Customer can only log in user role, Merchant only merchant role)
-    final expectedRole = _isMerchant ? 'merchant' : 'user';
     await ref.read(authProvider.notifier).login(
           email: email,
           password: password,
-          role: expectedRole,
+          role: 'user',
         );
     final authState = ref.read(authProvider);
 
     authState.when(
       data: (user) {
         if (user != null && mounted) {
-          final isMerchantAccount = user.role.trim().toLowerCase() == 'merchant';
-
-          if (_isMerchant && !isMerchantAccount) {
-            ref.read(authProvider.notifier).logout();
-            const msg = 'This account is registered as a Customer. Please switch to Customer Sign In.';
-            setState(() => _errorMessage = msg);
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text(msg),
-                backgroundColor: Color(0xFFDC2626),
-              ),
-            );
-            return;
-          }
-
-          if (!_isMerchant && isMerchantAccount) {
-            ref.read(authProvider.notifier).logout();
-            const msg = 'This account is registered as a Merchant. Please switch to Merchant Sign In.';
-            setState(() => _errorMessage = msg);
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text(msg),
-                backgroundColor: Color(0xFFDC2626),
-              ),
-            );
-            return;
-          }
-
-          if (isMerchantAccount) {
-            Navigator.pushAndRemoveUntil(
-              context,
-              MaterialPageRoute(builder: (_) => const MerchantShellScreen()),
-              (_) => false,
-            );
-          } else {
-            Navigator.pushAndRemoveUntil(
-              context,
-              MaterialPageRoute(builder: (_) => const HomePage()),
-              (_) => false,
-            );
-          }
+          Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(builder: (_) => const HomePage()),
+            (_) => false,
+          );
         }
       },
       error: (e, _) {
@@ -138,52 +92,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
 
     try {
-      final expectedRole = _isMerchant ? 'merchant' : 'user';
-      final user = await ref.read(authProvider.notifier).signInWithGoogle(role: expectedRole);
+      final user = await ref.read(authProvider.notifier).signInWithGoogle(role: 'user');
       if (user != null && mounted) {
-        final isMerchantAccount = user.role.trim().toLowerCase() == 'merchant';
-
-        if (_isMerchant && !isMerchantAccount) {
-          await ref.read(authProvider.notifier).logout();
-          if (!mounted) return;
-          const msg = 'This Google account is registered as a Customer. Please switch to Customer Sign In.';
-          setState(() => _errorMessage = msg);
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(msg),
-              backgroundColor: Color(0xFFDC2626),
-            ),
-          );
-          return;
-        }
-
-        if (!_isMerchant && isMerchantAccount) {
-          await ref.read(authProvider.notifier).logout();
-          if (!mounted) return;
-          const msg = 'This Google account is registered as a Merchant. Please switch to Merchant Sign In.';
-          setState(() => _errorMessage = msg);
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(msg),
-              backgroundColor: Color(0xFFDC2626),
-            ),
-          );
-          return;
-        }
-
-        if (isMerchantAccount) {
-          Navigator.pushAndRemoveUntil(
-            context,
-            MaterialPageRoute(builder: (_) => const MerchantShellScreen()),
-            (_) => false,
-          );
-        } else {
-          Navigator.pushAndRemoveUntil(
-            context,
-            MaterialPageRoute(builder: (_) => const HomePage()),
-            (_) => false,
-          );
-        }
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (_) => const HomePage()),
+          (_) => false,
+        );
       }
     } catch (e) {
       if (mounted) {
@@ -300,106 +215,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                       const SizedBox(height: 20),
 
-                      // 2. PERSONA SELECTOR TABS (Customer vs Merchant)
-                      Container(
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF1F5F9),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
-                        ),
-                        padding: const EdgeInsets.all(4),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: GestureDetector(
-                                onTap: () => setState(() => _isMerchant = false),
-                                child: AnimatedContainer(
-                                  duration: const Duration(milliseconds: 200),
-                                  padding: const EdgeInsets.symmetric(vertical: 10),
-                                  decoration: BoxDecoration(
-                                    color: !_isMerchant ? Colors.white : Colors.transparent,
-                                    borderRadius: BorderRadius.circular(10),
-                                    boxShadow: !_isMerchant
-                                        ? [
-                                            BoxShadow(
-                                              color: Colors.black.withValues(alpha: 0.06),
-                                              blurRadius: 6,
-                                              offset: const Offset(0, 2),
-                                            ),
-                                          ]
-                                        : null,
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(
-                                        Icons.shopping_bag_outlined,
-                                        size: 17,
-                                        color: !_isMerchant ? brandGreenDark : const Color(0xFF64748B),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        'Customer',
-                                        style: GoogleFonts.inter(
-                                          fontSize: 13.5,
-                                          fontWeight: !_isMerchant ? FontWeight.w700 : FontWeight.w500,
-                                          color: !_isMerchant ? brandGreenDark : const Color(0xFF64748B),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                            Expanded(
-                              child: GestureDetector(
-                                onTap: () => setState(() => _isMerchant = true),
-                                child: AnimatedContainer(
-                                  duration: const Duration(milliseconds: 200),
-                                  padding: const EdgeInsets.symmetric(vertical: 10),
-                                  decoration: BoxDecoration(
-                                    color: _isMerchant ? AppColors.primaryGreen : Colors.transparent,
-                                    borderRadius: BorderRadius.circular(10),
-                                    boxShadow: _isMerchant
-                                        ? [
-                                            BoxShadow(
-                                              color: AppColors.primaryGreen.withValues(alpha: 0.25),
-                                              blurRadius: 6,
-                                              offset: const Offset(0, 2),
-                                            ),
-                                          ]
-                                        : null,
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(
-                                        Icons.storefront_rounded,
-                                        size: 17,
-                                        color: _isMerchant ? Colors.white : const Color(0xFF64748B),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        'Merchant Hub',
-                                        style: GoogleFonts.inter(
-                                          fontSize: 13.5,
-                                          fontWeight: _isMerchant ? FontWeight.w700 : FontWeight.w500,
-                                          color: _isMerchant ? Colors.white : const Color(0xFF64748B),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 22),
-
-                      // 3. WELCOME BACK TITLE & SUBTITLE
+                      // 2. WELCOME BACK TITLE & SUBTITLE
                       Text(
-                        _isMerchant ? 'Merchant Portal' : 'Welcome back',
+                        'Welcome back',
                         style: GoogleFonts.fraunces(
                           fontSize: 28,
                           fontWeight: FontWeight.w600,
@@ -410,9 +228,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        _isMerchant
-                            ? 'Log in to manage your harvest catalog, orders & finances.'
-                            : 'Log in to shop fresh agricultural produce & track orders.',
+                        'Log in to shop fresh agricultural produce & track orders.',
                         style: GoogleFonts.inter(
                           fontSize: 14,
                           color: textDark.withValues(alpha: 0.65),
@@ -492,7 +308,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           onPressed: () => Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (_) => ForgotPasswordScreen(isMerchant: _isMerchant),
+                              builder: (_) => const ForgotPasswordScreen(),
                             ),
                           ),
                           style: TextButton.styleFrom(
@@ -647,7 +463,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             Text(
-                              _isMerchant ? 'Want to sell on Green Africa Farm? ' : 'New to Green Africa Farm? ',
+                              'New to Green Africa Farm? ',
                               style: GoogleFonts.inter(
                                 fontSize: 14,
                                 color: textDark.withValues(alpha: 0.70),
@@ -657,11 +473,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               onTap: () => Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (_) => SignupScreen(initialIsMerchant: _isMerchant),
+                                  builder: (_) => const SignupScreen(),
                                 ),
                               ),
                               child: Text(
-                                _isMerchant ? 'Register Merchant Store' : 'Create an account',
+                                'Create an account',
                                 style: GoogleFonts.inter(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w700,

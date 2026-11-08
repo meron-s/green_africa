@@ -114,96 +114,31 @@ const SuperAdminMainLayout = () => {
       label: "Messages",
     },
     {
-      key: "user_management",
-      icon: <CiUser className="fs-4" />,
-      label: "Create new User",
+      key: "admin_management",
+      icon: <AiOutlineUsergroupAdd className="fs-4" />,
+      label: "Admin Management",
       children: [
         {
           key: "register",
           icon: <FaUserPlus className="fs-4" />,
-          label: "Create",
+          label: "Authorize New Admin",
         },
         {
-          key: "customers",
-          icon: <PiUserListFill className="fs-4" />,
-          label: "User List ",
+          key: "adminList",
+          icon: <AiOutlineUser className="fs-4" />,
+          label: "Admin Accounts",
+        },
+        {
+          key: "Admin_Activity",
+          icon: <AiOutlineUserAdd className="fs-4" />,
+          label: "Admin Activity Logs",
         },
       ],
     },
     {
-      key: "Manage",
-      icon: <AiOutlineUser className="fs-4" />,
-      label: "Manage User",
-      children: [
-        {
-          key: "manage_admin",
-          icon: <AiOutlineUsergroupAdd className="fs-4" />,
-          label: "Admin",
-          children: [
-            {
-              key: "Admin_Activity",
-              icon: <AiOutlineUserAdd className="fs-4" />,
-              label: "Admin Activity",
-            },
-            {
-              key: "adminList",
-              icon: <AiOutlineUser className="fs-4" />, 
-              label: "Admin List",
-            },
-          ],
-        },
-        {
-          key: "manage_merchant",
-          icon: <AiOutlineShop className="fs-4" />,
-          label: "Merchant",
-          children: [
-            {
-              key: "merchantList",
-              icon: <AiOutlineShop className="fs-4" />,
-              label: "Merchant List",
-            },
-            {
-              key: "merchantActivity",
-              icon: <AiOutlineUserAdd className="fs-4" />,
-              label: "Merchant Activity",
-            },
-            {
-              key: "Verify_doc",
-              icon: <AiOutlineFileDone className="fs-4" />,
-              label: "Verify Documents",
-            },
-          ],
-        },
-        {
-          key: "Package_Management",
-          icon: <AiOutlineUser className="fs-4" />,
-          label: "Package",
-          children: [
-            {
-              key: "Package",
-              icon: <AiOutlineUser className="fs-4" />,
-              label: "Add New Package",
-            },
-            {
-              key: "List-package",
-              icon: <AiOutlineFileProtect className="fs-4" />,
-              label: "List Of Package",
-            },
-          ],
-        },
-        {
-          key: "manage_product",
-          icon: <AiOutlineUsergroupAdd className="fs-4" />,
-          label: "Product",
-          children: [
-            {
-              key: "approve_product",
-              icon: <AiOutlineUserAdd className="fs-4" />,
-              label: "Approve Product",
-            },
-          ],
-        },
-      ],
+      key: "customers",
+      icon: <PiUserListFill className="fs-4" />,
+      label: "Registered Customers",
     },
     {
       key: "Catalog",
@@ -219,16 +154,6 @@ const SuperAdminMainLayout = () => {
           key: "list-product",
           icon: <AiOutlineShoppingCart className="fs-4" />,
           label: "Product List",
-        },
-        {
-          key: "Add-Store",
-          icon: <AiOutlineShoppingCart className="fs-4" />,
-          label: "Add store",
-        },
-        {
-          key: "list-Store",
-          icon: <AiOutlineShoppingCart className="fs-4" />,
-          label: "Store List",
         },
         {
           key: "category",

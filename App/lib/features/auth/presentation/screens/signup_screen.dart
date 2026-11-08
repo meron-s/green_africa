@@ -5,7 +5,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:ecommerce_app_1/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_app_1/features/auth/presentation/widgets/auth_background.dart';
 import 'package:ecommerce_app_1/features/home/presentation/pages/home_page.dart';
-import 'package:ecommerce_app_1/features/merchant/presentation/screens/merchant_shell_screen.dart';
 import 'package:ecommerce_app_1/l10n/app_localizations.dart';
 import 'verify_email_screen.dart';
 
@@ -23,10 +22,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   final _emailController = TextEditingController();
   final _mobileController = TextEditingController();
   final _passwordController = TextEditingController();
-  final _storeNameController = TextEditingController();
   bool _isPasswordVisible = false;
   bool _isGoogleLoading = false;
-  late bool _isMerchant;
   String? _errorMessage;
 
   // Signature colors matching admin dashboard
@@ -36,19 +33,12 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   static const Color inputBg = Color(0xFFFAFCFA);
 
   @override
-  void initState() {
-    super.initState();
-    _isMerchant = widget.initialIsMerchant;
-  }
-
-  @override
   void dispose() {
     _firstNameController.dispose();
     _lastNameController.dispose();
     _emailController.dispose();
     _mobileController.dispose();
     _passwordController.dispose();
-    _storeNameController.dispose();
     super.dispose();
   }
 
@@ -59,14 +49,12 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     final email = _emailController.text.trim();
     final mobile = _mobileController.text.trim();
     final password = _passwordController.text.trim();
-    final storeName = _storeNameController.text.trim();
 
     if (firstname.isEmpty ||
         lastname.isEmpty ||
         email.isEmpty ||
         mobile.isEmpty ||
-        password.isEmpty ||
-        (_isMerchant && storeName.isEmpty)) {
+        password.isEmpty) {
       const msg = 'Please fill in all required fields';
       setState(() => _errorMessage = msg);
       ScaffoldMessenger.of(context).showSnackBar(
@@ -78,15 +66,14 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
       return;
     }
 
-    final role = _isMerchant ? 'merchant' : 'user';
     await ref.read(authProvider.notifier).register(
           firstname: firstname,
           lastname: lastname,
           email: email,
           password: password,
           mobile: mobile,
-          role: role,
-          storeName: _isMerchant ? storeName : null,
+          role: 'user',
+          storeName: null,
         );
 
     final authState = ref.read(authProvider);
@@ -120,23 +107,13 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     });
 
     try {
-      final role = _isMerchant ? 'merchant' : 'user';
-      final user = await ref.read(authProvider.notifier).signInWithGoogle(role: role);
+      final user = await ref.read(authProvider.notifier).signInWithGoogle(role: 'user');
       if (user != null && mounted) {
-        final isMerchantAccount = user.role.trim().toLowerCase() == 'merchant';
-        if (isMerchantAccount) {
-          Navigator.pushAndRemoveUntil(
-            context,
-            MaterialPageRoute(builder: (_) => const MerchantShellScreen()),
-            (_) => false,
-          );
-        } else {
-          Navigator.pushAndRemoveUntil(
-            context,
-            MaterialPageRoute(builder: (_) => const HomePage()),
-            (_) => false,
-          );
-        }
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (_) => const HomePage()),
+          (_) => false,
+        );
       }
     } catch (e) {
       if (mounted) {
@@ -252,106 +229,9 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                       ),
                       const SizedBox(height: 20),
 
-                      // 2. PERSONA SELECTOR TABS
-                      Container(
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF1F5F9),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
-                        ),
-                        padding: const EdgeInsets.all(4),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: GestureDetector(
-                                onTap: () => setState(() => _isMerchant = false),
-                                child: AnimatedContainer(
-                                  duration: const Duration(milliseconds: 200),
-                                  padding: const EdgeInsets.symmetric(vertical: 10),
-                                  decoration: BoxDecoration(
-                                    color: !_isMerchant ? Colors.white : Colors.transparent,
-                                    borderRadius: BorderRadius.circular(10),
-                                    boxShadow: !_isMerchant
-                                        ? [
-                                            BoxShadow(
-                                              color: Colors.black.withValues(alpha: 0.06),
-                                              blurRadius: 6,
-                                              offset: const Offset(0, 2),
-                                            ),
-                                          ]
-                                        : null,
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(
-                                        Icons.shopping_bag_outlined,
-                                        size: 17,
-                                        color: !_isMerchant ? brandGreenDark : const Color(0xFF64748B),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        'Customer',
-                                        style: GoogleFonts.inter(
-                                          fontSize: 13.5,
-                                          fontWeight: !_isMerchant ? FontWeight.w700 : FontWeight.w500,
-                                          color: !_isMerchant ? brandGreenDark : const Color(0xFF64748B),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                            Expanded(
-                              child: GestureDetector(
-                                onTap: () => setState(() => _isMerchant = true),
-                                child: AnimatedContainer(
-                                  duration: const Duration(milliseconds: 200),
-                                  padding: const EdgeInsets.symmetric(vertical: 10),
-                                  decoration: BoxDecoration(
-                                    color: _isMerchant ? AppColors.primaryGreen : Colors.transparent,
-                                    borderRadius: BorderRadius.circular(10),
-                                    boxShadow: _isMerchant
-                                        ? [
-                                            BoxShadow(
-                                              color: AppColors.primaryGreen.withValues(alpha: 0.25),
-                                              blurRadius: 6,
-                                              offset: const Offset(0, 2),
-                                            ),
-                                          ]
-                                        : null,
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(
-                                        Icons.storefront_rounded,
-                                        size: 17,
-                                        color: _isMerchant ? Colors.white : const Color(0xFF64748B),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        'Merchant Hub',
-                                        style: GoogleFonts.inter(
-                                          fontSize: 13.5,
-                                          fontWeight: _isMerchant ? FontWeight.w700 : FontWeight.w500,
-                                          color: _isMerchant ? Colors.white : const Color(0xFF64748B),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 22),
-
-                      // 3. CREATE ACCOUNT TITLE & SUBTITLE
+                      // 2. CREATE ACCOUNT TITLE & SUBTITLE
                       Text(
-                        _isMerchant ? 'Register Merchant Store' : (l10n?.createAccount ?? 'Create an account'),
+                        l10n?.createAccount ?? 'Create an account',
                         style: GoogleFonts.fraunces(
                           fontSize: 26,
                           fontWeight: FontWeight.w600,
@@ -362,9 +242,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        _isMerchant
-                            ? 'Set up your farmer or supplier storefront on Green Africa Farm.'
-                            : 'Join the Green Africa Farm community today. Free & fast!',
+                        'Join the Green Africa Farm community today. Free & fast!',
                         style: GoogleFonts.inter(
                           fontSize: 14,
                           color: textDark.withValues(alpha: 0.65),
@@ -440,18 +318,6 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                         ],
                       ),
                       const SizedBox(height: 16),
-
-                      // CONDITIONAL MERCHANT STORE NAME
-                      if (_isMerchant) ...[
-                        _buildFieldLabel('Store / Farm / Business Name'),
-                        const SizedBox(height: 8),
-                        _buildTextField(
-                          controller: _storeNameController,
-                          hint: 'e.g. Green Valley Farm Supplies',
-                          icon: Icons.storefront_rounded,
-                        ),
-                        const SizedBox(height: 16),
-                      ],
 
                       // 5. EMAIL FIELD
                       _buildFieldLabel(l10n?.email ?? 'Email Address'),

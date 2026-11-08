@@ -123,10 +123,6 @@ function App() {
             <Route path="blog-category/:id" element={<Addblogcat />} />
             <Route path="blog-category-list" element={<Blogcatlist />} />
             <Route path="blog-category-list/:id" element={<Blogcatlist />} />
-            <Route path="Add-Store" element={<AddStore />} />
-            <Route path="list-Store" element={<ListStore />} />
-            <Route path="list-Store/:id" element={<AddStore />} />
-            <Route path="list-store/store/:id" element={<StoreProduct />} />
             <Route path="list-product" element={<Productlist />} />
             <Route path="list-product/:id" element={<EditProduct />} />
             <Route path="list-product/view/:id" element={<ProductDetails />} />
@@ -151,15 +147,9 @@ function App() {
             <Route index element={<UserCount />} />
             <Route path="register" element={<Register />} />
             <Route path="message" element={<VerfyMessage />} />
-            <Route path="merchantList" element={<MerchantList />} />
-            <Route path="merchantList/:id" element={<EachMerchantActivity />} />
-            <Route path="merchantList/list-Store/:id" element={<EachMerchantStore />} />
-            <Route path="merchantList/list-store/:id/store/:id" element={<StoreProduct />} />
-            <Route path="merchantActivity" element={<MerchantActivity />} />
             <Route path="Admin_Activity" element={<AllAdminActivity />} />
             <Route path="adminList" element={<AdminList />} />
             <Route path="adminList/:id" element={<Activity />} />
-            <Route path="Verify_doc" element={<DocumentVerify />} />
             <Route path="activitylog/:id" element={<EachActivityDetail />} />
             <Route path="profile" element={<Profile />} />
             <Route path="Profile/:id" element={<UserProfile />} />
@@ -167,10 +157,6 @@ function App() {
             <Route path="blog-list" element={<Bloglist />} />
             <Route path="blog" element={<Addblog />} />
             <Route path="blog/:id" element={<Addblog />} />
-            <Route path="Add-Store" element={<AddStore />} />
-            <Route path="list-Store" element={<ListStore />} />
-            <Route path="list-Store/:id" element={<AddStore />} />
-            <Route path="list-store/store/:id" element={<StoreProduct />} />
             <Route path="list-product" element={<Productlist />} />
             <Route path="list-product/:id" element={<EditProduct />} />
             <Route path="list-product/view/:id" element={<ProductDetails />} />
