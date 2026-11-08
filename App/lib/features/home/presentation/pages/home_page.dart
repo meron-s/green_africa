@@ -674,20 +674,19 @@ class _HomePageState extends ConsumerState<HomePage> {
             ),
           ),
 
-          // 2. Soft, Subtle White-to-Transparent Gradient (Light mist behind text on left, fading to 100% transparent toward center)
+          // 2. Ultra-soft, subtle gradient (decreased white cast to keep natural green colors rich & vibrant)
           Container(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
                 colors: [
-                  Colors.white.withValues(alpha: 0.86),
-                  Colors.white.withValues(alpha: 0.68),
-                  Colors.white.withValues(alpha: 0.28),
-                  Colors.white.withValues(alpha: 0.04),
+                  Colors.white.withValues(alpha: 0.52),
+                  Colors.white.withValues(alpha: 0.32),
+                  Colors.white.withValues(alpha: 0.08),
                   Colors.transparent,
                 ],
-                stops: const [0.0, 0.24, 0.44, 0.58, 0.70],
+                stops: const [0.0, 0.22, 0.40, 0.54],
               ),
             ),
           ),
@@ -719,8 +718,13 @@ class _HomePageState extends ConsumerState<HomePage> {
                         height: 1.16,
                         shadows: [
                           Shadow(
-                            color: Colors.white.withValues(alpha: 0.85),
+                            color: Colors.white.withValues(alpha: 0.95),
                             blurRadius: 6,
+                            offset: const Offset(0, 1),
+                          ),
+                          Shadow(
+                            color: Colors.white.withValues(alpha: 0.70),
+                            blurRadius: 14,
                             offset: const Offset(0, 1),
                           ),
                         ],
@@ -728,19 +732,19 @@ class _HomePageState extends ConsumerState<HomePage> {
                     ),
                     const SizedBox(height: 5),
 
-                    // Subtitle: Clean dark-gray (#374151) typography
+                    // Subtitle: Clean dark-gray (#202B25) typography
                     Text(
                       item.subtitle,
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: isDesktop ? 12.0 : 11.0,
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xFF374151),
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFF202B25),
                         letterSpacing: 0.1,
                         height: 1.25,
                         shadows: [
                           Shadow(
-                            color: Colors.white.withValues(alpha: 0.85),
-                            blurRadius: 4,
+                            color: Colors.white.withValues(alpha: 0.95),
+                            blurRadius: 5,
                             offset: const Offset(0, 1),
                           ),
                         ],
