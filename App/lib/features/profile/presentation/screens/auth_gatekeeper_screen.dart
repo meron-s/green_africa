@@ -54,116 +54,62 @@ class _GuestProfileView extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: Colors.white,
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
-          child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            padding: EdgeInsets.zero,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+      body: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        padding: EdgeInsets.zero,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // 1. HERO HEADER AREA (Clean Landscape Image + Curved Wave Transition + Logo Badge)
+            Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.topCenter,
               children: [
-                // 1. HERO HEADER AREA (Landscape Image + Wave Transition + Logo Badge + Bell)
-                Stack(
-                  clipBehavior: Clip.none,
-                  alignment: Alignment.topCenter,
-                  children: [
-                    // Farm landscape image with curved transition at bottom
-                    SizedBox(
-                      height: 220 + topPadding,
-                      width: double.infinity,
-                      child: Image.asset(
-                        'assets/images/profile_hero_farm.png',
-                        fit: BoxFit.cover,
-                        alignment: Alignment.topCenter,
-                      ),
-                    ),
-
-                    // Top-right notification bell button
-                    Positioned(
-                      top: topPadding + 10,
-                      right: 18,
-                      child: MouseRegion(
-                        cursor: SystemMouseCursors.click,
-                        child: GestureDetector(
-                          onTap: () {
-                            HapticFeedback.lightImpact();
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'No new notifications',
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                                backgroundColor: darkGreen,
-                                behavior: SnackBarBehavior.floating,
-                                duration: const Duration(seconds: 2),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                              ),
-                            );
-                          },
-                          child: Container(
-                            width: 38,
-                            height: 38,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.12),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: const Icon(
-                              Icons.notifications_rounded,
-                              color: primaryGreen,
-                              size: 20,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-
-                    // Circular Logo Container overlapping the hero section
-                    Positioned(
-                      bottom: -52,
-                      left: 0,
-                      right: 0,
-                      child: Center(
-                        child: Container(
-                          width: 104,
-                          height: 104,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: primaryGreen,
-                              width: 3.5,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: darkGreen.withValues(alpha: 0.16),
-                                blurRadius: 16,
-                                offset: const Offset(0, 6),
-                              ),
-                            ],
-                          ),
-                          padding: const EdgeInsets.all(12),
-                          child: Image.asset(
-                            'assets/images/favi1.png',
-                            fit: BoxFit.contain,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                // Clean farm landscape image with curved transition at bottom (full width edge-to-edge)
+                SizedBox(
+                  height: 200 + topPadding,
+                  width: double.infinity,
+                  child: Image.asset(
+                    'assets/images/profile_hero_farm.png',
+                    fit: BoxFit.cover,
+                    alignment: Alignment.topCenter,
+                  ),
                 ),
+
+                // Circular Logo Container overlapping the hero section
+                Positioned(
+                  bottom: -52,
+                  left: 0,
+                  right: 0,
+                  child: Center(
+                    child: Container(
+                      width: 104,
+                      height: 104,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: primaryGreen,
+                          width: 3.5,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: darkGreen.withValues(alpha: 0.16),
+                            blurRadius: 16,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
+                      ),
+                      padding: const EdgeInsets.all(12),
+                      child: Image.asset(
+                        'assets/images/favi1.png',
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
 
                 // Spacing to clear the 52px overlapping circular badge
                 const SizedBox(height: 60),
@@ -534,8 +480,6 @@ class _GuestProfileView extends ConsumerWidget {
               ],
             ),
           ),
-        ),
-      ),
       // Standalone fallback: if pushed directly as a route outside HomePage
       bottomNavigationBar: canPop
           ? CustomBottomNavBar(
