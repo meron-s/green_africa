@@ -6,6 +6,7 @@ import 'package:ecommerce_app_1/core/localization/category_localizer.dart';
 import 'package:ecommerce_app_1/core/utils/catalog_subcategory_filter.dart';
 import 'package:ecommerce_app_1/core/utils/product_list_filters.dart';
 import 'package:ecommerce_app_1/core/widgets/language_toggle_button.dart';
+import 'package:ecommerce_app_1/core/widgets/marketplace_price_filter.dart';
 import 'package:ecommerce_app_1/core/widgets/sliding_marketplace_bottom_nav.dart';
 import 'package:ecommerce_app_1/features/cart/presentation/screens/cart_gatekeeper_screen.dart';
 import 'package:ecommerce_app_1/features/cart/presentation/providers/cart_provider.dart';
@@ -109,6 +110,7 @@ class CategoryPage extends ConsumerStatefulWidget {
 class _CategoryPageState extends ConsumerState<CategoryPage> {
   late final ScrollController _scrollController;
   late final TextEditingController _searchController;
+  late final FocusNode _searchFocusNode;
   int _visibleCount = 10;
   bool _isLoadingMore = false;
   bool _isSwitching = false;
@@ -125,6 +127,10 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
     super.initState();
     _scrollController = ScrollController()..addListener(_onScroll);
     _searchController = TextEditingController(text: ref.read(searchQueryProvider));
+    _searchFocusNode = FocusNode();
+    _searchFocusNode.addListener(() {
+      if (mounted) setState(() {});
+    });
   }
 
   @override
@@ -132,6 +138,7 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     _searchController.dispose();
+    _searchFocusNode.dispose();
     super.dispose();
   }
 
@@ -362,12 +369,17 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
             parent: BouncingScrollPhysics(),
           ),
           slivers: [
-            // ── 1. Top Bar Header (Logo, Search Bar, Language Pill, Cart, Bell) ──
+            // ── 1. Top Bar Header (Logo, Language Pill, Cart, Bell) ──
             SliverToBoxAdapter(
               child: _buildTopHeader(context, cartCount),
             ),
 
-            // ── 2. Category Section Container (Clean White Section with Grid of 6 Tiles) ──
+            // ── 2. Full-Width Search Bar (Comfortable Height, Rounded, Forest-Green Accents, Filter) ──
+            SliverToBoxAdapter(
+              child: _buildCategorySearchBar(),
+            ),
+
+            // ── 3. Category Section Container (Clean White Section with Grid of 6 Tiles) ──
             SliverToBoxAdapter(
               child: _buildCategorySectionContainer(safeCategoryIndex),
             ),
@@ -438,18 +450,16 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
   }
 
   // ═══════════════════════════════════════════════════════════
-  // 1. TOP HEADER (Logo + Search Bar + EN + Cart + Bell)
+  // 1. TOP HEADER ROW (Logo + Language Pill + Cart + Bell)
   // ═══════════════════════════════════════════════════════════
   Widget _buildTopHeader(BuildContext context, int cartCount) {
-
-
     return Container(
       color: const Color(0xFFF1F7F1),
       padding: EdgeInsets.fromLTRB(
         16,
         MediaQuery.paddingOf(context).top + 8,
         16,
-        8,
+        6,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -457,81 +467,14 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
           // Logo (Left)
           Image.asset(
             'assets/images/agri_shop_logo_horizontal.png',
-            height: 34,
+            height: 38,
             fit: BoxFit.contain,
           ),
-          const SizedBox(width: 8),
+          const Spacer(),
 
-          // Search Field (Center Expanded Pill)
-          Expanded(
-            child: Container(
-              height: 38,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: const Color(0xFFE2EBE3),
-                  width: 1,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.02),
-                    blurRadius: 4,
-                    offset: const Offset(0, 1),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  const SizedBox(width: 10),
-                  const Icon(
-                    Icons.search_rounded,
-                    size: 18,
-                    color: Color(0xFF9CA3AF),
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: TextField(
-                      controller: _searchController,
-                      onChanged: (val) {
-                        ref.read(searchQueryProvider.notifier).set(val);
-                      },
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 12.5,
-                        color: const Color(0xFF111827),
-                      ),
-                      decoration: InputDecoration(
-                        hintText: 'Search products...',
-                        hintStyle: GoogleFonts.plusJakartaSans(
-                          color: const Color(0xFF9CA3AF),
-                          fontSize: 12.5,
-                        ),
-                        border: InputBorder.none,
-                        isDense: true,
-                        contentPadding: const EdgeInsets.symmetric(vertical: 8),
-                      ),
-                    ),
-                  ),
-                  if (_searchController.text.isNotEmpty)
-                    GestureDetector(
-                      onTap: () {
-                        _searchController.clear();
-                        ref.read(searchQueryProvider.notifier).set('');
-                      },
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 8),
-                        child: Icon(Icons.close_rounded, size: 16, color: Color(0xFF9CA3AF)),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-
-          // Language Selector Pill (🌐 EN ∨)
-          const LanguageToggleButton(compact: true),
-          const SizedBox(width: 8),
+          // Language Selector Pill (🌐 EN v)
+          const LanguageToggleButton(),
+          const SizedBox(width: 14),
 
           // Cart Icon with Badge
           GestureDetector(
@@ -548,29 +491,29 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
               children: [
                 const Icon(
                   Icons.shopping_cart_outlined,
-                  size: 23,
+                  size: 24,
                   color: Color(0xFF176B3A),
                 ),
                 if (cartCount > 0)
                   Positioned(
-                    right: -5,
-                    top: -3,
+                    right: -6,
+                    top: -4,
                     child: Container(
-                      padding: const EdgeInsets.all(2.5),
+                      padding: const EdgeInsets.all(3),
                       decoration: const BoxDecoration(
-                        color: Color(0xFFD92332),
+                        color: Color(0xFFDC2626),
                         shape: BoxShape.circle,
                       ),
                       constraints: const BoxConstraints(
-                        minWidth: 15,
-                        minHeight: 15,
+                        minWidth: 16,
+                        minHeight: 16,
                       ),
                       child: Text(
                         '$cartCount',
                         textAlign: TextAlign.center,
                         style: GoogleFonts.plusJakartaSans(
                           color: Colors.white,
-                          fontSize: 9,
+                          fontSize: 9.5,
                           fontWeight: FontWeight.w800,
                           height: 1.0,
                         ),
@@ -580,7 +523,7 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 14),
 
           // Notification Bell
           GestureDetector(
@@ -597,8 +540,130 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
             },
             child: const Icon(
               Icons.notifications_none_rounded,
-              size: 24,
+              size: 25,
               color: Color(0xFF176B3A),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // 2. SEARCH BAR (Separate Full-Width Row directly below header)
+  // ═══════════════════════════════════════════════════════════
+  Widget _buildCategorySearchBar() {
+    final priceFilterActive = ref.watch(priceRangeFilterProvider).isActive;
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      height: 50,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: _searchFocusNode.hasFocus
+              ? const Color(0xFF176B3A)
+              : const Color(0xFFE2EBE3),
+          width: _searchFocusNode.hasFocus ? 1.5 : 1.2,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: _searchFocusNode.hasFocus
+                ? const Color(0xFF176B3A).withValues(alpha: 0.10)
+                : Colors.black.withValues(alpha: 0.035),
+            blurRadius: _searchFocusNode.hasFocus ? 8 : 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          const SizedBox(width: 14),
+          const Icon(
+            Icons.search_rounded,
+            size: 22,
+            color: Color(0xFF176B3A),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: TextField(
+              controller: _searchController,
+              focusNode: _searchFocusNode,
+              cursorColor: const Color(0xFF176B3A),
+              onChanged: (val) {
+                ref.read(searchQueryProvider.notifier).set(val);
+                setState(() {});
+              },
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w500,
+                color: const Color(0xFF111827),
+              ),
+              decoration: InputDecoration(
+                hintText: 'Search products, brands or categories...',
+                hintStyle: GoogleFonts.plusJakartaSans(
+                  color: const Color(0xFF9CA3AF),
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w400,
+                ),
+                border: InputBorder.none,
+                isDense: true,
+                contentPadding: const EdgeInsets.symmetric(vertical: 12),
+              ),
+            ),
+          ),
+          if (_searchController.text.isNotEmpty)
+            GestureDetector(
+              onTap: () {
+                _searchController.clear();
+                ref.read(searchQueryProvider.notifier).set('');
+                setState(() {});
+              },
+              child: const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 6),
+                child: Icon(
+                  Icons.close_rounded,
+                  size: 18,
+                  color: Color(0xFF9CA3AF),
+                ),
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.only(right: 7),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () {
+                  HapticFeedback.lightImpact();
+                  MarketplacePriceFilterChip.openSheet(context);
+                },
+                borderRadius: BorderRadius.circular(10),
+                child: Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: priceFilterActive
+                        ? const Color(0xFFE8F5E9)
+                        : const Color(0xFFF1F7F1),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: priceFilterActive
+                          ? const Color(0xFF176B3A)
+                          : const Color(0xFFE2EBE3),
+                      width: 1,
+                    ),
+                  ),
+                  child: const Center(
+                    child: Icon(
+                      Icons.tune_rounded,
+                      size: 19,
+                      color: Color(0xFF176B3A),
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
         ],

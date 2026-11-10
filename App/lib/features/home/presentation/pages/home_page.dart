@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:ecommerce_app_1/core/widgets/language_toggle_button.dart';
+import 'package:ecommerce_app_1/core/widgets/marketplace_price_filter.dart';
 import 'package:ecommerce_app_1/core/localization/category_localizer.dart';
 import 'package:ecommerce_app_1/core/utils/image_helper.dart';
 import 'package:ecommerce_app_1/features/catagories/data/models/category_model.dart';
@@ -18,6 +19,7 @@ import 'package:ecommerce_app_1/features/saved/presentation/providers/wishlist_p
 import 'package:ecommerce_app_1/features/home/data/models/product_model.dart';
 import 'package:ecommerce_app_1/features/home/presentation/providers/bottom_nav_visibility_provider.dart';
 import 'package:ecommerce_app_1/features/home/presentation/providers/home_providers.dart';
+import 'package:ecommerce_app_1/features/home/presentation/providers/price_range_filter_provider.dart';
 import 'package:ecommerce_app_1/features/home/presentation/widgets/product_card.dart';
 import 'package:ecommerce_app_1/features/home/presentation/widgets/product_skeleton.dart';
 import 'package:ecommerce_app_1/features/home/presentation/widgets/product_detail.dart';
@@ -35,6 +37,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   final PageController _bannerController = PageController();
   final ScrollController _homeScrollController = ScrollController();
   final TextEditingController _searchController = TextEditingController();
+  final FocusNode _searchFocusNode = FocusNode();
 
   int _currentBannerPage = 0;
   Timer? _bannerTimer;
@@ -47,6 +50,9 @@ class _HomePageState extends ConsumerState<HomePage> {
     super.initState();
     _startBannerTimer();
     _homeScrollController.addListener(_onHomeScroll);
+    _searchFocusNode.addListener(() {
+      if (mounted) setState(() {});
+    });
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -107,6 +113,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     _bannerController.dispose();
     _homeScrollController.dispose();
     _searchController.dispose();
+    _searchFocusNode.dispose();
     super.dispose();
   }
 
@@ -461,55 +468,67 @@ class _HomePageState extends ConsumerState<HomePage> {
   }
 
   // ═══════════════════════════════════════════════════════════
-  // 2. SEARCH BAR (Rounded Pill)
+  // 2. SEARCH BAR (Separate Full-Width Row directly below header)
   // ═══════════════════════════════════════════════════════════
   Widget _buildApprovedSearchBar() {
+    final priceFilterActive = ref.watch(priceRangeFilterProvider).isActive;
+
     return Container(
-      margin: const EdgeInsets.fromLTRB(14, 6, 14, 8),
-      height: 44,
+      margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      height: 50,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: const Color(0xFFE2EBE3),
-          width: 1,
+          color: _searchFocusNode.hasFocus
+              ? const Color(0xFF176B3A)
+              : const Color(0xFFE2EBE3),
+          width: _searchFocusNode.hasFocus ? 1.5 : 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 6,
+            color: _searchFocusNode.hasFocus
+                ? const Color(0xFF176B3A).withValues(alpha: 0.10)
+                : Colors.black.withValues(alpha: 0.035),
+            blurRadius: _searchFocusNode.hasFocus ? 8 : 6,
             offset: const Offset(0, 2),
           ),
         ],
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           const SizedBox(width: 14),
           const Icon(
             Icons.search_rounded,
-            size: 20,
-            color: Color(0xFF9CA3AF),
+            size: 22,
+            color: Color(0xFF176B3A),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 10),
           Expanded(
             child: TextField(
               controller: _searchController,
+              focusNode: _searchFocusNode,
+              cursorColor: const Color(0xFF176B3A),
               onChanged: (val) {
                 ref.read(searchQueryProvider.notifier).set(val);
+                setState(() {});
               },
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 13.5,
+                fontWeight: FontWeight.w500,
                 color: const Color(0xFF111827),
               ),
               decoration: InputDecoration(
-                hintText: 'Search products...',
+                hintText: 'Search products, brands or categories...',
                 hintStyle: GoogleFonts.plusJakartaSans(
                   color: const Color(0xFF9CA3AF),
                   fontSize: 13.5,
+                  fontWeight: FontWeight.w400,
                 ),
                 border: InputBorder.none,
                 isDense: true,
-                contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                contentPadding: const EdgeInsets.symmetric(vertical: 12),
               ),
             ),
           ),
@@ -521,7 +540,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 setState(() {});
               },
               child: const Padding(
-                padding: EdgeInsets.only(right: 12),
+                padding: EdgeInsets.symmetric(horizontal: 6),
                 child: Icon(
                   Icons.close_rounded,
                   size: 18,
@@ -529,6 +548,42 @@ class _HomePageState extends ConsumerState<HomePage> {
                 ),
               ),
             ),
+          Padding(
+            padding: const EdgeInsets.only(right: 7),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () {
+                  HapticFeedback.lightImpact();
+                  MarketplacePriceFilterChip.openSheet(context);
+                },
+                borderRadius: BorderRadius.circular(10),
+                child: Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: priceFilterActive
+                        ? const Color(0xFFE8F5E9)
+                        : const Color(0xFFF1F7F1),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: priceFilterActive
+                          ? const Color(0xFF176B3A)
+                          : const Color(0xFFE2EBE3),
+                      width: 1,
+                    ),
+                  ),
+                  child: const Center(
+                    child: Icon(
+                      Icons.tune_rounded,
+                      size: 19,
+                      color: Color(0xFF176B3A),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );

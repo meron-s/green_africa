@@ -83,7 +83,7 @@ class _SearchResultsPageState extends ConsumerState<SearchResultsPage> {
                   fontWeight: FontWeight.w500,
                 ),
                 decoration: InputDecoration(
-                  hintText: 'Search fresh produce...',
+                  hintText: 'Search products, brands or categories...',
                   hintStyle: GoogleFonts.plusJakartaSans(
                     fontSize: 16,
                     color: Colors.grey.shade400,
@@ -120,7 +120,8 @@ class _SearchResultsPageState extends ConsumerState<SearchResultsPage> {
           Expanded(
             child: RefreshIndicator(
               onRefresh: () async {
-                await ref.refresh(productsProvider.future);
+                ref.invalidate(productsProvider);
+                await ref.read(productsProvider.future);
               },
               color: Colors.green.shade700,
               child: productsAsync.when(
