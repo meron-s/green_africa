@@ -33,6 +33,7 @@ class Product {
   final double price;
   final double? oldPrice;
   final String image;
+  final List<String> galleryImages;
   final String category;
   final String subcategory;
   final String unit;
@@ -53,6 +54,7 @@ class Product {
     required this.price,
     this.oldPrice,
     required this.image,
+    this.galleryImages = const [],
     required this.category,
     this.subcategory = '',
     this.unit = 'kg',
@@ -114,6 +116,21 @@ class Product {
       imageUrl = json['thumbnail']?.toString() ?? json['productImage']?.toString() ?? '';
     }
 
+    final List<String> parsedGallery = [];
+    if (json['images'] is List) {
+      for (final img in (json['images'] as List)) {
+        if (img is Map) {
+          final u = img['secure_url']?.toString() ?? img['url']?.toString() ?? '';
+          if (u.isNotEmpty && !parsedGallery.contains(u)) parsedGallery.add(u);
+        } else if (img is String && img.isNotEmpty && !parsedGallery.contains(img)) {
+          parsedGallery.add(img);
+        }
+      }
+    }
+    if (imageUrl.isNotEmpty && !parsedGallery.contains(imageUrl)) {
+      parsedGallery.insert(0, imageUrl);
+    }
+
     return Product(
       id: (json['_id'] ?? json['id'])?.toString() ?? '',
       name: (json['title'] ?? json['name'])?.toString() ?? 'Unknown Product',
@@ -124,6 +141,7 @@ class Product {
         allowNull: true,
       ),
       image: imageUrl,
+      galleryImages: parsedGallery,
       category: json['category']?.toString() ?? 'General',
       subcategory: json['subcategory']?.toString() ?? '',
       unit: json['unit']?.toString() ?? 'kg',
@@ -158,7 +176,7 @@ class Product {
       };
 
   String get title => name;
-  List<String> get images => image.isNotEmpty ? [image] : [];
+  List<String> get images => galleryImages.isNotEmpty ? galleryImages : (image.isNotEmpty ? [image] : []);
   String get status => rawStatus ?? (isAvailable ? 'active' : 'inactive');
   int get quantity => stockCount;
 
@@ -185,6 +203,7 @@ class Product {
     double? price,
     double? oldPrice,
     String? image,
+    List<String>? galleryImages,
     String? category,
     String? subcategory,
     String? unit,
@@ -202,6 +221,7 @@ class Product {
       price: price ?? this.price,
       oldPrice: oldPrice ?? this.oldPrice,
       image: image ?? this.image,
+      galleryImages: galleryImages ?? this.galleryImages,
       category: category ?? this.category,
       subcategory: subcategory ?? this.subcategory,
       unit: unit ?? this.unit,

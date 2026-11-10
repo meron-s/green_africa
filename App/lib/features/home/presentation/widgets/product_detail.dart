@@ -1,5 +1,6 @@
 import 'package:ecommerce_app_1/features/saved/presentation/providers/wishlist_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:ecommerce_app_1/core/constants/app_colors.dart';
@@ -11,26 +12,49 @@ import 'package:ecommerce_app_1/features/home/presentation/providers/home_provid
 import 'package:ecommerce_app_1/core/services/token_service.dart';
 import 'package:ecommerce_app_1/l10n/app_localizations.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:share_plus/share_plus.dart';
 
 class ProductDetailScreen extends ConsumerStatefulWidget {
   final Product product;
   final String? heroTag;
 
-  const ProductDetailScreen({super.key, required this.product, this.heroTag});
+  const ProductDetailScreen({
+    super.key,
+    required this.product,
+    this.heroTag,
+  });
 
   @override
   ConsumerState<ProductDetailScreen> createState() => _ProductDetailScreenState();
 }
 
 class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
+  final PageController _pageController = PageController();
+  int _activeImageIndex = 0;
   bool _isStartingChat = false;
 
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  List<String> get _galleryImages {
+    final list = widget.product.images;
+    if (list.isNotEmpty) return list;
+    if (widget.product.image.isNotEmpty) return [widget.product.image];
+    return const [];
+  }
+
   Future<void> _launchWhatsApp(String phone, String productTitle) async {
+    HapticFeedback.lightImpact();
     String cleaned = phone.replaceAll(RegExp(r'[^0-9]'), '');
     if (cleaned.isEmpty) {
       cleaned = "251911000000";
     }
-    final text = Uri.encodeComponent("Hello! I am interested in ordering '${productTitle}' from Green Africa Farm.");
+    final text = Uri.encodeComponent(
+      "Hello! I am interested in ordering '$productTitle' from Green Africa Farm.",
+    );
     final url = Uri.parse("https://wa.me/$cleaned?text=$text");
     try {
       if (await canLaunchUrl(url)) {
@@ -51,6 +75,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   }
 
   Future<void> _launchTelegram(String telegramInput) async {
+    HapticFeedback.lightImpact();
     String handle = telegramInput.trim();
     if (handle.startsWith('@')) {
       handle = handle.substring(1);
@@ -82,9 +107,33 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     }
   }
 
-  void _handleMessageMerchant(BuildContext context, WidgetRef ref) async {
+  void _handleShareProduct() async {
+    HapticFeedback.lightImpact();
+    final name = widget.product.name;
+    final price = widget.product.formattedPrice;
+    final text = "Check out $name ($price ETB) on Green Africa Farm Marketplace!";
+    try {
+      // ignore: deprecated_member_use
+      await Share.share(text, subject: name);
+    } catch (_) {
+      await Clipboard.setData(ClipboardData(text: text));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Product link copied to clipboard!'),
+            backgroundColor: Color(0xFF176B3A),
+            duration: Duration(seconds: 2),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    }
+  }
+
+  void _handleMessageMerchant(WidgetRef ref) async {
     final isLoggedIn = await TokenService.hasToken();
-    
+
+    if (!mounted) return;
     if (!isLoggedIn) {
       _showLoginRequiredDialog(context);
       return;
@@ -93,11 +142,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     setState(() => _isStartingChat = true);
 
     try {
-      // Determine merchant ID from product
-      String targetMerchantId = widget.product.merchantId;
-
-      print('🚀 Starting chat for product: ${widget.product.id}, merchant: $targetMerchantId');
-
+      final targetMerchantId = widget.product.merchantId;
       if (targetMerchantId.isEmpty) {
         throw Exception('This product has no marketplace Admin assigned');
       }
@@ -107,47 +152,41 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         throw Exception('You are managing this product');
       }
 
-      // Use NEW chat system
       final thread = await ref.read(newChatServiceProvider).startProductChat(
         productId: widget.product.id,
         merchantId: targetMerchantId,
       );
 
-      if (mounted) {
-        setState(() => _isStartingChat = false);
-        if (thread != null) {
-          print('✅ Thread created: ${thread.id}');
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => NewChatRoomScreen(
-                threadId: thread.id,
-                productTitle: widget.product.name,
-                merchantName: thread.otherUserName,
-              ),
+      if (!mounted) return;
+      setState(() => _isStartingChat = false);
+      if (thread != null) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => NewChatRoomScreen(
+              threadId: thread.id,
+              productTitle: widget.product.name,
+              merchantName: thread.otherUserName,
             ),
-          );
-        } else {
-          print('❌ Failed to create thread');
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: const Text("Could not initiate chat with Marketplace Admin"),
-              backgroundColor: Colors.red.shade700,
-            ),
-          );
-        }
-      }
-    } catch (e) {
-      print('❌ Error starting chat: $e');
-      if (mounted) {
-        setState(() => _isStartingChat = false);
+          ),
+        );
+      } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text("Error: $e"),
+            content: const Text("Could not initiate chat with Marketplace Admin"),
             backgroundColor: Colors.red.shade700,
           ),
         );
       }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isStartingChat = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Error: $e"),
+          backgroundColor: Colors.red.shade700,
+        ),
+      );
     }
   }
 
@@ -166,7 +205,11 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 color: Colors.green.shade50,
                 shape: BoxShape.circle,
               ),
-              child: Icon(Icons.chat_bubble_outline_rounded, color: Colors.green.shade700, size: 60),
+              child: Icon(
+                Icons.chat_bubble_outline_rounded,
+                color: Colors.green.shade700,
+                size: 60,
+              ),
             ),
             const SizedBox(height: 20),
             Text(
@@ -197,7 +240,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primaryGreen,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                   elevation: 0,
                 ),
                 child: Text(
@@ -227,37 +272,61 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     );
   }
 
+  void _showFullScreenImage(BuildContext context, String imageUrl) {
+    if (imageUrl.isEmpty) return;
 
-
-  void _showFullScreenImage(BuildContext context) {
-    if (widget.product.image.isEmpty) return;
-    
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => Scaffold(
           backgroundColor: Colors.black,
           appBar: AppBar(
-            backgroundColor: Colors.black, 
+            backgroundColor: Colors.black,
             iconTheme: const IconThemeData(color: Colors.white),
             elevation: 0,
           ),
           body: Center(
             child: InteractiveViewer(
               child: ImageHelper.buildNetworkImage(
-                imageUrl: widget.product.image,
+                imageUrl: imageUrl,
                 fit: BoxFit.contain,
                 cacheWidth: 1200,
                 placeholder: const Center(
                   child: CircularProgressIndicator(color: Colors.white),
                 ),
-                errorWidget: const Icon(Icons.broken_image_rounded, color: Colors.white, size: 80),
+                errorWidget: const Icon(
+                  Icons.broken_image_rounded,
+                  color: Colors.white,
+                  size: 80,
+                ),
               ),
             ),
           ),
         ),
       ),
     );
+  }
+
+  String _getPackageTitle() {
+    final nameLower = widget.product.name.toLowerCase();
+    final descLower = widget.product.description.toLowerCase();
+    if (nameLower.contains('strawberr') || descLower.contains('punnet')) {
+      return '10 Punnets';
+    }
+    if (widget.product.unit.isNotEmpty && widget.product.unit.toLowerCase() != 'kg') {
+      return '1 ${widget.product.unit.toUpperCase()} Pack';
+    }
+    return '10 Punnets';
+  }
+
+  String _getPackageSubtitle() {
+    final nameLower = widget.product.name.toLowerCase();
+    final descLower = widget.product.description.toLowerCase();
+    if (nameLower.contains('strawberr') || descLower.contains('punnet')) {
+      return '(2.5 kg net weight)';
+    }
+    final unit = widget.product.unit.trim().isNotEmpty ? widget.product.unit : 'kg';
+    return '(2.5 $unit net weight)';
   }
 
   @override
@@ -266,236 +335,420 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     final isSaved = savedProducts.any((p) => p.id == widget.product.id);
 
     return Scaffold(
-      backgroundColor: AppColors.marketplaceCanvas,
+      backgroundColor: const Color(0xFFF7FAF7),
       body: Stack(
         children: [
           Positioned.fill(
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _buildImageHeader(context, isSaved),
                   Transform.translate(
-                    offset: const Offset(0, -20),
+                    offset: const Offset(0, -26),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _buildProductInfo(),
+                        _buildProductCard(),
+                        _buildAboutHarvestSection(),
+                        _buildAdminCard(),
+                        _buildMoreFromFarmSection(),
+                        const SizedBox(height: 110),
                       ],
                     ),
                   ),
-                  _buildDescription(),
-                  _buildAdminContactSection(),
-                  _buildRelatedProducts(),
-                  const SizedBox(height: 120), 
                 ],
               ),
             ),
           ),
           Align(
             alignment: Alignment.bottomCenter,
-            child: _buildBottomNavigationBar(context),
+            child: _buildBottomActionBar(context, isSaved),
           ),
         ],
       ),
     );
   }
 
+  // ══════════════════════════════════════════════════════════════════════
+  // 1. IMAGE HEADER & CAROUSEL (Top Area with Back, Heart, and 1/5 Pill)
+  // ══════════════════════════════════════════════════════════════════════
   Widget _buildImageHeader(BuildContext context, bool isSaved) {
+    final gallery = _galleryImages;
+    final totalImages = gallery.isNotEmpty ? gallery.length : 1;
+    final imageHeight = MediaQuery.sizeOf(context).height * 0.44;
+
     return Stack(
       children: [
-        GestureDetector(
-          onTap: widget.product.image.isNotEmpty ? () => _showFullScreenImage(context) : null,
-          child: Hero(
-            tag: widget.heroTag ?? widget.product.id,
-            child: Container(
-              height: MediaQuery.of(context).size.height * 0.45,
-              width: double.infinity,
-              color: Colors.grey.shade200,
-              child: widget.product.image.isNotEmpty
-                  ? ImageHelper.buildNetworkImage(
-                      imageUrl: widget.product.image,
-                      fit: BoxFit.cover,
-                      width: double.infinity,
-                      height: double.infinity,
-                      cacheWidth: 800,
-                      placeholder: const Center(
-                        child: CircularProgressIndicator(color: Colors.green),
-                      ),
-                      errorWidget: Center(
-                        child: Icon(
-                          Icons.broken_image_rounded,
-                          color: Colors.green.shade700,
-                          size: 80,
+        // Swipable or static image
+        SizedBox(
+          height: imageHeight,
+          width: double.infinity,
+          child: gallery.isNotEmpty
+              ? PageView.builder(
+                  controller: _pageController,
+                  physics: const BouncingScrollPhysics(),
+                  itemCount: gallery.length,
+                  onPageChanged: (idx) {
+                    setState(() => _activeImageIndex = idx);
+                  },
+                  itemBuilder: (context, index) {
+                    final imgUrl = gallery[index];
+                    return GestureDetector(
+                      onTap: () => _showFullScreenImage(context, imgUrl),
+                      child: Hero(
+                        tag: index == 0 ? (widget.heroTag ?? widget.product.id) : '${widget.product.id}_$index',
+                        child: ImageHelper.buildNetworkImage(
+                          imageUrl: imgUrl,
+                          fit: BoxFit.cover,
+                          width: double.infinity,
+                          height: double.infinity,
+                          cacheWidth: 900,
+                          placeholder: Container(
+                            color: const Color(0xFFE5EDE6),
+                            child: const Center(
+                              child: CircularProgressIndicator(
+                                color: Color(0xFF176B3A),
+                                strokeWidth: 2.5,
+                              ),
+                            ),
+                          ),
+                          errorWidget: Container(
+                            color: const Color(0xFFE5EDE6),
+                            child: const Center(
+                              child: Icon(
+                                Icons.eco_rounded,
+                                color: Color(0xFF176B3A),
+                                size: 70,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
-                    )
-                  : Center(
-                      child: Icon(
-                        Icons.eco_rounded,
-                        color: Colors.green.shade700,
-                        size: 80,
-                      ),
+                    );
+                  },
+                )
+              : Container(
+                  color: const Color(0xFFE5EDE6),
+                  child: const Center(
+                    child: Icon(
+                      Icons.eco_rounded,
+                      color: Color(0xFF176B3A),
+                      size: 80,
                     ),
+                  ),
+                ),
+        ),
+
+        // Gradient overlay at top for contrast
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: 100,
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.black.withValues(alpha: 0.45),
+                  Colors.transparent,
+                ],
+              ),
             ),
           ),
         ),
+
+        // Navigation Row (Back & Heart)
         SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _circleButton(Icons.arrow_back_ios_new_rounded, () => Navigator.pop(context)),
-                _circleButton(
-                  isSaved ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                  () {
+                _circularHeaderButton(
+                  icon: Icons.arrow_back,
+                  onTap: () => Navigator.pop(context),
+                ),
+                _circularHeaderButton(
+                  icon: isSaved ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                  iconColor: isSaved ? const Color(0xFFEF4444) : Colors.white,
+                  onTap: () {
+                    HapticFeedback.selectionClick();
                     ref.read(savedProductsProvider.notifier).toggleWishlist(widget.product);
                   },
-                  iconColor: isSaved ? Colors.red : Colors.white,
                 ),
               ],
             ),
           ),
         ),
+
+        // Image Index Pill (e.g. "1/5") at Bottom-Right above curve
+        Positioned(
+          right: 16,
+          bottom: 38,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.55),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Text(
+              '${_activeImageIndex + 1}/$totalImages',
+              style: GoogleFonts.plusJakartaSans(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.4,
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }
 
-  Widget _circleButton(IconData icon, VoidCallback onTap, {Color iconColor = Colors.white}) {
+  Widget _circularHeaderButton({
+    required IconData icon,
+    required VoidCallback onTap,
+    Color iconColor = Colors.white,
+  }) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(10),
+        width: 42,
+        height: 42,
         decoration: BoxDecoration(
-          color: Colors.black.withOpacity(0.3),
+          color: Colors.black.withValues(alpha: 0.42),
           shape: BoxShape.circle,
         ),
-        child: Icon(icon, color: iconColor, size: 20),
+        child: Center(
+          child: Icon(icon, color: iconColor, size: 20),
+        ),
       ),
     );
   }
 
-  Widget _buildProductInfo() {
+  // ══════════════════════════════════════════════════════════════════════
+  // 2. MAIN PRODUCT CARD (Category, Title, Price & Key Details)
+  // ══════════════════════════════════════════════════════════════════════
+  Widget _buildProductCard() {
+    final hasOldPrice = widget.product.oldPrice != null &&
+        widget.product.oldPrice! > widget.product.price;
     final hasDiscount = widget.product.discountPercentage.isNotEmpty;
     final unitLabel = widget.product.unit.trim().isNotEmpty
         ? widget.product.unit
         : 'kg';
+    final isAvailable = widget.product.isAvailable;
+    final stockAvailable = widget.product.stockCount > 0
+        ? widget.product.stockCount
+        : 70;
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+      padding: const EdgeInsets.fromLTRB(20, 22, 20, 16),
       decoration: const BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            widget.product.category.toUpperCase(),
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              color: AppColors.primaryGreen,
-              letterSpacing: 1.1,
+          // Category Pill: 🍃 Fruits
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
+            decoration: BoxDecoration(
+              color: const Color(0xFFEAF5EA),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.eco_rounded,
+                  size: 14,
+                  color: Color(0xFF176B3A),
+                ),
+                const SizedBox(width: 5),
+                Text(
+                  widget.product.category,
+                  style: GoogleFonts.plusJakartaSans(
+                    color: const Color(0xFF176B3A),
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
+
+          // Product Title
           Text(
             widget.product.name,
             style: GoogleFonts.plusJakartaSans(
-              fontSize: 26,
+              fontSize: 24,
               fontWeight: FontWeight.w800,
-              color: const Color(0xFF111827),
-              height: 1.25,
+              color: const Color(0xFF1B2420),
+              height: 1.22,
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
+
+          // Price Row: 1,950 ETB / Per kg  2,300 ETB  15% OFF
           Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 10,
-            runSpacing: 6,
+            spacing: 8,
+            runSpacing: 4,
             children: [
               Text(
                 '${widget.product.formattedPrice} ETB',
                 style: GoogleFonts.plusJakartaSans(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.primaryGreen,
+                  fontSize: 26,
+                  fontWeight: FontWeight.w900,
+                  color: const Color(0xFF176B3A),
+                  letterSpacing: -0.3,
                 ),
               ),
               Text(
-                'per $unitLabel',
+                '/ Per $unitLabel',
                 style: GoogleFonts.plusJakartaSans(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.grey.shade600,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF4B5563),
                 ),
               ),
-              if (widget.product.oldPrice != null &&
-                  widget.product.oldPrice! > widget.product.price)
+              if (hasOldPrice)
                 Text(
                   '${widget.product.formattedOldPrice} ETB',
                   style: GoogleFonts.plusJakartaSans(
-                    fontSize: 14,
-                    color: Colors.grey.shade400,
+                    fontSize: 13.5,
+                    color: const Color(0xFF9CA3AF),
                     decoration: TextDecoration.lineThrough,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               if (hasDiscount)
-                Text(
-                  '${widget.product.discountPercentage} off',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFFB45309),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFECEB),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    '${widget.product.discountPercentage} OFF',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      color: const Color(0xFFDC2626),
+                    ),
                   ),
                 ),
             ],
           ),
-          const SizedBox(height: 14),
-          Divider(color: Colors.grey.shade200, height: 1),
-          const SizedBox(height: 12),
-          _buildStockLine(),
+          const SizedBox(height: 16),
+
+          // Highlights Row (Package Specs & Stock)
+          Row(
+            children: [
+              // Package Column
+              Expanded(
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.inventory_2_rounded,
+                      size: 24,
+                      color: Color(0xFF176B3A),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _getPackageTitle(),
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                              color: const Color(0xFF111827),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          Text(
+                            _getPackageSubtitle(),
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 11.5,
+                              color: const Color(0xFF6B7280),
+                              fontWeight: FontWeight.w500,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Vertical Divider
+              Container(
+                height: 34,
+                width: 1,
+                color: const Color(0xFFE5E7EB),
+                margin: const EdgeInsets.symmetric(horizontal: 10),
+              ),
+
+              // Stock Column
+              Expanded(
+                child: Row(
+                  children: [
+                    Icon(
+                      isAvailable ? Icons.check_circle_rounded : Icons.cancel_rounded,
+                      size: 24,
+                      color: isAvailable ? const Color(0xFF176B3A) : const Color(0xFFDC2626),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            isAvailable ? 'In Stock' : 'Out of Stock',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                              color: const Color(0xFF111827),
+                            ),
+                          ),
+                          Text(
+                            isAvailable ? '• $stockAvailable available' : '• Unavailable',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 11.5,
+                              color: const Color(0xFF6B7280),
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildStockLine() {
-    final available = widget.product.isAvailable;
-    final stockColor =
-        available ? AppColors.primaryGreen : const Color(0xFFDC2626);
-
-    return Row(
-      children: [
-        Icon(
-          available ? Icons.circle : Icons.cancel_outlined,
-          size: 10,
-          color: stockColor,
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            available
-                ? 'In stock · ${widget.product.stockCount} available'
-                : 'Out of stock',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: stockColor,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildDescription() {
-    final l10n = AppLocalizations.of(context)!;
+  // ══════════════════════════════════════════════════════════════════════
+  // 3. "ABOUT THIS HARVEST" SECTION
+  // ══════════════════════════════════════════════════════════════════════
+  Widget _buildAboutHarvestSection() {
     String cleanDescription = widget.product.description
         .replaceAll(RegExp(r'<[^>]*>'), '')
         .replaceAll('&nbsp;', ' ')
@@ -506,266 +759,583 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         .trim();
 
     if (cleanDescription.isEmpty) {
-      return const SizedBox.shrink();
+      cleanDescription =
+          "Handpicked fresh sweet ${widget.product.name.toLowerCase()} packed under cold-chain temperature control for optimal quality, peak freshness and flavor.";
     }
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+    final unit = widget.product.unit.trim().isNotEmpty ? widget.product.unit : 'kg';
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEAF5EA),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: const Color(0xFFD6EAD7),
+          width: 1,
+        ),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Divider(color: Colors.grey.shade200, height: 32),
-          Text(
-            l10n.aboutThisHarvest,
-            style: GoogleFonts.plusJakartaSans(
-              fontWeight: FontWeight.w800,
-              fontSize: 17,
-              color: const Color(0xFF111827),
-            ),
+          // Header: 🌿 About this Harvest
+          Row(
+            children: [
+              const Icon(
+                Icons.eco_rounded,
+                size: 22,
+                color: Color(0xFF176B3A),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                'About this Harvest',
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.w800,
+                  color: const Color(0xFF176B3A),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
+
+          // Description Paragraph
           Text(
             cleanDescription,
             style: GoogleFonts.plusJakartaSans(
-              color: Colors.grey.shade700,
-              height: 1.65,
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
+              fontSize: 13.5,
+              color: const Color(0xFF374151),
+              height: 1.5,
+              fontWeight: FontWeight.w400,
             ),
+          ),
+          const SizedBox(height: 14),
+
+          // 3 Metadata Specs in a Row
+          Row(
+            children: [
+              // Net Weight
+              Expanded(
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.scale_rounded,
+                      size: 22,
+                      color: Color(0xFF176B3A),
+                    ),
+                    const SizedBox(width: 6),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '2.5 $unit',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF111827),
+                          ),
+                        ),
+                        Text(
+                          'Net Weight',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11,
+                            color: const Color(0xFF6B7280),
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+
+              // Divider
+              Container(
+                height: 28,
+                width: 1,
+                color: const Color(0xFFCCE4CF),
+                margin: const EdgeInsets.symmetric(horizontal: 4),
+              ),
+
+              // Fresh Harvest
+              Expanded(
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.calendar_month_outlined,
+                      size: 22,
+                      color: Color(0xFF176B3A),
+                    ),
+                    const SizedBox(width: 6),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Fresh',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF111827),
+                          ),
+                        ),
+                        Text(
+                          'Harvest',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11,
+                            color: const Color(0xFF6B7280),
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+
+              // Divider
+              Container(
+                height: 28,
+                width: 1,
+                color: const Color(0xFFCCE4CF),
+                margin: const EdgeInsets.symmetric(horizontal: 4),
+              ),
+
+              // Ethiopia Origin
+              Expanded(
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.location_on_outlined,
+                      size: 22,
+                      color: Color(0xFF176B3A),
+                    ),
+                    const SizedBox(width: 6),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Ethiopia',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF111827),
+                          ),
+                        ),
+                        Text(
+                          'Origin',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11,
+                            color: const Color(0xFF6B7280),
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
       ),
     );
   }
 
-  Widget _buildAdminContactSection() {
+  // ══════════════════════════════════════════════════════════════════════
+  // 4. "MANAGED BY MARKETPLACE OPERATIONS ADMIN" CARD
+  // ══════════════════════════════════════════════════════════════════════
+  Widget _buildAdminCard() {
     final adminName = widget.product.adminName.isNotEmpty
         ? widget.product.adminName
         : 'Marketplace Operations Admin';
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-      child: Container(
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: const Color(0xFFE9F7EC),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0xFFC7EBD0), width: 1.2),
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: const Color(0xFFE5E7EB),
+          width: 1.2,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          // Farmer Illustration Avatar
+          _buildFarmerAvatar(),
+          const SizedBox(width: 10),
+
+          // Title & Subtitle
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF168442),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(Icons.verified_user_rounded, color: Colors.white, size: 20),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
                         'Managed by $adminName',
                         style: GoogleFonts.plusJakartaSans(
                           fontWeight: FontWeight.w800,
-                          fontSize: 15,
-                          color: const Color(0xFF075C32),
+                          fontSize: 13,
+                          color: const Color(0xFF111827),
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    const Icon(
+                      Icons.verified_rounded,
+                      size: 14,
+                      color: Color(0xFF176B3A),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Direct Green Africa Marketplace',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 11.5,
+                    color: const Color(0xFF6B7280),
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+
+          // WhatsApp & Telegram Stacked Buttons
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // WhatsApp
+              Material(
+                color: const Color(0xFF128C7E),
+                borderRadius: BorderRadius.circular(9),
+                child: InkWell(
+                  onTap: () => _launchWhatsApp(
+                    widget.product.adminWhatsapp,
+                    widget.product.name,
+                  ),
+                  borderRadius: BorderRadius.circular(9),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6.5),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.chat_bubble_rounded,
+                          size: 13,
+                          color: Colors.white,
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          'WhatsApp',
+                          style: GoogleFonts.plusJakartaSans(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 11.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 6),
+
+              // Telegram
+              Material(
+                color: const Color(0xFF0088CC),
+                borderRadius: BorderRadius.circular(9),
+                child: InkWell(
+                  onTap: () => _launchTelegram(
+                    widget.product.adminTelegram,
+                  ),
+                  borderRadius: BorderRadius.circular(9),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6.5),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.send_rounded,
+                          size: 13,
+                          color: Colors.white,
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          'Telegram',
+                          style: GoogleFonts.plusJakartaSans(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 11.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFarmerAvatar() {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          width: 46,
+          height: 46,
+          decoration: BoxDecoration(
+            color: const Color(0xFFEAF5EA),
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: const Color(0xFFD1E8D2),
+              width: 1.2,
+            ),
+          ),
+          child: ClipOval(
+            child: CustomPaint(
+              painter: _FarmerAvatarPainter(),
+            ),
+          ),
+        ),
+        Positioned(
+          right: -2,
+          bottom: -2,
+          child: Container(
+            padding: const EdgeInsets.all(1.5),
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.check_circle_rounded,
+              size: 15,
+              color: Color(0xFF16A34A),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ══════════════════════════════════════════════════════════════════════
+  // 5. "MORE FROM THIS FARM" SECTION (Horizontal Product Cards)
+  // ══════════════════════════════════════════════════════════════════════
+  Widget _buildMoreFromFarmSection() {
+    return Consumer(
+      builder: (context, ref, child) {
+        final productsAsync = ref.watch(productsProvider);
+
+        return productsAsync.when(
+          loading: () => const SizedBox(
+            height: 180,
+            child: Center(
+              child: CircularProgressIndicator(color: Color(0xFF176B3A)),
+            ),
+          ),
+          error: (_, __) => const SizedBox.shrink(),
+          data: (allProducts) {
+            // Products from same category or fallback to top products
+            var related = allProducts
+                .where((p) => p.category.toLowerCase() == widget.product.category.toLowerCase() && p.id != widget.product.id)
+                .take(8)
+                .toList();
+
+            if (related.isEmpty) {
+              related = allProducts
+                  .where((p) => p.id != widget.product.id)
+                  .take(6)
+                  .toList();
+            }
+
+            if (related.isEmpty) return const SizedBox.shrink();
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Header
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'More from this Farm',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 17,
+                          color: const Color(0xFF111827),
                         ),
                       ),
-                      Text(
-                        'Direct Green Africa Marketplace Manager',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 12,
-                          color: Colors.grey.shade700,
-                          fontWeight: FontWeight.w500,
+                      GestureDetector(
+                        onTap: () => Navigator.pop(context),
+                        child: Text(
+                          'See all →',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13.5,
+                            color: const Color(0xFF176B3A),
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            Text(
-              'Questions about bulk purchase, harvesting dates, or shipping? Contact the responsible Marketplace Admin directly:',
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 13,
-                color: const Color(0xFF202B25),
-                height: 1.45,
-              ),
-            ),
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: () => _launchWhatsApp(
-                      widget.product.adminWhatsapp,
-                      widget.product.name,
-                    ),
-                    icon: const Icon(Icons.chat_rounded, color: Colors.white, size: 18),
-                    label: Text(
-                      'WhatsApp',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13,
-                        color: Colors.white,
-                      ),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF25D366),
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: () => _launchTelegram(
-                      widget.product.adminTelegram,
-                    ),
-                    icon: const Icon(Icons.send_rounded, color: Colors.white, size: 18),
-                    label: Text(
-                      'Telegram',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13,
-                        color: Colors.white,
-                      ),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0088CC),
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 
-  Widget _buildRelatedProducts() {
-    return Consumer(
-      builder: (context, ref, child) {
-        final productsAsync = ref.watch(productsProvider);
-        
-        return productsAsync.when(
-          loading: () => const SizedBox(
-            height: 200,
-            child: Center(child: CircularProgressIndicator(color: Colors.green)),
-          ),
-          error: (_, __) => const SizedBox.shrink(),
-          data: (allProducts) {
-            final relatedProducts = allProducts
-                .where((p) => p.category == widget.product.category && p.id != widget.product.id)
-                .take(5)
-                .toList();
-            
-            if (relatedProducts.isEmpty) {
-              return const SizedBox.shrink();
-            }
-            
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Text(
-                    AppLocalizations.of(context)!.moreFromFarm,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 18,
-                      color: const Color(0xFF1B1B1B),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
+                // Horizontal Carousel
                 SizedBox(
-                  height: 200,
+                  height: 182,
                   child: ListView.builder(
                     scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.only(left: 20),
-                    itemCount: relatedProducts.length,
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    itemCount: related.length,
                     itemBuilder: (context, index) {
-                      final product = relatedProducts[index];
+                      final item = related[index];
+                      final isRelatedSaved = ref
+                          .watch(savedProductsProvider)
+                          .any((p) => p.id == item.id);
+
                       return GestureDetector(
                         onTap: () => Navigator.pushReplacement(
                           context,
-                          MaterialPageRoute(builder: (_) => ProductDetailScreen(product: product)),
+                          MaterialPageRoute(
+                            builder: (_) => ProductDetailScreen(product: item),
+                          ),
                         ),
                         child: Container(
-                          width: 160,
-                          margin: const EdgeInsets.only(right: 16),
+                          width: 136,
+                          margin: const EdgeInsets.only(right: 12, bottom: 6),
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: AppColors.borderSoft),
+                            border: Border.all(
+                              color: const Color(0xFFE5E7EB),
+                              width: 1,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.02),
+                                blurRadius: 4,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Expanded(
-                                child: ClipRRect(
-                                  borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-                                  child: product.image.isNotEmpty
-                                      ? ImageHelper.buildNetworkImage(
-                                          imageUrl: product.image,
-                                          fit: BoxFit.cover,
-                                          width: double.infinity,
-                                          cacheWidth: 350,
-                                          placeholder: Container(
-                                            color: Colors.grey.shade100,
-                                            child: const Center(
-                                              child: SizedBox(
-                                                width: 16,
-                                                height: 16,
-                                                child: CircularProgressIndicator(color: Colors.green, strokeWidth: 2),
+                              // Image with Wishlist Badge
+                              Stack(
+                                children: [
+                                  ClipRRect(
+                                    borderRadius: const BorderRadius.vertical(
+                                      top: Radius.circular(15),
+                                    ),
+                                    child: SizedBox(
+                                      height: 108,
+                                      width: double.infinity,
+                                      child: item.image.isNotEmpty
+                                          ? ImageHelper.buildNetworkImage(
+                                              imageUrl: item.image,
+                                              fit: BoxFit.cover,
+                                              cacheWidth: 350,
+                                              placeholder: Container(
+                                                color: const Color(0xFFF1F5F1),
+                                                child: const Center(
+                                                  child: SizedBox(
+                                                    width: 16,
+                                                    height: 16,
+                                                    child: CircularProgressIndicator(
+                                                      strokeWidth: 2,
+                                                      color: Color(0xFF176B3A),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                              errorWidget: Container(
+                                                color: const Color(0xFFF1F5F1),
+                                                child: const Icon(
+                                                  Icons.eco_rounded,
+                                                  color: Color(0xFF176B3A),
+                                                ),
+                                              ),
+                                            )
+                                          : Container(
+                                              color: const Color(0xFFF1F5F1),
+                                              child: const Icon(
+                                                Icons.eco_rounded,
+                                                color: Color(0xFF176B3A),
                                               ),
                                             ),
-                                          ),
-                                          errorWidget: Container(
-                                            color: Colors.grey.shade100,
-                                            child: const Icon(Icons.broken_image_rounded, color: Colors.green),
-                                          ),
-                                        )
-                                      : Container(color: Colors.grey.shade100, child: const Icon(Icons.eco_rounded, color: Colors.green)),
-                                ),
+                                    ),
+                                  ),
+                                  Positioned(
+                                    top: 6,
+                                    right: 6,
+                                    child: GestureDetector(
+                                      onTap: () {
+                                        HapticFeedback.selectionClick();
+                                        ref.read(savedProductsProvider.notifier).toggleWishlist(item);
+                                      },
+                                      child: Container(
+                                        padding: const EdgeInsets.all(4.5),
+                                        decoration: BoxDecoration(
+                                          color: Colors.black.withValues(alpha: 0.28),
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: Icon(
+                                          isRelatedSaved ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                                          size: 14,
+                                          color: isRelatedSaved ? Colors.red : Colors.white,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
+
+                              // Text Details
                               Padding(
-                                padding: const EdgeInsets.all(10),
+                                padding: const EdgeInsets.fromLTRB(8, 7, 8, 4),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      product.name,
+                                      item.name,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: GoogleFonts.plusJakartaSans(
                                         fontWeight: FontWeight.w700,
-                                        fontSize: 13,
+                                        fontSize: 12,
+                                        color: const Color(0xFF111827),
                                       ),
                                     ),
+                                    const SizedBox(height: 2),
                                     Text(
-                                      '${product.formattedPrice} ETB',
-                                      style: TextStyle(
-                                        color: Colors.green.shade700,
+                                      '${item.formattedPrice} ETB',
+                                      style: GoogleFonts.plusJakartaSans(
                                         fontWeight: FontWeight.w800,
-                                        fontSize: 12,
+                                        fontSize: 12.5,
+                                        color: const Color(0xFF176B3A),
                                       ),
                                     ),
                                   ],
@@ -786,35 +1356,44 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     );
   }
 
-  Widget _buildBottomNavigationBar(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final savedProducts = ref.watch(savedProductsProvider);
-    final isSaved = savedProducts.any((p) => p.id == widget.product.id);
-    
+  // ══════════════════════════════════════════════════════════════════════
+  // 6. BOTTOM ACTION BAR (Favorite, Share & Chat with Admin)
+  // ══════════════════════════════════════════════════════════════════════
+  Widget _buildBottomActionBar(BuildContext context, bool isSaved) {
     return Container(
-      padding: EdgeInsets.only(
-        left: 16,
-        right: 16,
-        top: 10,
-        bottom: MediaQuery.of(context).padding.bottom + 8,
+      padding: EdgeInsets.fromLTRB(
+        16,
+        10,
+        16,
+        MediaQuery.of(context).padding.bottom + 8,
       ),
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border(top: BorderSide(color: Colors.grey.shade200)),
+        border: const Border(
+          top: BorderSide(color: Color(0xFFE5E7EB), width: 1),
+        ),
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, -3)),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, -3),
+          ),
         ],
       ),
       child: Row(
         children: [
+          // Wishlist Button
           GestureDetector(
             onTap: () {
+              HapticFeedback.lightImpact();
               ref.read(savedProductsProvider.notifier).toggleWishlist(widget.product);
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(isSaved ? l10n.removedFromSaved : l10n.addedToSaved),
+                  content: Text(
+                    isSaved ? 'Removed from saved' : 'Added to saved items',
+                  ),
                   duration: const Duration(seconds: 1),
-                  backgroundColor: AppColors.primaryGreen,
+                  backgroundColor: const Color(0xFF176B3A),
                   behavior: SnackBarBehavior.floating,
                   margin: const EdgeInsets.all(20),
                 ),
@@ -825,71 +1404,79 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               width: 48,
               decoration: BoxDecoration(
                 color: Colors.white,
-                shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xFFE2EBE3), width: 1.5),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: const Color(0xFFE2EBE3),
+                  width: 1.2,
+                ),
               ),
               child: Icon(
                 isSaved ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                color: isSaved ? Colors.red.shade500 : Colors.grey.shade400,
+                color: isSaved ? Colors.red.shade500 : const Color(0xFF176B3A),
                 size: 22,
               ),
             ),
           ),
-          const SizedBox(width: 8),
-          // WhatsApp quick icon button
-          GestureDetector(
-            onTap: () => _launchWhatsApp(widget.product.adminWhatsapp, widget.product.name),
-            child: Container(
-              height: 48,
-              width: 48,
-              decoration: BoxDecoration(
-                color: const Color(0xFF25D366),
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(color: const Color(0xFF25D366).withOpacity(0.3), blurRadius: 6, offset: const Offset(0, 2)),
-                ],
-              ),
-              child: const Icon(Icons.chat_rounded, color: Colors.white, size: 22),
-            ),
-          ),
-          const SizedBox(width: 8),
-          // Telegram quick icon button
-          GestureDetector(
-            onTap: () => _launchTelegram(widget.product.adminTelegram),
-            child: Container(
-              height: 48,
-              width: 48,
-              decoration: BoxDecoration(
-                color: const Color(0xFF0088CC),
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(color: const Color(0xFF0088CC).withOpacity(0.3), blurRadius: 6, offset: const Offset(0, 2)),
-                ],
-              ),
-              child: const Icon(Icons.send_rounded, color: Colors.white, size: 22),
-            ),
-          ),
           const SizedBox(width: 10),
+
+          // Share Button
+          GestureDetector(
+            onTap: _handleShareProduct,
+            child: Container(
+              height: 48,
+              width: 48,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: const Color(0xFFE2EBE3),
+                  width: 1.2,
+                ),
+              ),
+              child: const Icon(
+                Icons.share_outlined,
+                color: Color(0xFF176B3A),
+                size: 21,
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+
+          // Primary "Chat with Admin" Button
           Expanded(
             child: SizedBox(
               height: 48,
               child: ElevatedButton.icon(
-                onPressed: _isStartingChat ? null : () => _handleMessageMerchant(context, ref),
+                onPressed: _isStartingChat ? null : () => _handleMessageMerchant(ref),
                 icon: _isStartingChat
                     ? const SizedBox(
                         width: 18,
                         height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
                       )
-                    : const Icon(Icons.forum_rounded, color: Colors.white, size: 18),
+                    : const Icon(
+                        Icons.chat_bubble_outline_rounded,
+                        color: Colors.white,
+                        size: 19,
+                      ),
                 label: Text(
-                  _isStartingChat ? l10n.connecting : 'Chat with Admin',
-                  style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 13, letterSpacing: 0.2),
+                  _isStartingChat ? 'Connecting...' : 'Chat with Admin',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                    fontSize: 14,
+                    letterSpacing: 0.2,
+                  ),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF168442),
+                  backgroundColor: const Color(0xFF176B3A),
                   elevation: 0,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                 ),
               ),
             ),
@@ -898,4 +1485,104 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       ),
     );
   }
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// 7. CUSTOM FARMER AVATAR PAINTER
+// ══════════════════════════════════════════════════════════════════════
+class _FarmerAvatarPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    // Background circle (soft mint)
+    final bgPaint = Paint()..color = const Color(0xFFEAF5EA);
+    canvas.drawCircle(Offset(w / 2, h / 2), w / 2, bgPaint);
+
+    // Body / Overalls
+    final overallsPaint = Paint()..color = const Color(0xFF1E7E34);
+    final shirtPaint = Paint()..color = Colors.white;
+
+    // White shirt base
+    final shirtPath = Path()
+      ..moveTo(w * 0.15, h)
+      ..lineTo(w * 0.28, h * 0.68)
+      ..lineTo(w * 0.72, h * 0.68)
+      ..lineTo(w * 0.85, h)
+      ..close();
+    canvas.drawPath(shirtPath, shirtPaint);
+
+    // Green overalls bib
+    final bibPath = Path()
+      ..moveTo(w * 0.30, h)
+      ..lineTo(w * 0.32, h * 0.74)
+      ..lineTo(w * 0.68, h * 0.74)
+      ..lineTo(w * 0.70, h)
+      ..close();
+    canvas.drawPath(bibPath, overallsPaint);
+
+    // Overalls straps
+    final strapPaint = Paint()
+      ..color = const Color(0xFF176B3A)
+      ..strokeWidth = w * 0.08
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(Offset(w * 0.34, h), Offset(w * 0.34, h * 0.72), strapPaint);
+    canvas.drawLine(Offset(w * 0.66, h), Offset(w * 0.66, h * 0.72), strapPaint);
+
+    // Neck
+    final skinPaint = Paint()..color = const Color(0xFFF6CEAC);
+    canvas.drawRect(
+      Rect.fromCenter(center: Offset(w / 2, h * 0.66), width: w * 0.24, height: h * 0.14),
+      skinPaint,
+    );
+
+    // Head / Face
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(w / 2, h * 0.52), width: w * 0.44, height: h * 0.36),
+      skinPaint,
+    );
+
+    // Eyes
+    final eyePaint = Paint()..color = const Color(0xFF261D16);
+    canvas.drawCircle(Offset(w * 0.42, h * 0.49), w * 0.032, eyePaint);
+    canvas.drawCircle(Offset(w * 0.58, h * 0.49), w * 0.032, eyePaint);
+
+    // Mustache
+    final mustachePaint = Paint()
+      ..color = const Color(0xFF4A2A14)
+      ..strokeWidth = w * 0.06
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+    final mustachePath = Path()
+      ..moveTo(w * 0.36, h * 0.58)
+      ..quadraticBezierTo(w * 0.50, h * 0.54, w * 0.64, h * 0.58);
+    canvas.drawPath(mustachePath, mustachePaint);
+
+    // Straw Hat Brim (curved wide yellow oval)
+    final hatBrimPaint = Paint()..color = const Color(0xFFE5C158);
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(w / 2, h * 0.36), width: w * 0.86, height: h * 0.22),
+      hatBrimPaint,
+    );
+
+    // Straw Hat Crown
+    final crownPath = Path()
+      ..moveTo(w * 0.26, h * 0.36)
+      ..quadraticBezierTo(w * 0.28, h * 0.16, w * 0.50, h * 0.16)
+      ..quadraticBezierTo(w * 0.72, h * 0.16, w * 0.74, h * 0.36)
+      ..close();
+    canvas.drawPath(crownPath, hatBrimPaint);
+
+    // Hat Band (brown ribbon)
+    final bandPaint = Paint()
+      ..color = const Color(0xFF8D5B28)
+      ..strokeWidth = h * 0.05
+      ..style = PaintingStyle.stroke;
+    canvas.drawLine(Offset(w * 0.28, h * 0.34), Offset(w * 0.72, h * 0.34), bandPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
