@@ -23,7 +23,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   final _mobileController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _isPasswordVisible = false;
-  bool _isGoogleLoading = false;
+
   String? _errorMessage;
 
   // Signature colors matching admin dashboard
@@ -100,38 +100,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     );
   }
 
-  Future<void> _handleGoogleSignIn() async {
-    setState(() {
-      _isGoogleLoading = true;
-      _errorMessage = null;
-    });
 
-    try {
-      final user = await ref.read(authProvider.notifier).signInWithGoogle(role: 'user');
-      if (user != null && mounted) {
-        Navigator.pushAndRemoveUntil(
-          context,
-          MaterialPageRoute(builder: (_) => const HomePage()),
-          (_) => false,
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        final errText = e.toString().replaceAll('Exception: ', '');
-        setState(() => _errorMessage = errText);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(errText),
-            backgroundColor: const Color(0xFFDC2626),
-          ),
-        );
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _isGoogleLoading = false);
-      }
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -414,83 +383,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                       ),
                       const SizedBox(height: 20),
 
-                      // 9. DIVIDER
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Divider(
-                              color: textDark.withValues(alpha: 0.12),
-                              thickness: 1,
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 14),
-                            child: Text(
-                              'or',
-                              style: GoogleFonts.inter(
-                                color: textDark.withValues(alpha: 0.40),
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            child: Divider(
-                              color: textDark.withValues(alpha: 0.12),
-                              thickness: 1,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 20),
 
-                      // 10. GOOGLE SIGN-IN BUTTON
-                      SizedBox(
-                        width: double.infinity,
-                        height: 50,
-                        child: OutlinedButton(
-                          onPressed: _isGoogleLoading ? null : _handleGoogleSignIn,
-                          style: OutlinedButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            side: BorderSide(
-                              color: textDark.withValues(alpha: 0.14),
-                              width: 1,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                          child: _isGoogleLoading
-                              ? const SizedBox(
-                                  width: 22,
-                                  height: 22,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    valueColor: AlwaysStoppedAnimation<Color>(brandGreenDark),
-                                  ),
-                                )
-                              : Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      Icons.account_circle_outlined,
-                                      color: textDark.withValues(alpha: 0.65),
-                                      size: 20,
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Text(
-                                      l10n?.continueWithGoogle ?? 'Continue with Google',
-                                      style: GoogleFonts.inter(
-                                        color: textDark,
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 14.5,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                        ),
-                      ),
-                      const SizedBox(height: 24),
 
                       // 11. ALREADY HAVE AN ACCOUNT LINK
                       Center(
