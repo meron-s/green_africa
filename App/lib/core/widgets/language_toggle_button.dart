@@ -9,6 +9,8 @@ class LanguageModel {
   final String nativeName;
   final String englishName;
   final String shortCode;
+  final String countryCode;
+  final String displayName;
   final String subtitle;
 
   const LanguageModel({
@@ -16,6 +18,8 @@ class LanguageModel {
     required this.nativeName,
     required this.englishName,
     required this.shortCode,
+    required this.countryCode,
+    required this.displayName,
     required this.subtitle,
   });
 }
@@ -26,32 +30,40 @@ const List<LanguageModel> appSupportedLanguages = [
     nativeName: 'English',
     englishName: 'English',
     shortCode: 'EN',
+    countryCode: 'GB',
+    displayName: 'English (EN)',
     subtitle: 'Marketplace standard',
   ),
   LanguageModel(
     code: 'am',
     nativeName: 'አማርኛ',
     englishName: 'Amharic',
-    shortCode: 'አማ',
+    shortCode: 'AM',
+    countryCode: 'ET',
+    displayName: 'አማርኛ (AM)',
     subtitle: 'የኢትዮጵያ የሥራ ቋንቋ',
   ),
   LanguageModel(
     code: 'om',
     nativeName: 'Afaan Oromoo',
     englishName: 'Oromo',
-    shortCode: 'ORO',
+    shortCode: 'OM',
+    countryCode: 'ET',
+    displayName: 'Afaan Oromoo (OM)',
     subtitle: 'Afaan Mootummaa Naannoo',
   ),
   LanguageModel(
     code: 'so',
     nativeName: 'Af-Soomaali',
     englishName: 'Somali',
-    shortCode: 'SOM',
+    shortCode: 'SO',
+    countryCode: 'ET',
+    displayName: 'Af-Soomaali (SO)',
     subtitle: 'Afka Gobolka Soomaalida',
   ),
 ];
 
-class LanguageToggleButton extends ConsumerWidget {
+class LanguageToggleButton extends ConsumerStatefulWidget {
   final bool isDark;
   final bool compact;
 
@@ -62,7 +74,71 @@ class LanguageToggleButton extends ConsumerWidget {
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<LanguageToggleButton> createState() => _LanguageToggleButtonState();
+}
+
+class _LanguageToggleButtonState extends ConsumerState<LanguageToggleButton> {
+  final GlobalKey _buttonKey = GlobalKey();
+  bool _isOpen = false;
+
+  Future<void> _showLanguageDropdown(BuildContext context) async {
+    HapticFeedback.lightImpact();
+    final renderBox = _buttonKey.currentContext?.findRenderObject() as RenderBox?;
+    final offset = renderBox?.localToGlobal(Offset.zero) ?? Offset.zero;
+    final size = renderBox?.size ?? Size.zero;
+
+    setState(() => _isOpen = true);
+
+    await showGeneralDialog(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: 'LanguageMenu',
+      barrierColor: Colors.black.withValues(alpha: 0.12),
+      transitionDuration: const Duration(milliseconds: 160),
+      pageBuilder: (dialogContext, animation, secondaryAnimation) {
+        final screenWidth = MediaQuery.of(dialogContext).size.width;
+        const menuWidth = 220.0;
+        final rightPosition = (screenWidth - (offset.dx + size.width)).clamp(12.0, screenWidth - menuWidth - 12);
+        final topPosition = offset.dy + size.height + 6;
+
+        return Stack(
+          children: [
+            Positioned(
+              top: topPosition,
+              right: rightPosition,
+              child: Material(
+                color: Colors.transparent,
+                child: _LanguageDropdownCard(
+                  onSelected: () {
+                    Navigator.of(dialogContext).pop();
+                  },
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+      transitionBuilder: (context, animation, secondaryAnimation, child) {
+        return FadeTransition(
+          opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.95, end: 1.0).animate(
+              CurvedAnimation(parent: animation, curve: Curves.easeOutBack),
+            ),
+            alignment: Alignment.topRight,
+            child: child,
+          ),
+        );
+      },
+    );
+
+    if (mounted) {
+      setState(() => _isOpen = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final currentLocale = ref.watch(localeProvider);
     final activeLang = appSupportedLanguages.firstWhere(
       (lang) => lang.code == currentLocale.languageCode,
@@ -72,34 +148,30 @@ class LanguageToggleButton extends ConsumerWidget {
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
-        onTap: () {
-          HapticFeedback.lightImpact();
-          showLanguageSelectorSheet(context);
-        },
+        key: _buttonKey,
+        onTap: () => _showLanguageDropdown(context),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 250),
+          duration: const Duration(milliseconds: 200),
           padding: EdgeInsets.symmetric(
-            horizontal: compact ? 8 : 10,
-            vertical: compact ? 4 : 6,
+            horizontal: widget.compact ? 8 : 10,
+            vertical: widget.compact ? 4 : 5.5,
           ),
           decoration: BoxDecoration(
-            color: isDark
+            color: widget.isDark
                 ? Colors.white.withValues(alpha: 0.18)
-                : const Color(0xFFE8F5E9).withValues(alpha: 0.95),
+                : Colors.white,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: isDark
+              color: widget.isDark
                   ? Colors.white.withValues(alpha: 0.3)
-                  : Colors.green.shade300.withValues(alpha: 0.5),
-              width: 1.2,
+                  : const Color(0xFFE2EBE3),
+              width: 1,
             ),
             boxShadow: [
               BoxShadow(
-                color: isDark
-                    ? Colors.black.withValues(alpha: 0.12)
-                    : Colors.green.shade200.withValues(alpha: 0.25),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
+                color: Colors.black.withValues(alpha: 0.03),
+                blurRadius: 4,
+                offset: const Offset(0, 1),
               ),
             ],
           ),
@@ -107,25 +179,26 @@ class LanguageToggleButton extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                Icons.translate_rounded,
-                size: compact ? 13 : 15,
-                color: isDark ? Colors.white : Colors.green.shade800,
+                Icons.language_rounded,
+                size: widget.compact ? 14 : 15,
+                color: widget.isDark ? Colors.white : const Color(0xFF176B3A),
               ),
-              const SizedBox(width: 5),
+              const SizedBox(width: 4),
               Text(
                 activeLang.shortCode,
                 style: GoogleFonts.plusJakartaSans(
-                  fontSize: compact ? 11 : 12,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.3,
-                  color: isDark ? Colors.white : Colors.green.shade900,
+                  fontSize: widget.compact ? 11.5 : 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: widget.isDark ? Colors.white : const Color(0xFF176B3A),
                 ),
               ),
-              const SizedBox(width: 3),
+              const SizedBox(width: 2),
               Icon(
-                Icons.keyboard_arrow_down_rounded,
-                size: compact ? 14 : 16,
-                color: isDark ? Colors.white70 : Colors.green.shade800,
+                _isOpen
+                    ? Icons.keyboard_arrow_up_rounded
+                    : Icons.keyboard_arrow_down_rounded,
+                size: widget.compact ? 15 : 16,
+                color: widget.isDark ? Colors.white70 : const Color(0xFF176B3A),
               ),
             ],
           ),
@@ -135,197 +208,127 @@ class LanguageToggleButton extends ConsumerWidget {
   }
 }
 
-/// Opens a simplified modal bottom sheet to select language
-void showLanguageSelectorSheet(BuildContext context) {
-  showModalBottomSheet(
-    context: context,
-    backgroundColor: Colors.transparent,
-    isScrollControlled: true,
-    constraints: const BoxConstraints(maxWidth: 540),
-    builder: (context) => const _LanguageSelectorSheetContent(),
-  );
-}
+/// Dropdown menu card styled to match reference design
+class _LanguageDropdownCard extends ConsumerWidget {
+  final VoidCallback onSelected;
 
-class _LanguageSelectorSheetContent extends ConsumerWidget {
-  const _LanguageSelectorSheetContent();
-
-  static const Color forestGreen = Color(0xFF176B3A);
-  static const Color softNaturalGreen = Color(0xFFF1F7F1);
-  static const Color subtleGreenBorder = Color(0xFFE2EBE3);
-  static const Color darkTextColor = Color(0xFF202B25);
+  const _LanguageDropdownCard({required this.onSelected});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final currentLocale = ref.watch(localeProvider);
 
     return Container(
-      decoration: const BoxDecoration(
+      width: 224,
+      decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+        borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black12,
-            blurRadius: 20,
-            offset: Offset(0, -4),
+            color: Colors.black.withValues(alpha: 0.12),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 4,
+            offset: const Offset(0, 1),
           ),
         ],
       ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Drag handle
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  margin: const EdgeInsets.only(bottom: 16),
-                  decoration: BoxDecoration(
-                    color: subtleGreenBorder,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header: SELECT LANGUAGE
+          Text(
+            'SELECT LANGUAGE',
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: const Color(0xFF8A99AD),
+              letterSpacing: 1.2,
+            ),
+          ),
+          const SizedBox(height: 10),
 
-              // Title Row: "Select Language"
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Select Language',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: darkTextColor,
-                      letterSpacing: -0.2,
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                    icon: const Icon(
-                      Icons.close_rounded,
-                      size: 22,
-                      color: Color(0xFF718079),
-                    ),
-                  ),
-                ],
-              ),
+          // Language options
+          ...appSupportedLanguages.map((lang) {
+            final isSelected = currentLocale.languageCode == lang.code;
 
-              const SizedBox(height: 12),
-              const Divider(height: 1, thickness: 1, color: subtleGreenBorder),
-              const SizedBox(height: 6),
-
-              // Four simple language rows: English, አማርኛ, Afaan Oromoo, Af-Soomaali
-              ...List.generate(appSupportedLanguages.length, (index) {
-                final lang = appSupportedLanguages[index];
-                final isSelected = currentLocale.languageCode == lang.code;
-                final isLast = index == appSupportedLanguages.length - 1;
-
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
+            return InkWell(
+              onTap: () async {
+                HapticFeedback.selectionClick();
+                await ref.read(localeProvider.notifier).setLocale(Locale(lang.code));
+                onSelected();
+              },
+              borderRadius: BorderRadius.circular(8),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8.5, horizontal: 2.0),
+                child: Row(
                   children: [
-                    MouseRegion(
-                      cursor: SystemMouseCursors.click,
-                      child: GestureDetector(
-                        onTap: () async {
-                          HapticFeedback.selectionClick();
-                          await ref
-                              .read(localeProvider.notifier)
-                              .setLocale(Locale(lang.code));
-                        },
-                        behavior: HitTestBehavior.opaque,
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 180),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 14,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? softNaturalGreen
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                lang.nativeName,
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 15,
-                                  fontWeight: isSelected
-                                      ? FontWeight.w700
-                                      : FontWeight.w500,
-                                  color: isSelected
-                                      ? forestGreen
-                                      : darkTextColor,
-                                ),
-                              ),
-                              if (isSelected)
-                                const Icon(
-                                  Icons.check_rounded,
-                                  color: forestGreen,
-                                  size: 20,
-                                )
-                              else
-                                const SizedBox(width: 20, height: 20),
-                            ],
-                          ),
+                    SizedBox(
+                      width: 26,
+                      child: Text(
+                        lang.countryCode,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                          color: const Color(0xFF111827),
+                          letterSpacing: 0.2,
                         ),
                       ),
                     ),
-                    if (!isLast)
-                      const Divider(
-                        height: 1,
-                        thickness: 1,
-                        color: subtleGreenBorder,
-                        indent: 8,
-                        endIndent: 8,
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        lang.displayName,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 13.5,
+                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                          color: const Color(0xFF1E293B),
+                        ),
+                      ),
+                    ),
+                    if (isSelected)
+                      const Icon(
+                        Icons.check_rounded,
+                        size: 18,
+                        color: Color(0xFF111827),
                       ),
                   ],
-                );
-              }),
-
-              const SizedBox(height: 18),
-
-              // Simple Green "Done" Button
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton(
-                  onPressed: () {
-                    HapticFeedback.lightImpact();
-                    Navigator.pop(context);
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: forestGreen,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: Text(
-                    'Done',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                    ),
-                  ),
                 ),
               ),
-              const SizedBox(height: 6),
-            ],
-          ),
-        ),
+            );
+          }),
+        ],
       ),
     );
   }
+}
+
+/// Fallback modal sheet for selecting language
+void showLanguageSelectorSheet(BuildContext context) {
+  showModalBottomSheet(
+    context: context,
+    backgroundColor: Colors.transparent,
+    isScrollControlled: true,
+    builder: (context) => Padding(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom + 24,
+        left: 20,
+        right: 20,
+        top: 20,
+      ),
+      child: Center(
+        child: Material(
+          color: Colors.transparent,
+          child: _LanguageDropdownCard(
+            onSelected: () => Navigator.pop(context),
+          ),
+        ),
+      ),
+    ),
+  );
 }

@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:ecommerce_app_1/core/localization/category_localizer.dart';
-import 'package:ecommerce_app_1/core/providers/locale_provider.dart';
 import 'package:ecommerce_app_1/core/utils/catalog_subcategory_filter.dart';
 import 'package:ecommerce_app_1/core/utils/product_list_filters.dart';
 import 'package:ecommerce_app_1/core/widgets/language_toggle_button.dart';
@@ -442,11 +441,7 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
   // 1. TOP HEADER (Logo + Search Bar + EN + Cart + Bell)
   // ═══════════════════════════════════════════════════════════
   Widget _buildTopHeader(BuildContext context, int cartCount) {
-    final currentLocale = ref.watch(localeProvider);
-    final activeLang = appSupportedLanguages.firstWhere(
-      (l) => l.code == currentLocale.languageCode,
-      orElse: () => appSupportedLanguages.first,
-    );
+
 
     return Container(
       color: const Color(0xFFF1F7F1),
@@ -535,42 +530,7 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
           const SizedBox(width: 8),
 
           // Language Selector Pill (🌐 EN ∨)
-          GestureDetector(
-            onTap: () => showLanguageSelectorSheet(context),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFFE2EBE3), width: 1),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.language_rounded,
-                    size: 14,
-                    color: Color(0xFF176B3A),
-                  ),
-                  const SizedBox(width: 3),
-                  Text(
-                    activeLang.shortCode,
-                    style: GoogleFonts.plusJakartaSans(
-                      color: const Color(0xFF176B3A),
-                      fontWeight: FontWeight.w700,
-                      fontSize: 12,
-                    ),
-                  ),
-                  const SizedBox(width: 2),
-                  const Icon(
-                    Icons.keyboard_arrow_down_rounded,
-                    size: 15,
-                    color: Color(0xFF176B3A),
-                  ),
-                ],
-              ),
-            ),
-          ),
+          const LanguageToggleButton(compact: true),
           const SizedBox(width: 8),
 
           // Cart Icon with Badge
