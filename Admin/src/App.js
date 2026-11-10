@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import React, { Suspense, lazy, useState, useEffect } from "react";
 import MainLayout from "./components/MainLayout";
 import SuperAdminMainLayout from "./components/SuperAdminMainLayout";
@@ -7,7 +7,6 @@ import { PrivateRoutes } from "./routing/PrivateRoutes";
 import { PageSkeleton } from "./components/Skeletons";
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Login = lazy(() => import("./pages/Login"));
-const LandingPage = lazy(() => import("./pages/LandingPage"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const Enquiries = lazy(() => import("./pages/Enquiries"));
 const Bloglist = lazy(() => import("./pages/Bloglist"));
@@ -73,8 +72,8 @@ function App() {
     <Router>
       <Suspense fallback={<PageSkeleton />}>
         <Routes>
-          {/* Landing Page - Public - No Skeleton */}
-          <Route path="/" element={<LandingPage />} />
+          {/* Root path redirects directly to Login */}
+          <Route path="/" element={<Navigate to="/login" replace />} />
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/privacy" element={<PrivacyPolicy />} />
           
