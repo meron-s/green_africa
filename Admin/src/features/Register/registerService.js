@@ -4,8 +4,7 @@ import { config } from "../../utils/axiosconfig";
 import { base_url } from "../../utils/baseUrl";
 
 const register = async (userData) => {
-    console.log(userData)
-  const response = await axios.post(`${base_url}user/register`, userData,config);
+  const response = await axios.post(`${base_url}user/admin`, userData, config);
   return response.data;
 };
 

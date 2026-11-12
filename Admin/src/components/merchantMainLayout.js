@@ -38,7 +38,7 @@ import { Layout, Menu, Drawer, theme } from "antd";
 import { useNavigate } from "react-router-dom";
 import agriShopIcon from "../assets/agri-shop-icon.svg";
 import agriShopLogo from "../assets/agri-shop-logo-horizontal.svg";
-import { base_url } from "../utils/baseUrl";
+import { base_url, getMarketplaceUrl } from "../utils/baseUrl";
 import { getAuthToken, getChatSocket, getCurrentUserId, handleChatAuthFailure } from "../utils/chatSocket";
 import "../styles/adminLayout.css";
 const { Header, Sider, Content } = Layout;
@@ -335,16 +335,19 @@ const MerchantMainLayout = () => {
             </div>
           </div>
           <div className="flex gap-2 sm:gap-4 items-center flex-shrink-0">
-            <Link 
-              to="/" 
+            <a 
+              href={getMarketplaceUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
               className="flex items-center gap-1.5 text-gray-700 hover:text-emerald-800 transition-all text-xs sm:text-sm font-medium no-underline border border-gray-200 rounded-full px-2.5 py-1 sm:px-4 sm:py-1.5 hover:border-emerald-700 bg-white shadow-xs"
+              title="Open Customer Marketplace in new tab"
             >
               <span className="hidden sm:inline">Marketplace</span>
               <span className="sm:hidden font-semibold">Store</span>
               <svg className="w-3 h-3 sm:w-3.5 sm:h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
               </svg>
-            </Link>
+            </a>
             <div className="relative">
               <button
                 className="relative p-2 text-gray-600 hover:text-emerald-800 transition-colors bg-transparent border-0 cursor-pointer flex items-center justify-center"

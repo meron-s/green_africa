@@ -43,6 +43,7 @@ import { Layout, Menu, Drawer, theme } from "antd";
 import { useNavigate } from "react-router-dom";
 import agriShopIcon from "../assets/agri-shop-icon.svg";
 import agriShopLogo from "../assets/agri-shop-logo-horizontal.svg";
+import { getMarketplaceUrl } from "../utils/baseUrl";
 import "../styles/adminLayout.css";
 const { Header, Sider, Content } = Layout;
 const SuperAdminMainLayout = () => {
@@ -312,6 +313,8 @@ const SuperAdminMainLayout = () => {
             if (key === "signout") {
               localStorage.clear();
               window.location.reload();
+            } else if (key === "/") {
+              window.open(getMarketplaceUrl(), "_blank", "noopener,noreferrer");
             } else {
               navigate(key);
             }
@@ -345,6 +348,8 @@ const SuperAdminMainLayout = () => {
             if (key === "signout") {
               localStorage.clear();
               window.location.reload();
+            } else if (key === "/") {
+              window.open(getMarketplaceUrl(), "_blank", "noopener,noreferrer");
             } else {
               navigate(key);
             }
@@ -391,17 +396,20 @@ const SuperAdminMainLayout = () => {
             </div>
           </div>
           <div className="flex gap-2 sm:gap-4 items-center flex-shrink-0">
-            <Link 
-              to="/" 
+            <a 
+              href={getMarketplaceUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
               className="flex items-center gap-1.5 hover:text-[#0B4A2D] transition-all text-xs sm:text-sm font-medium no-underline border rounded-full px-2.5 py-1 sm:px-4 sm:py-1.5 bg-white shadow-xs"
               style={{ color: '#3D5A4C', borderColor: '#E2E8E5' }}
+              title="Open Customer Marketplace in new tab"
             >
               <span className="hidden sm:inline">Marketplace</span>
               <span className="sm:hidden font-semibold">Store</span>
               <svg className="w-3 h-3 sm:w-3.5 sm:h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
               </svg>
-            </Link>
+            </a>
             <div className="d-flex gap-3 align-items-center dropdown">
               <div className="flex items-center space-x-6">
                 <div className="relative">
