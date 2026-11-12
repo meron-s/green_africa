@@ -13,6 +13,10 @@ const schema = yup.object().shape({
   firstname: yup.string().trim().required("First Name is required"),
   lastname: yup.string().trim().required("Last Name is required"),
   email: yup.string().email("Invalid email address").required("Email is required"),
+  password: yup
+    .string()
+    .min(6, "Password must be at least 6 characters")
+    .required("Initial Password is required"),
   mobile: yup
     .string()
     .matches(/^[0-9+ ]{9,15}$/, "Enter a valid phone number")
@@ -30,7 +34,7 @@ const Register = () => {
 
   useEffect(() => {
     if (isSuccess) {
-      toast.success("Admin account created successfully! Verification email dispatched.");
+      toast.success("Admin account created successfully! The new admin can now sign in at the Admin login page.");
       navigate("/superAdmin/adminList");
       dispatch(resetState());
     }
@@ -45,6 +49,7 @@ const Register = () => {
       firstname: "",
       lastname: "",
       email: "",
+      password: "",
       mobile: "",
       whatsapp: "",
       telegram: "",
@@ -142,6 +147,24 @@ const Register = () => {
               placeholder="e.g. +251912345678"
               i_id="mobile"
             />
+          </div>
+
+          <div>
+            <CustomInput
+              type="password"
+              label="Initial Password"
+              name="password"
+              onChng={formik.handleChange("password")}
+              onBlr={formik.handleBlur("password")}
+              val={formik.values.password}
+              error={formik.errors.password}
+              touched={formik.touched.password}
+              placeholder="Create a secure password (min 6 characters)"
+              i_id="password"
+            />
+            <p className="text-xs text-gray-500 mt-1.5">
+              The Admin will use this email and password to sign in at the Admin Operations Portal.
+            </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
