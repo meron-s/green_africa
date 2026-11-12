@@ -115,7 +115,7 @@ const SuperAdminDashboard = () => {
   const totalProducts = Array.isArray(productState) ? productState.length : 0;
   const totalInquiries = chatStats?.total_threads ?? recentChats.length ?? 0;
   const totalMessages = chatStats?.total_messages ?? 0;
-  const totalMerchants = userCountState?.data?.merchant || 0;
+  const totalAdmins = userCountState?.data?.admin || 0;
   const totalCustomers = userCountState?.data?.customer || 0;
 
   // Organizing products by category and subcategory for Stacked Bar Chart
@@ -168,24 +168,21 @@ const SuperAdminDashboard = () => {
 
   // User Count Bar Chart Data
   const userCountData = {
-    labels: ["Customers", "Merchants", "Admins"],
+    labels: ["Customers", "Admins"],
     datasets: [
       {
         label: "Number of Accounts",
         data: [
           userCountState?.data?.customer || 0,
-          userCountState?.data?.merchant || 0,
           userCountState?.data?.admin || 0,
         ],
         backgroundColor: [
           "rgba(75, 192, 192, 0.6)",
-          "rgba(153, 102, 255, 0.6)",
-          "rgba(255, 159, 64, 0.6)",
+          "rgba(16, 185, 129, 0.6)",
         ],
         borderColor: [
           "rgba(75, 192, 192, 1)",
-          "rgba(153, 102, 255, 1)",
-          "rgba(255, 159, 64, 1)",
+          "rgba(16, 185, 129, 1)",
         ],
         borderWidth: 1,
       },
@@ -254,15 +251,15 @@ const SuperAdminDashboard = () => {
       },
     },
     {
-      title: "Merchant",
+      title: "Assigned Admin",
       dataIndex: "merchant",
       key: "merchant",
       render: (_, record) => {
-        const merchantName = `${record.merchantFirstname || "Merchant"} ${record.merchantLastname || ""}`.trim();
+        const adminName = `${record.merchantFirstname || "Admin"} ${record.merchantLastname || ""}`.trim();
         return (
           <span className="font-medium text-gray-200 text-xs flex items-center gap-1.5">
-            <FaStore className="text-gray-400 text-xs" />
-            {merchantName}
+            <FaUserShield className="text-emerald-400 text-xs" />
+            {adminName}
           </span>
         );
       },
@@ -432,22 +429,22 @@ const SuperAdminDashboard = () => {
           </div>
         </div>
 
-        {/* Card 4: Registered Merchants & Stores */}
+        {/* Card 4: Authorized Admins */}
         <div
-          onClick={() => navigate("merchantList")}
+          onClick={() => navigate("adminList")}
           className="bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-700/50 hover:border-purple-500/50 cursor-pointer transition-all transform hover:-translate-y-1"
         >
           <div className="flex items-center justify-between">
             <div className="p-3 bg-purple-500/10 rounded-xl">
-              <FaStore className="text-purple-400 text-3xl" />
+              <FaUsers className="text-purple-400 text-3xl" />
             </div>
             <span className="text-xs font-semibold px-2 py-1 bg-purple-500/20 text-purple-300 rounded-full">
-              Merchants
+              Admins
             </span>
           </div>
           <div className="mt-4">
-            <h3 className="text-sm font-medium text-gray-400">Registered Merchants</h3>
-            <p className="text-3xl font-bold text-purple-400 mt-1">{totalMerchants}</p>
+            <h3 className="text-sm font-medium text-gray-400">Authorized Admins</h3>
+            <p className="text-3xl font-bold text-purple-400 mt-1">{totalAdmins}</p>
             <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-700/50 text-xs">
               <span className="text-gray-400">{totalCustomers} registered customers</span>
               <span className="text-purple-400 font-semibold flex items-center gap-1">
@@ -560,7 +557,7 @@ const SuperAdminDashboard = () => {
         <div className="flex items-center justify-between mb-4">
           <div>
             <h2 className="text-xl font-bold text-white">Recently Added Products</h2>
-            <p className="text-xs text-gray-400 mt-0.5">Latest marketplace additions by merchants</p>
+            <p className="text-xs text-gray-400 mt-0.5">Latest marketplace additions by admins</p>
           </div>
           <button
             onClick={() => navigate("list-product")}

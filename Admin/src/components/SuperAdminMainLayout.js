@@ -8,6 +8,7 @@ import {
   AiOutlineBgColors,
   AiOutlineLogout,
   AiOutlineHome,
+  AiOutlineCheckCircle,
 } from "react-icons/ai";
 import { BsChatDots } from "react-icons/bs";
 
@@ -154,6 +155,11 @@ const SuperAdminMainLayout = () => {
           key: "list-product",
           icon: <AiOutlineShoppingCart className="fs-4" />,
           label: "Product List",
+        },
+        {
+          key: "approve_product",
+          icon: <AiOutlineCheckCircle className="fs-4" />,
+          label: "Product Moderation",
         },
         {
           key: "category",

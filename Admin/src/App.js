@@ -184,6 +184,9 @@ function App() {
             <Route path="Package/:id" element={<Package />} />
             <Route path="Package" element={<Package />} />
             <Route path="approve_product" element={<NotApprovedProductlist />} />
+            <Route path="Verify_doc" element={<DocumentVerify />} />
+            <Route path="merchantList" element={<Navigate to="/superAdmin/adminList" replace />} />
+            <Route path="merchantActivity" element={<Navigate to="/superAdmin/Admin_Activity" replace />} />
             
             {/* Chat Routes */}
             <Route path="chat" element={<ChatList />} />
