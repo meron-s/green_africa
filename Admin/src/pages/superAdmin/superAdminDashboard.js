@@ -386,7 +386,7 @@ const SuperAdminDashboard = () => {
           </div>
         </div>
 
-        {/* Card 2: Merchant Inquiries & Chats */}
+        {/* Card 2: Customer Messages */}
         <div
           onClick={() => navigate("chat")}
           className="bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-700/50 hover:border-[#1B4332]/50 cursor-pointer transition-all transform hover:-translate-y-1"
@@ -400,10 +400,10 @@ const SuperAdminDashboard = () => {
             </span>
           </div>
           <div className="mt-4">
-            <h3 className="text-sm font-medium text-gray-400">Merchant Inquiries</h3>
+            <h3 className="text-sm font-medium text-gray-400">Customer Messages</h3>
             <p className="text-3xl font-bold text-blue-400 mt-1">{totalInquiries}</p>
             <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-700/50 text-xs">
-              <span className="text-gray-400">Customer-merchant chats</span>
+              <span className="text-gray-400">Active customer conversations</span>
               <span className="text-blue-400 font-semibold flex items-center gap-1">
                 Open <FaArrowRight size={10} />
               </span>
@@ -518,20 +518,20 @@ const SuperAdminDashboard = () => {
         )}
       </div>
 
-      {/* Recent Merchant Inquiries Table */}
+      {/* Recent Customer Inquiries Table */}
       <div className="bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-700/50">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h2 className="text-xl font-bold text-white">Live Merchant Inquiries & Chats</h2>
+            <h2 className="text-xl font-bold text-white">Live Customer Messages</h2>
             <p className="text-xs text-gray-400 mt-0.5">
-              Super Admin monitoring of active conversations between customers and merchants
+              Super Admin monitoring of active customer conversations and inquiries
             </p>
           </div>
           <button
             onClick={() => navigate("chat")}
             className="text-xs font-semibold text-teal-400 hover:text-teal-300 flex items-center gap-1"
           >
-            <span>Open Chat Center</span>
+            <span>Open Messages</span>
             <FaArrowRight size={10} />
           </button>
         </div>
@@ -546,7 +546,7 @@ const SuperAdminDashboard = () => {
               emptyText: (
                 <div className="py-8 text-center text-gray-400">
                   <FaComments className="mx-auto text-4xl mb-2 text-gray-600" />
-                  <p className="font-medium">No merchant inquiries found yet</p>
+                  <p className="font-medium">No customer messages found yet</p>
                   <p className="text-xs text-gray-500">Inquiries initiated will appear here.</p>
                 </div>
               ),
