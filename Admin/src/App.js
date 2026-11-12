@@ -187,6 +187,8 @@ function App() {
             <Route path="Verify_doc" element={<DocumentVerify />} />
             <Route path="merchantList" element={<Navigate to="/superAdmin/adminList" replace />} />
             <Route path="merchantActivity" element={<Navigate to="/superAdmin/Admin_Activity" replace />} />
+            <Route path="Add-Store" element={<Navigate to="/superAdmin/product" replace />} />
+            <Route path="list-Store" element={<Navigate to="/superAdmin/list-product" replace />} />
             
             {/* Chat Routes */}
             <Route path="chat" element={<ChatList />} />
