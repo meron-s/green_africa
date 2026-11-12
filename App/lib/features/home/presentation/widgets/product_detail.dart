@@ -89,36 +89,54 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       "Hello! I am interested in inquiring about '$productTitle' on Green Africa Farm.",
     );
 
-    Uri url;
+    Uri webUrl;
+    Uri? appUrl;
+
     if (input.startsWith('http://') || input.startsWith('https://')) {
       final sep = input.contains('?') ? '&' : '?';
-      url = Uri.parse("$input${sep}text=$text");
+      webUrl = Uri.parse("$input${sep}text=$text");
     } else if (RegExp(r'^[0-9+]+$').hasMatch(input)) {
       String cleaned = input.replaceAll(RegExp(r'[^0-9]'), '');
       if (cleaned.startsWith('0')) {
         cleaned = '251${cleaned.substring(1)}';
+      } else if (cleaned.length == 9 && (cleaned.startsWith('9') || cleaned.startsWith('7'))) {
+        cleaned = '251$cleaned';
       }
-      url = Uri.parse("https://t.me/+$cleaned?text=$text");
+      if (cleaned.isEmpty) {
+        cleaned = '251961647532';
+      }
+      appUrl = Uri.parse("tg://resolve?phone=$cleaned");
+      webUrl = Uri.parse("https://t.me/+$cleaned?text=$text");
     } else if (input.isNotEmpty) {
-      url = Uri.parse("https://t.me/$input?text=$text");
+      appUrl = Uri.parse("tg://resolve?domain=$input");
+      webUrl = Uri.parse("https://t.me/$input?text=$text");
     } else {
-      url = Uri.parse("https://t.me/+251961647532?text=$text");
+      appUrl = Uri.parse("tg://resolve?phone=251961647532");
+      webUrl = Uri.parse("https://t.me/+251961647532?text=$text");
     }
 
     try {
-      if (await canLaunchUrl(url)) {
-        await launchUrl(url, mode: LaunchMode.externalApplication);
+      if (appUrl != null && await canLaunchUrl(appUrl)) {
+        await launchUrl(appUrl, mode: LaunchMode.externalApplication);
+        return;
+      }
+      if (await canLaunchUrl(webUrl)) {
+        await launchUrl(webUrl, mode: LaunchMode.externalApplication);
       } else {
-        await launchUrl(url, mode: LaunchMode.platformDefault);
+        await launchUrl(webUrl, mode: LaunchMode.platformDefault);
       }
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Could not open Telegram: $e'),
-            backgroundColor: Colors.red.shade700,
-          ),
-        );
+      try {
+        await launchUrl(webUrl, mode: LaunchMode.platformDefault);
+      } catch (err) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Could not open Telegram: $err'),
+              backgroundColor: Colors.red.shade700,
+            ),
+          );
+        }
       }
     }
   }

@@ -20,3 +20,4 @@ SET postedbyuserid = (
   LIMIT 1
 )
 WHERE product_approved = 'approved' OR product_approved IS NULL;
+
