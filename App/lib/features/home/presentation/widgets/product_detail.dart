@@ -49,11 +49,16 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   Future<void> _launchWhatsApp(String phone, String productTitle) async {
     HapticFeedback.lightImpact();
     String cleaned = phone.replaceAll(RegExp(r'[^0-9]'), '');
+    if (cleaned.startsWith('0')) {
+      cleaned = '251${cleaned.substring(1)}';
+    } else if (cleaned.length == 9 && (cleaned.startsWith('9') || cleaned.startsWith('7'))) {
+      cleaned = '251$cleaned';
+    }
     if (cleaned.isEmpty) {
-      cleaned = "251911000000";
+      cleaned = "251961647532";
     }
     final text = Uri.encodeComponent(
-      "Hello! I am interested in ordering '$productTitle' from Green Africa Farm.",
+      "Hello! I am interested in inquiring about '$productTitle' on Green Africa Farm.",
     );
     final url = Uri.parse("https://wa.me/$cleaned?text=$text");
     try {
@@ -74,19 +79,30 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     }
   }
 
-  Future<void> _launchTelegram(String telegramInput) async {
+  Future<void> _launchTelegram(String telegramInput, String productTitle) async {
     HapticFeedback.lightImpact();
-    String handle = telegramInput.trim();
-    if (handle.startsWith('@')) {
-      handle = handle.substring(1);
+    String input = telegramInput.trim();
+    if (input.startsWith('@')) {
+      input = input.substring(1);
     }
+    final text = Uri.encodeComponent(
+      "Hello! I am interested in inquiring about '$productTitle' on Green Africa Farm.",
+    );
+
     Uri url;
-    if (handle.startsWith('http://') || handle.startsWith('https://')) {
-      url = Uri.parse(handle);
-    } else if (handle.isNotEmpty) {
-      url = Uri.parse("https://t.me/$handle");
+    if (input.startsWith('http://') || input.startsWith('https://')) {
+      final sep = input.contains('?') ? '&' : '?';
+      url = Uri.parse("$input${sep}text=$text");
+    } else if (RegExp(r'^[0-9+]+$').hasMatch(input)) {
+      String cleaned = input.replaceAll(RegExp(r'[^0-9]'), '');
+      if (cleaned.startsWith('0')) {
+        cleaned = '251${cleaned.substring(1)}';
+      }
+      url = Uri.parse("https://t.me/+$cleaned?text=$text");
+    } else if (input.isNotEmpty) {
+      url = Uri.parse("https://t.me/$input?text=$text");
     } else {
-      url = Uri.parse("https://t.me/greenafricafarm");
+      url = Uri.parse("https://t.me/+251961647532?text=$text");
     }
 
     try {
@@ -1049,6 +1065,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 child: InkWell(
                   onTap: () => _launchTelegram(
                     widget.product.adminTelegram,
+                    widget.product.name,
                   ),
                   borderRadius: BorderRadius.circular(9),
                   child: Container(

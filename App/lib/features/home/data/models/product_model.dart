@@ -150,8 +150,12 @@ class Product {
       stockCount: (json['quantity'] ?? json['stockCount'] as num?)?.toInt() ?? 0,
       adminId: (json['postedByUserId'] ?? json['PostedByuserId'] ?? json['postedbyuserid'] ?? json['adminId'] ?? json['merchantId'] ?? json['postedBy'])?.toString() ?? '',
       adminName: (json['admin'] is Map ? json['admin']['name'] : json['adminName'])?.toString() ?? '',
-      adminWhatsapp: (json['admin'] is Map ? json['admin']['whatsapp'] : (json['adminWhatsapp'] ?? json['whatsapp']))?.toString() ?? '',
-      adminTelegram: (json['admin'] is Map ? json['admin']['telegram'] : (json['adminTelegram'] ?? json['telegram']))?.toString() ?? '',
+      adminWhatsapp: ((json['admin'] is Map ? json['admin']['whatsapp'] : (json['adminWhatsapp'] ?? json['whatsapp']))?.toString().trim().isNotEmpty ?? false)
+          ? (json['admin'] is Map ? json['admin']['whatsapp'] : (json['adminWhatsapp'] ?? json['whatsapp'])).toString()
+          : '0961647532',
+      adminTelegram: ((json['admin'] is Map ? json['admin']['telegram'] : (json['adminTelegram'] ?? json['telegram']))?.toString().trim().isNotEmpty ?? false)
+          ? (json['admin'] is Map ? json['admin']['telegram'] : (json['adminTelegram'] ?? json['telegram'])).toString()
+          : '0961647532',
       rawStatus: json['status']?.toString(),
       createdAt: _parseDateTime(
         json['createdAt'] ?? json['created_at'] ?? json['updatedAt'] ?? json['updated_at'],

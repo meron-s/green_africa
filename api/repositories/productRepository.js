@@ -43,6 +43,55 @@ const buildAssignments = (payload, startIndex = 1) => {
   return { keys, assignments, values };
 };
 
+const SYSTEM_ADMIN_DEFAULT = {
+  name: "System",
+  mobile: "0961647532",
+  whatsapp: "0961647532",
+  telegram: "0961647532",
+};
+
+const attachAdminDetails = (product) => {
+  if (!product) return product;
+
+  if (product.storeName) {
+    product.store = {
+      _id: product.store,
+      storeName: product.storeName,
+    };
+    delete product.storeName;
+  }
+
+  const rawFirstname = product.adminFirstname || "";
+  const rawLastname = product.adminLastname || "";
+  const rawMobile = product.adminMobile || "";
+  const rawWhatsapp = product.adminWhatsapp || "";
+  const rawTelegram = product.adminTelegram || "";
+
+  let adminName = `${rawFirstname} ${rawLastname}`.trim();
+  if (!adminName) {
+    adminName = rawFirstname || SYSTEM_ADMIN_DEFAULT.name;
+  }
+  const adminMobile = (rawMobile && rawMobile.trim()) || SYSTEM_ADMIN_DEFAULT.mobile;
+  const adminWhatsapp = (rawWhatsapp && rawWhatsapp.trim()) || adminMobile;
+  const adminTelegram = (rawTelegram && rawTelegram.trim()) || adminMobile;
+
+  product.admin = {
+    name: adminName,
+    mobile: adminMobile,
+    whatsapp: adminWhatsapp,
+    telegram: adminTelegram,
+  };
+  product.adminName = adminName;
+  product.adminWhatsapp = adminWhatsapp;
+  product.adminTelegram = adminTelegram;
+
+  delete product.adminFirstname;
+  delete product.adminLastname;
+  delete product.adminMobile;
+
+  return product;
+};
+
 const create = async (payload) => {
   const { keys, values } = buildAssignments(payload);
   const placeholders = keys.map((_, index) => `$${index + 1}`).join(", ");
@@ -60,6 +109,7 @@ const findById = async (id) => {
       SELECT p.*, s.store_name,
              u.firstname AS admin_firstname,
              u.lastname AS admin_lastname,
+             u.mobile AS admin_mobile,
              u.whatsapp AS admin_whatsapp,
              u.telegram AS admin_telegram
       FROM products p
@@ -72,27 +122,7 @@ const findById = async (id) => {
 
   const product = serializeRow(result.rows[0]);
 
-  if (product) {
-    if (product.storeName) {
-      product.store = {
-        _id: product.store,
-        storeName: product.storeName,
-      };
-      delete product.storeName;
-    }
-
-    product.admin = {
-      name: `${product.adminFirstname || ""} ${product.adminLastname || ""}`.trim() || "Green Africa Admin",
-      whatsapp: product.adminWhatsapp || "",
-      telegram: product.adminTelegram || "",
-    };
-    delete product.adminFirstname;
-    delete product.adminLastname;
-    delete product.adminWhatsapp;
-    delete product.adminTelegram;
-  }
-
-  return product;
+  return attachAdminDetails(product);
 };
 
 const findAll = async ({
@@ -117,6 +147,7 @@ const findAll = async ({
     SELECT p.*, s.store_name,
            u.firstname AS admin_firstname,
            u.lastname AS admin_lastname,
+           u.mobile AS admin_mobile,
            u.whatsapp AS admin_whatsapp,
            u.telegram AS admin_telegram
     FROM products p
@@ -142,27 +173,7 @@ const findAll = async ({
 
   const result = await db.query(sql, values);
 
-  return serializeRows(result.rows).map((product) => {
-    if (product.storeName) {
-      product.store = {
-        _id: product.store,
-        storeName: product.storeName,
-      };
-      delete product.storeName;
-    }
-
-    product.admin = {
-      name: `${product.adminFirstname || ""} ${product.adminLastname || ""}`.trim() || "Green Africa Admin",
-      whatsapp: product.adminWhatsapp || "",
-      telegram: product.adminTelegram || "",
-    };
-    delete product.adminFirstname;
-    delete product.adminLastname;
-    delete product.adminWhatsapp;
-    delete product.adminTelegram;
-
-    return product;
-  });
+  return serializeRows(result.rows).map(attachAdminDetails);
 };
 
 const count = async (filters = {}) => {
