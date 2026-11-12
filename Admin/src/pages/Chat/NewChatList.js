@@ -142,7 +142,7 @@ const NewChatList = () => {
               </div>
               <div>
                 <h1 className="text-2xl font-bold text-gray-900">
-                  {isStaff ? "All Merchant Chats" : "Customer Messages"}
+                  Customer Messages
                 </h1>
                 <p className="text-sm text-gray-500">
                   {contacts.length} {isStaff ? "conversation" : "customer"}{contacts.length !== 1 ? "s" : ""}
@@ -168,9 +168,7 @@ const NewChatList = () => {
               No Conversations Yet
             </h3>
             <p className="text-gray-600 max-w-md mx-auto">
-              {isStaff
-                ? "Merchant and customer conversations will appear here."
-                : "Customer messages will appear here when they inquire about your products."}
+              Customer messages will appear here when they inquire about products.
             </p>
           </motion.div>
         ) : (

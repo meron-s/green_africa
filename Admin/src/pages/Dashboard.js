@@ -373,7 +373,7 @@ const Dashboard = () => {
             </span>
           </div>
           <div className="mt-4">
-            <p className="text-sm font-medium text-gray-400">Merchant Inquiries & Chats</p>
+            <p className="text-sm font-medium text-gray-400">Customer Inquiries & Chats</p>
             <h3 className="text-3xl font-bold text-white mt-1">{totalInquiries}</h3>
             <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-700/50 text-xs">
               <span className="text-gray-400">Active conversations</span>
@@ -476,13 +476,13 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* Table: Recent Merchant Inquiries & Chats */}
+      {/* Table: Recent Customer Inquiries & Chats */}
       <div className="bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-700/50">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h3 className="text-lg font-bold text-white">Recent Merchant Inquiries & Conversations</h3>
+            <h3 className="text-lg font-bold text-white">Recent Customer Inquiries & Conversations</h3>
             <p className="text-xs text-gray-400 mt-0.5">
-              Live communications between customers and merchants about products
+              Live communications between customers and admins about products
             </p>
           </div>
           <button
@@ -504,7 +504,7 @@ const Dashboard = () => {
               emptyText: (
                 <div className="py-8 text-center text-gray-400">
                   <FaComments className="mx-auto text-4xl mb-2 text-gray-600" />
-                  <p className="font-medium">No merchant inquiries found yet</p>
+                  <p className="font-medium">No customer inquiries found yet</p>
                   <p className="text-xs text-gray-500">Inquiries initiated from the Flutter app or web will appear here.</p>
                 </div>
               ),
