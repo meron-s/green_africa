@@ -823,6 +823,11 @@ const createOrder = asyncHandler(async (req, res) => {
     total_price_after_discount: totalPriceAfterDiscount,
     payment_info: {},
   });
+
+  const { notifyAdminsForOrder } = require("../services/orderNotificationService");
+  const io = req.app?.get("io");
+  notifyAdminsForOrder(savedOrder, cart || [], { first_name, last_name, email, phone_number }, io);
+
   res.status(201).json({ message: "Order created successfully", order: savedOrder });
 });
 

@@ -33,7 +33,11 @@ const NewChatRoom = () => {
   const userState = useSelector((state) => state.auth.user);
   const user = userState || JSON.parse(localStorage.getItem("user") || "null");
   const currentUserId = user?._id || user?.id;
-  const isStaff = isStaffRole(user);
+  const isSuperAdmin = user?.role === "superAdmin";
+  const isParticipant =
+    String(threadInfo?.merchantId || threadInfo?.merchant_id || "") === String(currentUserId) ||
+    String(threadInfo?.customerId || threadInfo?.customer_id || "") === String(currentUserId);
+  const isMonitor = isSuperAdmin && !isParticipant;
 
   useEffect(() => {
     fetchThread();
@@ -49,7 +53,7 @@ const NewChatRoom = () => {
       const senderId = message.senderId || message.sender_id;
       mergeMessages([message], true);
 
-      if (!isStaff && String(senderId) !== String(currentUserId)) {
+      if (!isMonitor && String(senderId) !== String(currentUserId)) {
         socket.emit("mark_thread_read", { threadId });
         window.dispatchEvent(new Event("chat:changed"));
       }
@@ -75,7 +79,7 @@ const NewChatRoom = () => {
       socket?.off("new_message", handleNewMessage);
       socket?.off("messages_read", handleMessagesRead);
     };
-  }, [threadId, currentUserId, isStaff]);
+  }, [threadId, currentUserId, isMonitor]);
 
   const fetchThread = async () => {
     try {
@@ -149,7 +153,7 @@ const NewChatRoom = () => {
   };
 
   const sendMessage = async () => {
-    if (isStaff) return; // Admin and superAdmin cannot send messages
+    if (isMonitor) return; // Non-participant superAdmin cannot send messages in monitoring mode
     if (!messageText.trim()) return;
 
     const text = messageText.trim();
@@ -273,15 +277,15 @@ const NewChatRoom = () => {
                 <FaArrowLeft className="text-gray-600" />
               </button>
 
-              {isStaff ? (
-                /* Admin / SuperAdmin Header with both Customer and Merchant info */
+              {isMonitor ? (
+                /* SuperAdmin Platform Monitoring Header with both Customer and Admin info */
                 <div className="flex items-center space-x-3">
                   <div className="flex items-center -space-x-2">
                     <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-bold text-sm shadow border-2 border-white" title="Customer">
                       {threadInfo?.customerName?.[0]?.toUpperCase() || "C"}
                     </div>
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#1B4332] to-[#2D6A4F] flex items-center justify-center text-white font-bold text-sm shadow border-2 border-white" title="Merchant">
-                      {threadInfo?.merchantName?.[0]?.toUpperCase() || "M"}
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#1B4332] to-[#2D6A4F] flex items-center justify-center text-white font-bold text-sm shadow border-2 border-white" title="Admin">
+                      {threadInfo?.merchantName?.[0]?.toUpperCase() || "A"}
                     </div>
                   </div>
 
@@ -291,18 +295,18 @@ const NewChatRoom = () => {
                         {threadInfo?.customerName || "Customer"}
                       </span>
                       <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">
-                        Customer (Right)
+                        Customer
                       </span>
                       <span className="text-gray-400 text-xs">↔</span>
                       <span className="font-bold text-gray-900 text-sm sm:text-base">
-                        {threadInfo?.merchantName || "Merchant"}
+                        {threadInfo?.merchantName || "Admin"}
                       </span>
                       <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-[#1B4332] font-semibold">
-                        Merchant (Left)
+                        Assigned Admin
                       </span>
                     </div>
                     <div className="text-xs text-gray-500 flex items-center space-x-2 mt-0.5">
-                      <span>Product: <strong className="text-gray-700">{threadInfo?.productTitle || "Product chat"}</strong></span>
+                      <span>Product: <strong className="text-gray-700">{threadInfo?.productTitle || "Product inquiry"}</strong></span>
                       {threadInfo?.productPrice && (
                         <span>&bull; ETB {threadInfo.productPrice}</span>
                       )}
@@ -310,7 +314,7 @@ const NewChatRoom = () => {
                   </div>
                 </div>
               ) : (
-                /* Regular User Header */
+                /* Admin or Customer Header */
                 <div className="flex items-center space-x-3">
                   <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-400 to-[#2D6A4F] flex items-center justify-center text-white font-bold text-lg shadow-lg">
                     {threadInfo?.customerName?.[0]?.toUpperCase() || "C"}
@@ -321,14 +325,14 @@ const NewChatRoom = () => {
                       {threadInfo?.customerName || "Customer"}
                     </h2>
                     <span className="text-sm text-gray-500">
-                      {threadInfo?.productTitle || "Product chat"}
+                      Product: <strong>{threadInfo?.productTitle || "Product inquiry"}</strong>
                     </span>
                   </div>
                 </div>
               )}
             </div>
 
-            {isStaff && (
+            {isMonitor && (
               <div className="hidden sm:flex items-center space-x-1 px-3 py-1.5 rounded-full bg-emerald-50 text-[#1B4332] border border-blue-200 text-xs font-medium">
                 <FaEye className="text-[#1B4332]" />
                 <span>Monitoring Mode</span>
@@ -368,15 +372,15 @@ const NewChatRoom = () => {
               isCustomer = false;
             }
 
-            const isRightSide = isStaff
+            const isRightSide = isMonitor
               ? isCustomer
               : senderId === String(currentUserId);
 
             // Display sender tag name
-            const senderName = isStaff
+            const senderName = isMonitor
               ? (isCustomer
                   ? `Customer • ${message.senderFirstname || threadInfo?.customerName || "Customer"}`
-                  : `Merchant • ${message.senderFirstname || threadInfo?.merchantName || "Merchant"}`)
+                  : `Admin • ${message.senderFirstname || threadInfo?.merchantName || "Admin"}`)
               : null;
 
             return (
@@ -391,14 +395,14 @@ const NewChatRoom = () => {
                 <div
                   className={`max-w-xs lg:max-w-md xl:max-w-lg px-4 py-2.5 shadow-md ${
                     isRightSide
-                      ? isStaff
+                      ? isMonitor
                         ? "bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-2xl rounded-tr-sm"
                         : "bg-gradient-to-r from-[#1B4332] to-[#2D6A4F] text-white rounded-2xl"
                       : "bg-white text-gray-900 border border-gray-200 rounded-2xl rounded-tl-sm"
                   }`}
                 >
-                  {/* Sender Tag for Admin/SuperAdmin view */}
-                  {isStaff && senderName && (
+                  {/* Sender Tag for Monitoring view */}
+                  {isMonitor && senderName && (
                     <div
                       className={`text-[11px] font-bold tracking-wide mb-1 ${
                         isRightSide ? "text-emerald-100" : "text-[#1B4332]"
@@ -417,7 +421,7 @@ const NewChatRoom = () => {
                   >
                     <span className="text-[11px]">{formatTime(createdAt)}</span>
                     {isRead ? (
-                      <FaCheckDouble className={`text-[11px] ${isRightSide && isStaff ? "text-teal-200" : ""}`} />
+                      <FaCheckDouble className={`text-[11px] ${isRightSide && isMonitor ? "text-teal-200" : ""}`} />
                     ) : (
                       <FaCheck className="text-[11px]" />
                     )}
@@ -430,12 +434,12 @@ const NewChatRoom = () => {
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Input Area: Hidden for Admin and SuperAdmin */}
-      {isStaff ? (
+      {/* Input Area */}
+      {isMonitor ? (
         <div className="bg-white border-t py-3 px-4 shadow-inner">
           <div className="max-w-6xl mx-auto flex items-center justify-center space-x-3 text-xs text-gray-600 font-medium">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>Admin &amp; SuperAdmin Read-Only Monitoring Mode &bull; Customer (Right Side) &bull; Merchant (Left Side)</span>
+            <span>Platform Moderation &amp; Monitoring Mode</span>
           </div>
         </div>
       ) : (

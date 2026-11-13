@@ -1,35 +1,51 @@
 const asyncHandler = require("express-async-handler");
 const chatThreadRepository = require("../repositories/chatThreadRepository");
+const productRepository = require("../repositories/productRepository");
+
+const SYSTEM_ADMIN_DEFAULT_ID = "0ed7e4a4-7abe-457b-b840-69008542dae7";
 
 const userIdFrom = (req) => String(req.user._id || req.user.id);
 
-const isStaff = (req) => ["admin", "superAdmin"].includes(req.user?.role);
-
-const accessError = (thread, userId, staff = false) => {
+const accessError = (thread, userId, userRole) => {
   if (!thread) {
     return { status: 404, message: "Chat thread not found" };
   }
 
-  if (staff) {
+  // SuperAdmin has platform moderation / auditing access
+  if (userRole === "superAdmin") {
     return null;
   }
 
-  if (String(thread.customerId) !== userId && String(thread.merchantId) !== userId) {
-    return { status: 403, message: "Access denied" };
+  // Admin can ONLY access threads for products they published (thread.merchantId)
+  // Customer can ONLY access threads where they are thread.customerId
+  const isParticipant =
+    String(thread.customerId) === String(userId) ||
+    String(thread.merchantId) === String(userId);
+
+  if (!isParticipant) {
+    return { status: 403, message: "Access denied: You do not have permission to access this conversation" };
   }
 
   return null;
 };
 
 const startThread = asyncHandler(async (req, res) => {
-  const { merchantId, productId } = req.body;
+  const { productId } = req.body;
   const customerId = userIdFrom(req);
 
-  if (!merchantId || !productId) {
-    return res.status(400).json({ message: "Merchant ID and product ID are required" });
+  if (!productId) {
+    return res.status(400).json({ message: "Product ID is required" });
   }
 
-  if (String(merchantId) === customerId) {
+  // Always resolve the responsible Admin dynamically from product's postedbyuserid
+  const product = await productRepository.findById(productId);
+  if (!product) {
+    return res.status(404).json({ message: "Product not found" });
+  }
+
+  const merchantId = String(product.postedbyuserid || SYSTEM_ADMIN_DEFAULT_ID);
+
+  if (String(merchantId) === String(customerId)) {
     return res.status(400).json({ message: "You cannot start a chat with yourself" });
   }
 
@@ -44,8 +60,9 @@ const startThread = asyncHandler(async (req, res) => {
 
 const getThread = asyncHandler(async (req, res) => {
   const userId = userIdFrom(req);
+  const userRole = req.user?.role;
   const thread = await chatThreadRepository.getThreadById(req.params.threadId, userId);
-  const denied = accessError(thread, userId, isStaff(req));
+  const denied = accessError(thread, userId, userRole);
 
   if (denied) {
     return res.status(denied.status).json({ message: denied.message });
@@ -56,8 +73,9 @@ const getThread = asyncHandler(async (req, res) => {
 
 const getThreadMessages = asyncHandler(async (req, res) => {
   const userId = userIdFrom(req);
+  const userRole = req.user?.role;
   const thread = await chatThreadRepository.getThreadById(req.params.threadId);
-  const denied = accessError(thread, userId, isStaff(req));
+  const denied = accessError(thread, userId, userRole);
 
   if (denied) {
     return res.status(denied.status).json({ message: denied.message });
@@ -70,21 +88,26 @@ const getThreadMessages = asyncHandler(async (req, res) => {
     req.query.after || null
   );
 
-  if (!isStaff(req)) {
-    await chatThreadRepository.markThreadAsRead(thread._id, userId);
-  }
+  // If user is a participant (customer or responsible admin), mark incoming messages as read
+  const isParticipant =
+    String(thread.customerId) === String(userId) ||
+    String(thread.merchantId) === String(userId);
 
-  const io = req.app.get("io");
-  if (io && !isStaff(req)) {
-    const threadRoom = String(thread._id);
-    io.to(threadRoom).emit("messages_read", {
-      threadId: threadRoom,
-      userId,
-      readAt: new Date().toISOString(),
-    });
-    chatThreadRepository.getTotalUnreadCount(userId).then((unreadCount) => {
-      io.to(`user_${String(userId)}`).emit("unread_count_updated", { unreadCount });
-    });
+  if (isParticipant) {
+    await chatThreadRepository.markThreadAsRead(thread._id, userId);
+
+    const io = req.app.get("io");
+    if (io) {
+      const threadRoom = String(thread._id);
+      io.to(threadRoom).emit("messages_read", {
+        threadId: threadRoom,
+        userId,
+        readAt: new Date().toISOString(),
+      });
+      chatThreadRepository.getTotalUnreadCount(userId).then((unreadCount) => {
+        io.to(`user_${String(userId)}`).emit("unread_count_updated", { unreadCount });
+      });
+    }
   }
 
   res.status(200).json({ success: true, thread, messages });
@@ -92,16 +115,21 @@ const getThreadMessages = asyncHandler(async (req, res) => {
 
 const sendThreadMessage = asyncHandler(async (req, res) => {
   const userId = userIdFrom(req);
+  const userRole = req.user?.role;
   const { messageText, messageType, mediaUrl } = req.body;
   const thread = await chatThreadRepository.getThreadById(req.params.threadId);
-  const denied = accessError(thread, userId, isStaff(req));
+  const denied = accessError(thread, userId, userRole);
 
   if (denied) {
     return res.status(denied.status).json({ message: denied.message });
   }
 
-  if (isStaff(req)) {
-    return res.status(403).json({ message: "Admins and SuperAdmins cannot send messages in customer-merchant chats" });
+  const isParticipant =
+    String(thread.customerId) === String(userId) ||
+    String(thread.merchantId) === String(userId);
+
+  if (!isParticipant && userRole === "superAdmin") {
+    return res.status(403).json({ message: "SuperAdmin is in monitoring mode and cannot send messages directly in this conversation." });
   }
 
   if (thread.isBlocked) {
@@ -109,7 +137,6 @@ const sendThreadMessage = asyncHandler(async (req, res) => {
   }
 
   const text = String(messageText || "").trim();
-
   if (!text) {
     return res.status(400).json({ message: "Message text is required" });
   }
@@ -136,61 +163,79 @@ const sendThreadMessage = asyncHandler(async (req, res) => {
       chatThreadRepository.getTotalUnreadCount(thread.merchantId),
     ]);
 
-    // Send direct updates to personal user rooms
+    // Send direct updates exclusively to personal participant user rooms
     io.to(`user_${String(thread.customerId)}`).emit("thread_updated", { thread: customerThread, unreadCount: customerUnread });
     io.to(`user_${String(thread.customerId)}`).emit("unread_count_updated", { unreadCount: customerUnread });
 
     io.to(`user_${String(thread.merchantId)}`).emit("thread_updated", { thread: merchantThread, unreadCount: merchantUnread });
     io.to(`user_${String(thread.merchantId)}`).emit("unread_count_updated", { unreadCount: merchantUnread });
-
-    // Also broadcast for general listeners
-    io.emit("thread_updated", {
-      threadId: thread._id,
-      customerId: thread.customerId,
-      merchantId: thread.merchantId,
-      customerThread,
-      merchantThread,
-    });
-    io.emit("unread_count_updated", {
-      customerId: thread.customerId,
-      merchantId: thread.merchantId,
-      customerUnread,
-      merchantUnread,
-    });
   }
 
   res.status(201).json({ success: true, message });
 });
 
 const getMyChats = asyncHandler(async (req, res) => {
+  const userId = userIdFrom(req);
+  const userRole = req.user?.role;
+  const asRole = String(req.query.as || "").toLowerCase();
+
+  // If user is Admin, they access their chats as the publishing admin (merchant role in schema)
+  const effectiveRole = userRole === "admin" ? "merchant" : asRole;
+
   const chats = await chatThreadRepository.getMyChats(
-    userIdFrom(req),
-    String(req.query.as || "").toLowerCase()
+    userId,
+    effectiveRole
   );
 
   res.status(200).json({ success: true, chats });
 });
 
 const getProductThreads = asyncHandler(async (req, res) => {
+  const userId = userIdFrom(req);
+  const otherUserId = req.params.otherUserId;
+
   const threads = await chatThreadRepository.getProductThreadsWithUser(
-    userIdFrom(req),
-    req.params.otherUserId
+    userId,
+    otherUserId
   );
 
   res.status(200).json({ success: true, threads });
 });
 
 const getAdminChats = asyncHandler(async (req, res) => {
-  const chats = await chatThreadRepository.getAdminChats();
+  const userId = userIdFrom(req);
+  const userRole = req.user?.role;
+
+  // SuperAdmin sees all chats for platform-level monitoring
+  if (userRole === "superAdmin") {
+    const chats = await chatThreadRepository.getAdminChats();
+    return res.status(200).json({ success: true, chats });
+  }
+
+  // Publishing Admin strictly sees ONLY conversations for products they published
+  const chats = await chatThreadRepository.getMyChats(userId, "merchant");
   res.status(200).json({ success: true, chats });
 });
 
 const getAdminProductThreads = asyncHandler(async (req, res) => {
-  const threads = await chatThreadRepository.getAdminProductThreads(
-    req.params.otherUserId,
-    req.query.merchantId || null
-  );
+  const userId = userIdFrom(req);
+  const userRole = req.user?.role;
+  const customerId = req.params.otherUserId;
 
+  // SuperAdmin can inspect all product threads with optional merchantId filter
+  if (userRole === "superAdmin") {
+    const threads = await chatThreadRepository.getAdminProductThreads(
+      customerId,
+      req.query.merchantId || null
+    );
+    return res.status(200).json({ success: true, threads });
+  }
+
+  // Regular Admin is STRICTLY locked to their own published products
+  const threads = await chatThreadRepository.getAdminProductThreads(
+    customerId,
+    userId
+  );
   res.status(200).json({ success: true, threads });
 });
 

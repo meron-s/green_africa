@@ -67,6 +67,10 @@ const initializePayment = async (req, res) => {
       payment_info: {},
     });
 
+    const { notifyAdminsForOrder } = require("../services/orderNotificationService");
+    const io = req.app?.get("io");
+    notifyAdminsForOrder(newOrder, cart || [], { first_name, last_name, email, phone_number }, io);
+
     await notificationRepository.create({
       user_id: req.user._id,
       message: `New order created with ref: ${newOrder.txRef}`,

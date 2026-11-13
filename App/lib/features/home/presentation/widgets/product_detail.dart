@@ -46,7 +46,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     return const [];
   }
 
-  Future<void> _launchWhatsApp(String phone, String productTitle) async {
+  Future<void> _launchWhatsApp(String phone, String productTitle, String productId) async {
     HapticFeedback.lightImpact();
     String cleaned = phone.replaceAll(RegExp(r'[^0-9]'), '');
     if (cleaned.startsWith('0')) {
@@ -58,7 +58,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       cleaned = "251961647532";
     }
     final text = Uri.encodeComponent(
-      "Hello! I am interested in inquiring about '$productTitle' on Green Africa Farm.",
+      "Hello! I am interested in inquiring about '$productTitle' (ID: $productId) on Green Africa Farm.",
     );
     final url = Uri.parse("https://wa.me/$cleaned?text=$text");
     try {
@@ -79,14 +79,14 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     }
   }
 
-  Future<void> _launchTelegram(String telegramInput, String productTitle) async {
+  Future<void> _launchTelegram(String telegramInput, String productTitle, String productId) async {
     HapticFeedback.lightImpact();
     String input = telegramInput.trim();
     if (input.startsWith('@')) {
       input = input.substring(1);
     }
     final text = Uri.encodeComponent(
-      "Hello! I am interested in inquiring about '$productTitle' on Green Africa Farm.",
+      "Hello! I am interested in inquiring about '$productTitle' (ID: $productId) on Green Africa Farm.",
     );
 
     Uri webUrl;
@@ -176,10 +176,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     setState(() => _isStartingChat = true);
 
     try {
-      final targetMerchantId = widget.product.merchantId;
-      if (targetMerchantId.isEmpty) {
-        throw Exception('This product has no marketplace Admin assigned');
-      }
+      final targetMerchantId = widget.product.merchantId.isNotEmpty
+          ? widget.product.merchantId
+          : '0ed7e4a4-7abe-457b-b840-69008542dae7';
 
       final myUserId = await TokenService.getUserId();
       if (myUserId != null && myUserId == targetMerchantId) {
@@ -1048,6 +1047,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                   onTap: () => _launchWhatsApp(
                     widget.product.adminWhatsapp,
                     widget.product.name,
+                    widget.product.id,
                   ),
                   borderRadius: BorderRadius.circular(9),
                   child: Container(
@@ -1084,6 +1084,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                   onTap: () => _launchTelegram(
                     widget.product.adminTelegram,
                     widget.product.name,
+                    widget.product.id,
                   ),
                   borderRadius: BorderRadius.circular(9),
                   child: Container(

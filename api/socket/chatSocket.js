@@ -13,7 +13,7 @@ const isStaffRole = (role) => role === "admin" || role === "superAdmin";
 
 const canAccessThread = (thread, userId, role) => {
   if (!thread) return false;
-  if (isStaffRole(role)) return true;
+  if (role === "superAdmin") return true;
   return String(thread.customerId) === String(userId) || String(thread.merchantId) === String(userId);
 };
 
@@ -110,7 +110,11 @@ function initializeChatSocket(io) {
         }
 
         socket.join(threadId);
-        if (!isStaffRole(socket.userRole)) {
+        const isParticipant =
+          String(thread.customerId) === String(socket.userId) ||
+          String(thread.merchantId) === String(socket.userId);
+
+        if (isParticipant) {
           await chatThreadRepository.markThreadAsRead(threadId, socket.userId);
 
           io.to(threadId).emit("messages_read", {
@@ -148,9 +152,19 @@ function initializeChatSocket(io) {
           return;
         }
 
-        if (isStaffRole(socket.userRole)) {
-          socket.emit("chat_error", { message: "Admins and SuperAdmins cannot send messages in customer-merchant chats" });
-          if (callback) callback({ success: false, message: "Admins and SuperAdmins cannot send messages in customer-merchant chats" });
+        const isParticipant =
+          String(thread.customerId) === String(socket.userId) ||
+          String(thread.merchantId) === String(socket.userId);
+
+        if (!isParticipant && socket.userRole === "superAdmin") {
+          socket.emit("chat_error", { message: "SuperAdmin is in monitoring mode and cannot send messages directly in this conversation." });
+          if (callback) callback({ success: false, message: "SuperAdmin is in monitoring mode" });
+          return;
+        }
+
+        if (!isParticipant) {
+          socket.emit("chat_error", { message: "Access denied: You do not own this conversation" });
+          if (callback) callback({ success: false, message: "Access denied" });
           return;
         }
 

@@ -148,7 +148,9 @@ class Product {
       isAvailable: (json['quantity'] as num? ?? json['stockCount'] as num? ?? 1) > 0,
       rating: _parseDouble(json['totalrating'] ?? json['rating']) ?? 0.0,
       stockCount: (json['quantity'] ?? json['stockCount'] as num?)?.toInt() ?? 0,
-      adminId: (json['postedByUserId'] ?? json['PostedByuserId'] ?? json['postedbyuserid'] ?? json['adminId'] ?? json['merchantId'] ?? json['postedBy'])?.toString() ?? '',
+      adminId: ((json['postedByUserId'] ?? json['PostedByuserId'] ?? json['postedbyuserid'] ?? json['adminId'] ?? json['merchantId'] ?? json['postedBy'])?.toString().trim().isNotEmpty ?? false)
+          ? (json['postedByUserId'] ?? json['PostedByuserId'] ?? json['postedbyuserid'] ?? json['adminId'] ?? json['merchantId'] ?? json['postedBy']).toString().trim()
+          : '0ed7e4a4-7abe-457b-b840-69008542dae7',
       adminName: (json['admin'] is Map ? json['admin']['name'] : json['adminName'])?.toString() ?? '',
       adminWhatsapp: ((json['admin'] is Map ? json['admin']['whatsapp'] : (json['adminWhatsapp'] ?? json['whatsapp']))?.toString().trim().isNotEmpty ?? false)
           ? (json['admin'] is Map ? json['admin']['whatsapp'] : (json['adminWhatsapp'] ?? json['whatsapp'])).toString()
