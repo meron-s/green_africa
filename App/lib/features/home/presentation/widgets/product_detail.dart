@@ -1379,7 +1379,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   }
 
   // ══════════════════════════════════════════════════════════════════════
-  // 6. BOTTOM ACTION BAR (Favorite, Share & Chat with Admin)
+  // 6. BOTTOM ACTION BAR (Favorite, Share & Contact Seller)
   // ══════════════════════════════════════════════════════════════════════
   Widget _buildBottomActionBar(BuildContext context, bool isSaved) {
     return Container(
@@ -1464,7 +1464,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           ),
           const SizedBox(width: 12),
 
-          // Primary "Chat with Admin" Button
+          // Primary "Contact Seller" Button
           Expanded(
             child: SizedBox(
               height: 48,
@@ -1485,7 +1485,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         size: 19,
                       ),
                 label: Text(
-                  _isStartingChat ? 'Connecting...' : 'Chat with Admin',
+                  _isStartingChat ? 'Connecting...' : 'Contact Seller',
                   style: GoogleFonts.plusJakartaSans(
                     fontWeight: FontWeight.w800,
                     color: Colors.white,
