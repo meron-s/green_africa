@@ -99,6 +99,21 @@ class NewChatService {
     }
   }
 
+  // Mark all incoming messages in a thread as read via REST
+  Future<bool> markThreadAsRead(String threadId) async {
+    try {
+      final headers = await _getHeaders();
+      final response = await http.put(
+        Uri.parse(NewChatEndpoints.markThreadRead(threadId)),
+        headers: headers,
+      );
+      return response.statusCode == 200;
+    } catch (e) {
+      print('❌ Error marking thread read via REST: $e');
+      return false;
+    }
+  }
+
   // Send message in thread
   Future<ChatMessage?> sendMessage({
     required String threadId,

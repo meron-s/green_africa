@@ -14,6 +14,9 @@ class NewChatEndpoints {
   // Send message in thread
   static String sendMessage(String threadId) => '${base}api/chat/thread/$threadId/message';
 
+  // Mark thread messages as read
+  static String markThreadRead(String threadId) => '${base}api/chat/thread/$threadId/read';
+
   // Get my chat list (merchants/customers)
   static String get myChats => '${base}api/chat/my-chats?as=customer';
   static String myChatsForRole(String role) => '${base}api/chat/my-chats?as=$role';

@@ -117,13 +117,19 @@ function initializeChatSocket(io) {
         if (isParticipant) {
           await chatThreadRepository.markThreadAsRead(threadId, socket.userId);
 
-          io.to(threadId).emit("messages_read", {
+          const readPayload = {
             threadId,
             userId: socket.userId,
             readAt: new Date().toISOString(),
-          });
+          };
+          io.to(threadId).emit("messages_read", readPayload);
+          const otherUserId = String(thread.customerId) === String(socket.userId) ? thread.merchantId : thread.customerId;
+          emitToUser(io, otherUserId, "messages_read", readPayload);
 
-          await emitThreadState(io, threadId, socket.userId);
+          await Promise.all([
+            emitThreadState(io, threadId, socket.userId),
+            emitThreadState(io, threadId, otherUserId),
+          ]);
         }
         socket.emit("joined_thread", { threadId, success: true });
       } catch (error) {
@@ -230,11 +236,14 @@ function initializeChatSocket(io) {
 
         await chatThreadRepository.markThreadAsRead(threadId, socket.userId);
 
-        io.to(threadId).emit("messages_read", {
+        const readPayload = {
           threadId,
           userId: socket.userId,
           readAt: new Date().toISOString(),
-        });
+        };
+        io.to(threadId).emit("messages_read", readPayload);
+        const otherUserId = String(thread.customerId) === String(socket.userId) ? thread.merchantId : thread.customerId;
+        emitToUser(io, otherUserId, "messages_read", readPayload);
 
         await Promise.all([
           emitThreadState(io, threadId, thread.customerId),

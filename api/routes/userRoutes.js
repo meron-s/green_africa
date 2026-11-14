@@ -45,7 +45,7 @@ const {
   updateUserStatus,
   createAdminUser,
 } = require("../controllers/userController");
-const { authMiddleware, isAdmin, isSuperAdmin, isSuperAdminOrAdmin } = require("../middlewares/authMiddleware");
+const { authMiddleware, isAdmin, isSuperAdmin, isSuperAdminOrAdmin, isAdminSuperAdminOrMerchant } = require("../middlewares/authMiddleware");
 const { cacheMiddleware } = require("../middlewares/cacheMiddleware");
 //const { checkout, paymentVerification } = require("../controller/paymentCtrl");
 const router = express.Router();

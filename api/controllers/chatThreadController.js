@@ -82,14 +82,7 @@ const getThreadMessages = asyncHandler(async (req, res) => {
     return res.status(denied.status).json({ message: denied.message });
   }
 
-  const messages = await chatThreadRepository.getMessages(
-    thread._id,
-    parseInt(req.query.limit, 10) || 100,
-    parseInt(req.query.offset, 10) || 0,
-    req.query.after || null
-  );
-
-  // If user is a participant (customer or responsible admin), mark incoming messages as read
+  // If user is a participant (customer or responsible admin), mark incoming messages as read FIRST
   const isParticipant =
     String(thread.customerId) === String(userId) ||
     String(thread.merchantId) === String(userId);
@@ -100,18 +93,78 @@ const getThreadMessages = asyncHandler(async (req, res) => {
     const io = req.app.get("io");
     if (io) {
       const threadRoom = String(thread._id);
-      io.to(threadRoom).emit("messages_read", {
+      const readPayload = {
         threadId: threadRoom,
         userId,
         readAt: new Date().toISOString(),
-      });
-      chatThreadRepository.getTotalUnreadCount(userId).then((unreadCount) => {
-        io.to(`user_${String(userId)}`).emit("unread_count_updated", { unreadCount });
-      });
+      };
+      io.to(threadRoom).emit("messages_read", readPayload);
+      const otherUserId = String(thread.customerId) === String(userId) ? thread.merchantId : thread.customerId;
+      io.to(`user_${String(otherUserId)}`).emit("messages_read", readPayload);
+
+      Promise.all([
+        chatThreadRepository.getTotalUnreadCount(userId),
+        chatThreadRepository.getTotalUnreadCount(otherUserId),
+      ]).then(([unreadUser, unreadOther]) => {
+        io.to(`user_${String(userId)}`).emit("unread_count_updated", { unreadCount: unreadUser });
+        io.to(`user_${String(otherUserId)}`).emit("unread_count_updated", { unreadCount: unreadOther });
+      }).catch((e) => console.error("Error updating unread count:", e.message));
     }
   }
 
+  // Fetch messages AFTER marking as read so returned messages reflect is_read = true
+  const messages = await chatThreadRepository.getMessages(
+    thread._id,
+    parseInt(req.query.limit, 10) || 100,
+    parseInt(req.query.offset, 10) || 0,
+    req.query.after || null
+  );
+
   res.status(200).json({ success: true, thread, messages });
+});
+
+const markThreadRead = asyncHandler(async (req, res) => {
+  const userId = userIdFrom(req);
+  const userRole = req.user?.role;
+  const thread = await chatThreadRepository.getThreadById(req.params.threadId);
+  const denied = accessError(thread, userId, userRole);
+
+  if (denied) {
+    return res.status(denied.status).json({ message: denied.message });
+  }
+
+  const isParticipant =
+    String(thread.customerId) === String(userId) ||
+    String(thread.merchantId) === String(userId);
+
+  if (!isParticipant) {
+    return res.status(200).json({ success: true, message: "Monitoring mode: no read status change" });
+  }
+
+  await chatThreadRepository.markThreadAsRead(thread._id, userId);
+
+  const io = req.app.get("io");
+  if (io) {
+    const threadRoom = String(thread._id);
+    const readPayload = {
+      threadId: threadRoom,
+      userId,
+      readAt: new Date().toISOString(),
+    };
+    io.to(threadRoom).emit("messages_read", readPayload);
+    const otherUserId = String(thread.customerId) === String(userId) ? thread.merchantId : thread.customerId;
+    io.to(`user_${String(otherUserId)}`).emit("messages_read", readPayload);
+
+    Promise.all([
+      chatThreadRepository.getTotalUnreadCount(userId),
+      chatThreadRepository.getTotalUnreadCount(otherUserId),
+    ]).then(([unreadUser, unreadOther]) => {
+      io.to(`user_${String(userId)}`).emit("unread_count_updated", { unreadCount: unreadUser });
+      io.to(`user_${String(otherUserId)}`).emit("unread_count_updated", { unreadCount: unreadOther });
+    }).catch((e) => console.error("Error updating unread count:", e.message));
+  }
+
+  res.status(200).json({ success: true, message: "Messages marked as read" });
 });
 
 const sendThreadMessage = asyncHandler(async (req, res) => {
@@ -255,6 +308,7 @@ module.exports = {
   startThread,
   getThread,
   getThreadMessages,
+  markThreadRead,
   sendThreadMessage,
   getMyChats,
   getAdminChats,

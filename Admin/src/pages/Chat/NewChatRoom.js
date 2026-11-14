@@ -39,6 +39,9 @@ const NewChatRoom = () => {
     String(threadInfo?.customerId || threadInfo?.customer_id || "") === String(currentUserId);
   const isMonitor = isSuperAdmin && !isParticipant;
 
+  const [sendError, setSendError] = useState(null);
+  const [isSending, setIsSending] = useState(false);
+
   useEffect(() => {
     fetchThread();
     fetchMessages();
@@ -55,6 +58,12 @@ const NewChatRoom = () => {
 
       if (!isMonitor && String(senderId) !== String(currentUserId)) {
         socket.emit("mark_thread_read", { threadId });
+        const token = getAuthToken();
+        if (token) {
+          axios.put(`${base_url}chat/thread/${threadId}/read`, {}, {
+            headers: { Authorization: `Bearer ${token}` },
+          }).catch(() => {});
+        }
         window.dispatchEvent(new Event("chat:changed"));
       }
     };
@@ -140,6 +149,14 @@ const NewChatRoom = () => {
       }
       
       mergeMessages(response.data.messages || [], true);
+      
+      // Auto-mark thread as read via REST fallback
+      if (!isMonitor) {
+        axios.put(`${base_url}chat/thread/${threadId}/read`, {}, {
+          headers: { Authorization: `Bearer ${token}` },
+        }).catch(() => {});
+      }
+
       window.dispatchEvent(new Event("chat:changed"));
     } catch (error) {
       if (error.response?.status === 401) {
@@ -154,60 +171,91 @@ const NewChatRoom = () => {
 
   const sendMessage = async () => {
     if (isMonitor) return; // Non-participant superAdmin cannot send messages in monitoring mode
-    if (!messageText.trim()) return;
+    if (!messageText.trim() || isSending) return;
 
     const text = messageText.trim();
-    setMessageText("");
+    setIsSending(true);
+    setSendError(null);
 
-    try {
-      const token = getAuthToken();
-      const socket = getChatSocket();
-      let sentBySocket = false;
-      
-      if (socket) {
-        socket.emit(
-          "send_thread_message",
-          { threadId, messageText: text },
-          (response = {}) => {
-            if (response.success && response.message) {
-              sentBySocket = true;
-              mergeMessages([response.message], true);
-              window.dispatchEvent(new Event("chat:changed"));
-            }
+    const token = getAuthToken();
+    if (!token) {
+      handleChatAuthFailure();
+      setIsSending(false);
+      return;
+    }
+
+    const socket = getChatSocket();
+    let sentSuccessfully = false;
+
+    // Helper to send via REST
+    const sendViaRest = async () => {
+      try {
+        const response = await axios.post(
+          `${base_url}chat/thread/${threadId}/message`,
+          { messageText: text },
+          {
+            headers: { Authorization: `Bearer ${token}` },
           }
         );
-      }
 
-      window.setTimeout(async () => {
-        if (sentBySocket || !token) return;
-        try {
-          const response = await axios.post(
-            `${base_url}chat/thread/${threadId}/message`,
-            { messageText: text },
-            {
-              headers: { Authorization: `Bearer ${token}` },
+        if (response.data.message) {
+          setMessageText("");
+          mergeMessages([response.data.message], true);
+          window.dispatchEvent(new Event("chat:changed"));
+          return true;
+        }
+      } catch (error) {
+        if (error.response?.status === 401) {
+          handleChatAuthFailure();
+          return false;
+        }
+        const errMsg = error.response?.data?.message || error.message || "Failed to send message";
+        console.error("❌ REST send error:", errMsg);
+        setSendError(errMsg);
+        return false;
+      }
+      return false;
+    };
+
+    // Attempt Socket first if available
+    if (socket && socket.connected) {
+      try {
+        const socketPromise = new Promise((resolve) => {
+          socket.emit(
+            "send_thread_message",
+            { threadId, messageText: text },
+            (response = {}) => {
+              if (response.success && response.message) {
+                resolve({ success: true, message: response.message });
+              } else {
+                resolve({ success: false, message: response.message || "Socket error" });
+              }
             }
           );
+        });
 
-          if (response.data.message) {
-            mergeMessages([response.data.message], true);
-            window.dispatchEvent(new Event("chat:changed"));
-          }
-        } catch (error) {
-          if (error.response?.status === 401) {
-            handleChatAuthFailure();
-            return;
-          }
-          console.error("❌ Error sending message:", error);
+        const timeoutPromise = new Promise((resolve) =>
+          setTimeout(() => resolve({ success: false, timeout: true }), 2500)
+        );
+
+        const result = await Promise.race([socketPromise, timeoutPromise]);
+        if (result.success && result.message) {
+          sentSuccessfully = true;
+          setMessageText("");
+          mergeMessages([result.message], true);
+          window.dispatchEvent(new Event("chat:changed"));
         }
-      }, socket ? 1500 : 0);
-    } catch (error) {
-      if (error.response?.status === 401) {
-        handleChatAuthFailure();
-        return;
+      } catch (err) {
+        console.warn("Socket send failed, falling back to REST:", err);
       }
-      console.error("❌ Error sending message:", error);
     }
+
+    // If socket didn't succeed, fallback to REST
+    if (!sentSuccessfully) {
+      sentSuccessfully = await sendViaRest();
+    }
+
+    setIsSending(false);
   };
 
   const mergeMessages = (incomingMessages, scrollIfAtBottom = false) => {
@@ -421,9 +469,9 @@ const NewChatRoom = () => {
                   >
                     <span className="text-[11px]">{formatTime(createdAt)}</span>
                     {isRead ? (
-                      <FaCheckDouble className={`text-[11px] ${isRightSide && isMonitor ? "text-teal-200" : ""}`} />
+                      <FaCheckDouble className={`text-[11px] ${isRightSide ? "text-cyan-300" : "text-[#2D6A4F]"}`} title="Read" />
                     ) : (
-                      <FaCheck className="text-[11px]" />
+                      <FaCheck className={`text-[11px] ${isRightSide ? "text-white/70" : "text-gray-400"}`} title="Sent" />
                     )}
                   </div>
                 </div>
@@ -444,22 +492,36 @@ const NewChatRoom = () => {
         </div>
       ) : (
         <div className="bg-white border-t p-4">
+          {sendError && (
+            <div className="max-w-6xl mx-auto mb-2 text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-1.5 flex items-center justify-between">
+              <span>{sendError}</span>
+              <button onClick={() => setSendError(null)} className="text-red-400 hover:text-red-700 font-bold ml-2">✕</button>
+            </div>
+          )}
           <div className="max-w-6xl mx-auto flex items-center space-x-3">
             <input
               type="text"
               value={messageText}
-              onChange={(e) => setMessageText(e.target.value)}
-              onKeyPress={(e) => e.key === "Enter" && sendMessage()}
-              placeholder="Type a message..."
-              className="flex-1 px-4 py-3 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-[#2D6A4F] focus:border-transparent"
+              onChange={(e) => {
+                setMessageText(e.target.value);
+                if (sendError) setSendError(null);
+              }}
+              onKeyPress={(e) => e.key === "Enter" && !isSending && sendMessage()}
+              placeholder={isSending ? "Sending message..." : "Type a message..."}
+              disabled={isSending}
+              className="flex-1 px-4 py-3 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-[#2D6A4F] focus:border-transparent disabled:bg-gray-100"
             />
 
             <button
               onClick={sendMessage}
-              disabled={!messageText.trim()}
+              disabled={!messageText.trim() || isSending}
               className="bg-gradient-to-r from-[#1B4332] to-[#2D6A4F] text-white p-4 rounded-full shadow-lg hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <FaPaperPlane />
+              {isSending ? (
+                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              ) : (
+                <FaPaperPlane />
+              )}
             </button>
           </div>
         </div>

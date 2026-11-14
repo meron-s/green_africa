@@ -19,6 +19,8 @@ const chatThreadController = require("../controllers/chatThreadController");
 router.post("/thread/start", authMiddleware, chatThreadController.startThread);
 router.get("/thread/:threadId/messages", authMiddleware, chatThreadController.getThreadMessages);
 router.post("/thread/:threadId/message", authMiddleware, chatThreadController.sendThreadMessage);
+router.put("/thread/:threadId/read", authMiddleware, chatThreadController.markThreadRead);
+router.post("/thread/:threadId/read", authMiddleware, chatThreadController.markThreadRead);
 router.get("/thread/:threadId", authMiddleware, chatThreadController.getThread);
 router.get("/my-chats", authMiddleware, chatThreadController.getMyChats);
 router.get("/admin/chats", authMiddleware, isSuperAdminOrAdmin, chatThreadController.getAdminChats);

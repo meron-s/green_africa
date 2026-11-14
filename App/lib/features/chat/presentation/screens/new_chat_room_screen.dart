@@ -36,21 +36,14 @@ class _NewChatRoomScreenState extends ConsumerState<NewChatRoomScreen> {
   StreamSubscription<Map<String, dynamic>>? _readSubscription;
   String _currentUserId = '';
   String _currentUserRole = '';
-  bool get _isStaff => _currentUserRole == 'admin' || _currentUserRole == 'superAdmin';
-  bool get _isMerchantUser => _currentUserRole.trim().toLowerCase() == 'merchant';
+  bool get _isMonitor => _currentUserRole.trim().toLowerCase() == 'superadmin';
+  bool get _isMerchantUser => _currentUserRole.trim().toLowerCase() == 'merchant' || _currentUserRole.trim().toLowerCase() == 'admin';
   bool _isLoading = true;
   String? _error;
 
   bool _isMe(ChatMessage msg) {
     if (_currentUserId.isNotEmpty && msg.senderId.isNotEmpty) {
-      if (msg.senderId.trim().toLowerCase() == _currentUserId.trim().toLowerCase()) {
-        return true;
-      }
-    }
-    final msgRole = (msg.senderRole ?? '').trim().toLowerCase();
-    if (msgRole.isNotEmpty) {
-      if (_isMerchantUser && msgRole == 'merchant') return true;
-      if (!_isMerchantUser && (msgRole == 'user' || msgRole == 'customer')) return true;
+      return msg.senderId.trim().toLowerCase() == _currentUserId.trim().toLowerCase();
     }
     return false;
   }
@@ -93,9 +86,10 @@ class _NewChatRoomScreenState extends ConsumerState<NewChatRoomScreen> {
       _mergeMessages(messages, scrollIfAtBottom: true);
 
       // Auto mark read on initial open
-      if (!_isStaff) {
+      if (!_isMonitor) {
         final socketService = ref.read(chatSocketServiceProvider);
         socketService.markThreadRead(widget.threadId);
+        ref.read(newChatServiceProvider).markThreadAsRead(widget.threadId);
         ref.read(unreadCountProvider.notifier).refresh();
         ref.read(chatContactsProvider.notifier).refreshSilently();
       }
@@ -109,8 +103,9 @@ class _NewChatRoomScreenState extends ConsumerState<NewChatRoomScreen> {
   Future<void> _connectRealtime() async {
     final socketService = ref.read(chatSocketServiceProvider);
     await socketService.joinThread(widget.threadId);
-    if (!_isStaff) {
+    if (!_isMonitor) {
       socketService.markThreadRead(widget.threadId);
+      ref.read(newChatServiceProvider).markThreadAsRead(widget.threadId);
     }
 
     _messageSubscription?.cancel();
@@ -121,8 +116,9 @@ class _NewChatRoomScreenState extends ConsumerState<NewChatRoomScreen> {
       final isFromOther = !_isMe(message);
       _appendOrUpdateMessage(message, scrollIfAtBottom: true);
 
-      if (isFromOther && !_isStaff) {
+      if (isFromOther && !_isMonitor) {
         socketService.markThreadRead(widget.threadId);
+        ref.read(newChatServiceProvider).markThreadAsRead(widget.threadId);
         ref.read(unreadCountProvider.notifier).refresh();
         ref.read(chatContactsProvider.notifier).refreshSilently();
       }
@@ -228,7 +224,7 @@ class _NewChatRoomScreenState extends ConsumerState<NewChatRoomScreen> {
   }
 
   Future<void> _sendMessage() async {
-    if (_isStaff) return; // Admins and SuperAdmins cannot write or send messages
+    if (_isMonitor) return; // SuperAdmin platform monitoring is read-only
     final text = _textController.text.trim();
     if (text.isEmpty) return;
 
@@ -377,7 +373,7 @@ class _NewChatRoomScreenState extends ConsumerState<NewChatRoomScreen> {
           ],
         ),
         actions: [
-          if (_isStaff)
+          if (_isMonitor)
             Padding(
               padding: const EdgeInsets.only(right: 12),
               child: Center(
@@ -474,9 +470,9 @@ class _NewChatRoomScreenState extends ConsumerState<NewChatRoomScreen> {
                     final role = (message.senderRole ?? '').toLowerCase();
                     final isCustomer = role == 'customer' || role == 'user';
                     final isOwnMessage = _isMe(message);
-                    final isRightSide = _isStaff ? isCustomer : isOwnMessage;
+                    final isRightSide = _isMonitor ? isCustomer : isOwnMessage;
 
-                    final String? tagLabel = _isStaff
+                    final String? tagLabel = _isMonitor
                         ? (isCustomer
                             ? 'Customer • ${message.senderFirstname ?? "Customer"}'
                             : 'Merchant • ${message.senderFirstname ?? widget.merchantName}')
@@ -499,7 +495,7 @@ class _NewChatRoomScreenState extends ConsumerState<NewChatRoomScreen> {
                           ),
                           decoration: BoxDecoration(
                             color: isRightSide
-                                ? (_isStaff
+                                ? (_isMonitor
                                     ? AppColors.emerald600
                                     : AppColors.primaryGreen)
                                 : Colors.white,
@@ -527,7 +523,7 @@ class _NewChatRoomScreenState extends ConsumerState<NewChatRoomScreen> {
                                 ? CrossAxisAlignment.end
                                 : CrossAxisAlignment.start,
                             children: [
-                              if (_isStaff && tagLabel != null) ...[
+                              if (_isMonitor && tagLabel != null) ...[
                                 Text(
                                   tagLabel,
                                   style: GoogleFonts.plusJakartaSans(
@@ -575,7 +571,7 @@ class _NewChatRoomScreenState extends ConsumerState<NewChatRoomScreen> {
                                       Icon(
                                         Icons.done_all_rounded,
                                         size: 15,
-                                        color: _isStaff
+                                        color: _isMonitor
                                             ? AppColors.emerald100
                                             : const Color(0xFF67E8F9), // Telegram/WhatsApp style cyan seen double check
                                       )
@@ -599,8 +595,8 @@ class _NewChatRoomScreenState extends ConsumerState<NewChatRoomScreen> {
             ),
           ),
 
-          // Input Area (Only for regular users) or Monitoring banner (for Admin/SuperAdmin)
-          if (_isStaff)
+          // Input Area (Only for regular users) or Monitoring banner (for SuperAdmin)
+          if (_isMonitor)
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -630,7 +626,7 @@ class _NewChatRoomScreenState extends ConsumerState<NewChatRoomScreen> {
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
-                        'Admin & SuperAdmin Read-Only Monitoring Mode • Customer (Right) • Merchant (Left)',
+                        'SuperAdmin Read-Only Monitoring Mode • Customer (Right) • Merchant (Left)',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
