@@ -28,14 +28,38 @@ import {
 import { FaBoxes, FaTags, FaDollarSign, FaImage, FaLock } from "react-icons/fa";
 
 const schema = yup.object().shape({
-  title: yup.string().required("Product title is required"),
-  description: yup.string().required("Product description is required"),
-  price: yup.number().positive("Price must be positive").required("Price is required"),
-  oldPrice: yup.number().min(0, "Old price must be 0 or more"),
+  title: yup.string().trim().required("Product title is required"),
+  description: yup
+    .string()
+    .test("not-empty", "Product description is required", (val) => {
+      if (!val) return false;
+      return val.replace(/<[^>]*>/g, "").trim().length > 0;
+    })
+    .required("Product description is required"),
+  price: yup
+    .number()
+    .typeError("Price must be a valid number")
+    .positive("Price must be positive")
+    .required("Price is required"),
+  oldPrice: yup
+    .number()
+    .typeError("Old price must be a valid number")
+    .transform((value, originalValue) =>
+      originalValue === "" || originalValue === null || originalValue === undefined || isNaN(originalValue)
+        ? null
+        : value
+    )
+    .nullable()
+    .min(0, "Old price must be 0 or more"),
   category: yup.string().required("Category is required"),
-  subcategory: yup.string().required("Subcategory is required"),
-  quantity: yup.number().integer().min(0, "Quantity cannot be negative").required("Quantity is required"),
-  store: yup.string().required("Store is required"),
+  subcategory: yup.string().nullable(),
+  quantity: yup
+    .number()
+    .typeError("Quantity must be a valid integer")
+    .integer("Quantity must be a whole number")
+    .min(0, "Quantity cannot be negative")
+    .required("Quantity is required"),
+  store: yup.string().nullable(),
 });
 
 const Addproduct = () => {
@@ -179,11 +203,20 @@ const Addproduct = () => {
           ? (defaultMerchantStore.id || values.store || availableStores[0]?.id || "")
           : (values.store || availableStores[0]?.id || defaultMerchantStore.id || "");
 
+        const normalizedOldPrice =
+          values.oldPrice !== "" && values.oldPrice !== null && !isNaN(values.oldPrice)
+            ? Number(values.oldPrice)
+            : 0;
+
         const payload = {
           ...values,
-          subcategory: values.subcategory || productSubcategory || "General",
+          price: Number(values.price),
+          oldPrice: normalizedOldPrice,
+          old_price: normalizedOldPrice,
+          quantity: Number(values.quantity),
+          subcategory: values.subcategory || productSubcategory || values.category || "General",
           ProductApproved: "approved",
-          store: resolvedStore,
+          store: resolvedStore || undefined,
           images: images
             .map((img) => toProductImageRecord(img))
             .filter(Boolean)
@@ -214,10 +247,29 @@ const Addproduct = () => {
 
         navigate(`${basePath}/list-product`);
       } catch (err) {
-        toast.error(err?.message || "An error occurred while saving the product.");
+        console.error("Product submission error:", err);
+        const errMsg =
+          typeof err === "string"
+            ? err
+            : err?.message || err?.error || "An error occurred while saving the product.";
+        toast.error(errMsg);
       }
     },
   });
+
+  const handleFormSubmit = async (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    const errors = await formik.validateForm();
+    if (Object.keys(errors).length > 0) {
+      formik.setTouched(
+        Object.keys(errors).reduce((acc, key) => ({ ...acc, [key]: true }), {})
+      );
+      const firstError = Object.values(errors)[0];
+      toast.error(firstError || "Please fill in all required fields.");
+      return;
+    }
+    formik.handleSubmit();
+  };
 
   useEffect(() => {
     if (isMerchant && defaultMerchantStore?.id) {
@@ -259,7 +311,7 @@ const Addproduct = () => {
         </button>
       </div>
 
-      <form onSubmit={formik.handleSubmit} className="space-y-8">
+      <form onSubmit={handleFormSubmit} className="space-y-8">
         {/* Section 1: Basic Information */}
         <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-100">
           <div className="flex items-center gap-3 pb-4 mb-6 border-b border-gray-100">
@@ -496,7 +548,7 @@ const Addproduct = () => {
 
             <div>
               <label className="block text-base sm:text-lg font-semibold text-gray-800 mb-2">
-                Old / Original Price (ETB)
+                Old / Original Price (ETB) <span className="text-xs text-gray-400 font-normal">(Optional)</span>
               </label>
               <input
                 type="number"
@@ -505,8 +557,17 @@ const Addproduct = () => {
                 value={formik.values.oldPrice}
                 onChange={formik.handleChange("oldPrice")}
                 onBlur={formik.handleBlur("oldPrice")}
-                className="w-full px-4.5 py-3.5 rounded-xl border border-gray-300 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-opacity-20 text-gray-900 text-base sm:text-lg min-h-[52px]"
+                className={`w-full px-4.5 py-3.5 rounded-xl border min-h-[52px] ${
+                  formik.touched.oldPrice && formik.errors.oldPrice
+                    ? "border-red-400"
+                    : "border-gray-300 focus:border-emerald-600"
+                } focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-opacity-20 text-gray-900 text-base sm:text-lg`}
               />
+              {formik.touched.oldPrice && formik.errors.oldPrice && (
+                <p className="text-sm text-red-600 mt-1.5 flex items-center gap-1.5 font-medium">
+                  <AiOutlineInfoCircle /> {formik.errors.oldPrice}
+                </p>
+              )}
               <p className="text-xs text-gray-400 mt-1.5">Shows a strikethrough discount badge on listing</p>
             </div>
 
@@ -566,8 +627,9 @@ const Addproduct = () => {
           </button>
           <button
             type="submit"
+            onClick={handleFormSubmit}
             disabled={isLoading}
-            className="px-9 py-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-base shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-9 py-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-base shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
             {isLoading ? (
               <>
