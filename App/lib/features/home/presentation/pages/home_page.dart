@@ -139,8 +139,11 @@ class _HomePageState extends ConsumerState<HomePage> {
       appBar: null,
       body: MarketplaceScrollBottomNavListener(
         child: Stack(
+          fit: StackFit.expand,
           children: [
-            _buildBodyContent(selectedIndex),
+            Positioned.fill(
+              child: _buildBodyContent(selectedIndex),
+            ),
             if (selectedIndex == 0 && _showBackToTop)
               _buildScrollToTopButton(bottomNavVisible),
           ],

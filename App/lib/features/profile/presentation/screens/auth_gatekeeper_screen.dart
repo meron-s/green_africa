@@ -8,7 +8,6 @@ import 'package:ecommerce_app_1/features/auth/presentation/providers/auth_provid
 import 'package:ecommerce_app_1/features/auth/presentation/screens/login_screen.dart';
 import 'package:ecommerce_app_1/features/auth/presentation/screens/signup_screen.dart';
 import 'package:ecommerce_app_1/features/home/presentation/providers/bottom_nav_visibility_provider.dart';
-import 'package:ecommerce_app_1/core/widgets/sliding_marketplace_bottom_nav.dart';
 
 class AuthGatekeeperScreen extends ConsumerWidget {
   const AuthGatekeeperScreen({super.key});
@@ -19,6 +18,7 @@ class AuthGatekeeperScreen extends ConsumerWidget {
 
     return authAsync.when(
       loading: () => const Scaffold(
+        backgroundColor: Colors.white,
         body: Center(child: CircularProgressIndicator(color: Color(0xFF168442))),
       ),
       error: (_, __) => const ProfileScreen(),
@@ -46,7 +46,6 @@ class _GuestProfileView extends ConsumerWidget {
     final bottomPadding = mediaQuery.padding.bottom;
     final screenHeight = mediaQuery.size.height;
     final screenWidth = mediaQuery.size.width;
-    final navHeight = SlidingMarketplaceBottomNav.totalHeight(context);
     final isCompact = screenHeight < 720 || screenWidth < 360;
 
     // Ensure bottom navigation bar is visible
@@ -55,9 +54,9 @@ class _GuestProfileView extends ConsumerWidget {
     });
 
     final heroHeight = (screenHeight * 0.22).clamp(150.0, 205.0) + topPadding;
-    final badgeDiameter = isCompact ? 90.0 : 100.0;
+    const badgeDiameter = 88.0;
 
-    return ColoredBox(
+    return Material(
       color: Colors.white,
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -70,7 +69,7 @@ class _GuestProfileView extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // 1. HERO HEADER AREA: Full-width farm landscape + Seamless Anchored Badge
+                    // 1. HERO HEADER AREA: Edge-to-edge farm image + Seamless Anchored Badge
                     SizedBox(
                       height: heroHeight + (badgeDiameter / 2),
                       width: double.infinity,
@@ -95,27 +94,7 @@ class _GuestProfileView extends ConsumerWidget {
                             ),
                           ),
 
-                          // Subtle vignette at bottom edge of image for contrast
-                          Positioned(
-                            left: 0,
-                            right: 0,
-                            top: heroHeight - 32,
-                            height: 32,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [
-                                    Colors.transparent,
-                                    Colors.black.withValues(alpha: 0.12),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-
-                          // Circular Logo Badge (50% overlapping image, 50% overlapping body)
+                          // Circular Logo Badge (50% overlapping hero image, 50% protruding into white body)
                           Positioned(
                             top: heroHeight - (badgeDiameter / 2),
                             child: Container(
@@ -130,13 +109,13 @@ class _GuestProfileView extends ConsumerWidget {
                                 ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: darkGreen.withValues(alpha: 0.16),
-                                    blurRadius: 16,
-                                    offset: const Offset(0, 6),
+                                    color: darkGreen.withValues(alpha: 0.14),
+                                    blurRadius: 12,
+                                    offset: const Offset(0, 4),
                                   ),
                                 ],
                               ),
-                              padding: EdgeInsets.all(isCompact ? 10 : 12),
+                              padding: const EdgeInsets.all(10),
                               child: Image.asset(
                                 'assets/images/favi1.png',
                                 fit: BoxFit.contain,
@@ -174,7 +153,8 @@ class _GuestProfileView extends ConsumerWidget {
                       ),
                     ),
 
-                    SizedBox(height: isCompact ? 10 : 14),
+                    // Clear spacing after badge
+                    const SizedBox(height: 12),
 
                     // 2. BRANDING: Title and Tagline
                     Text(
@@ -412,22 +392,22 @@ class _GuestProfileView extends ConsumerWidget {
                       ),
                     ),
 
-                    // Spacer expands on tall screens to anchor bottom illustration
+                    // Spacer expands dynamically to anchor bottom illustration firmly to the bottom
                     const Spacer(),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 12),
 
-                    // 5. BOTTOM ROLLING HILLS FARM ILLUSTRATION
+                    // 5. BOTTOM ROLLING HILLS FARM ILLUSTRATION (Anchored flush to bottom)
                     Image.asset(
                       'assets/images/profile_bottom_farm.png',
                       width: double.infinity,
                       height: (screenHeight * 0.09).clamp(55.0, 85.0),
                       fit: BoxFit.cover,
-                      alignment: Alignment.topCenter,
-                      errorBuilder: (_, __, ___) => const SizedBox(height: 12),
+                      alignment: Alignment.bottomCenter,
+                      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
                     ),
 
-                    // Respect bottom navigation bar and Android gesture/nav safe area
-                    SizedBox(height: navHeight + bottomPadding),
+                    // If standalone modal route with safe area at bottom, respect it; otherwise flush to bottom nav
+                    if (canPop && bottomPadding > 0) SizedBox(height: bottomPadding),
                   ],
                 ),
               ),
