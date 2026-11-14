@@ -4,7 +4,7 @@ import * as yup from "yup";
 import { useFormik } from "formik";
 import { useDispatch, useSelector } from "react-redux";
 import { login } from "../features/auth/authSlice";
-import { FaUserTie, FaUserShield } from "react-icons/fa";
+import { FaUserTie, FaUserShield, FaEye, FaEyeSlash } from "react-icons/fa";
 import agriShopIcon from "../assets/agri-shop-icon.svg";
 
 let schema = yup.object().shape({
@@ -20,6 +20,7 @@ const Login = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [selectedRole, setSelectedRole] = useState("admin");
+  const [showPassword, setShowPassword] = useState(false);
 
   const { user, isError, isSuccess, isLoading, message } = useSelector(
     (state) => state.auth
@@ -173,16 +174,28 @@ const Login = () => {
             <label htmlFor="password" className="block text-sm font-bold mb-2 text-[#1B4332]">
               Password *
             </label>
-            <input
-              type="password"
-              id="password"
-              name="password"
-              placeholder="Enter your password"
-              onChange={formik.handleChange("password")}
-              onBlur={formik.handleBlur("password")}
-              value={formik.values.password}
-              className="w-full min-h-[52px] border border-[rgba(27,67,50,0.15)] rounded-xl px-4 py-3.5 text-base bg-[#FDFCF8] text-[#1B4332] transition-all focus:outline-none focus:border-[#1B4332] focus:ring-2 focus:ring-[#1B4332]/20 placeholder:text-[#1B4332]/35"
-            />
+            <div className="relative w-full">
+              <input
+                type={showPassword ? "text" : "password"}
+                id="password"
+                name="password"
+                placeholder="Enter your password"
+                onChange={formik.handleChange("password")}
+                onBlur={formik.handleBlur("password")}
+                value={formik.values.password}
+                className="w-full min-h-[52px] border border-[rgba(27,67,50,0.15)] rounded-xl px-4 py-3.5 pr-12 text-base bg-[#FDFCF8] text-[#1B4332] transition-all focus:outline-none focus:border-[#1B4332] focus:ring-2 focus:ring-[#1B4332]/20 placeholder:text-[#1B4332]/35"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#1B4332] transition-colors p-1.5 focus:outline-none cursor-pointer"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                title={showPassword ? "Hide password" : "Show password"}
+                tabIndex={-1}
+              >
+                {showPassword ? <FaEyeSlash className="w-5 h-5" /> : <FaEye className="w-5 h-5" />}
+              </button>
+            </div>
             {formik.touched.password && formik.errors.password && (
               <p className="text-red-500 text-sm font-medium mt-1.5">
                 {formik.errors.password}
