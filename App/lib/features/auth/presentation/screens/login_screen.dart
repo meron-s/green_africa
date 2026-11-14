@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:ecommerce_app_1/core/constants/app_colors.dart';
 import 'package:ecommerce_app_1/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_app_1/features/auth/presentation/widgets/auth_background.dart';
 import 'package:ecommerce_app_1/features/home/presentation/pages/home_page.dart';
@@ -21,14 +20,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _isPasswordVisible = false;
-
   String? _errorMessage;
 
-  // Signature colors matching admin dashboard
-  static const Color brandGreenDark = Color(0xFF0B4A2D);
-  static const Color brandGreen = Color(0xFF1B7A4A);
-  static const Color textDark = Color(0xFF111827);
-  static const Color inputBg = Color(0xFFFAFCFA);
+  // Signature brand palette
+  static const Color brandForestDark = Color(0xFF0B4A2D);
+  static const Color brandGreen = Color(0xFF176B3A);
+  static const Color textDark = Color(0xFF14241B);
+  static const Color textMuted = Color(0xFF566B5E);
+  static const Color borderSubtle = Color(0xFFDCE6DF);
+  static const Color cardBg = Colors.white;
 
   @override
   void dispose() {
@@ -49,6 +49,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         const SnackBar(
           content: Text(msg),
           backgroundColor: Color(0xFFDC2626),
+          behavior: SnackBarBehavior.floating,
+          duration: Duration(seconds: 3),
         ),
       );
       return;
@@ -78,6 +80,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           SnackBar(
             content: Text(errText),
             backgroundColor: const Color(0xFFDC2626),
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 4),
           ),
         );
       },
@@ -85,13 +89,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
   }
 
-
-
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authProvider);
     final isLoading = authState.isLoading;
     final l10n = AppLocalizations.of(context);
+    final isCompact = MediaQuery.of(context).size.width < 480;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -99,135 +102,128 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         child: SafeArea(
           child: Center(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 24.0),
+              padding: EdgeInsets.symmetric(
+                horizontal: isCompact ? 16.0 : 24.0,
+                vertical: 24.0,
+              ),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 480),
+                constraints: const BoxConstraints(maxWidth: 440),
                 child: Container(
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(22),
+                    color: cardBg,
+                    borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: textDark.withValues(alpha: 0.12),
-                      width: 1,
+                      color: borderSubtle,
+                      width: 1.2,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: textDark.withValues(alpha: 0.10),
-                        blurRadius: 40,
-                        offset: const Offset(0, 20),
-                        spreadRadius: -8,
+                        color: brandForestDark.withValues(alpha: 0.08),
+                        blurRadius: 36,
+                        offset: const Offset(0, 16),
+                        spreadRadius: -4,
+                      ),
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.03),
+                        blurRadius: 10,
+                        offset: const Offset(0, 2),
                       ),
                     ],
                   ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24.0,
-                    vertical: 28.0,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isCompact ? 22.0 : 32.0,
+                    vertical: isCompact ? 28.0 : 36.0,
                   ),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      // 1. BRAND HEADER WITH OFFICIAL LOGO (matching admin-react)
-                      Row(
-                        children: [
-                          Container(
-                            width: 38,
-                            height: 38,
-                            decoration: BoxDecoration(
-                              color: AppColors.primaryGreen,
-                              borderRadius: BorderRadius.circular(10),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppColors.primaryGreen.withValues(alpha: 0.30),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            clipBehavior: Clip.antiAlias,
-                            padding: const EdgeInsets.all(5),
-                            child: Image.asset(
-                              'assets/images/icon.png',
+                      // 1. BRAND IDENTITY & LOGO (Centered, clear, original)
+                      Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Image.asset(
+                              'assets/images/agri_shop_logo.png',
+                              height: 82,
                               fit: BoxFit.contain,
                               errorBuilder: (_, __, ___) => Image.asset(
-                                'assets/images/agri_shop_logo.png',
+                                'assets/images/icon.png',
+                                height: 72,
                                 fit: BoxFit.contain,
+                                errorBuilder: (_, __, ___) => Container(
+                                  width: 58,
+                                  height: 58,
+                                  decoration: BoxDecoration(
+                                    color: brandGreen,
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                  child: const Icon(
+                                    Icons.eco_rounded,
+                                    color: Colors.white,
+                                    size: 32,
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 12),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                'Green Africa Farm',
-                                style: GoogleFonts.fraunces(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w700,
-                                  color: textDark,
-                                  letterSpacing: -0.2,
-                                ),
-                              ),
-                              Text(
-                                'FARM TO MARKET',
-                                style: GoogleFonts.inter(
-                                  fontSize: 8.5,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 1.5,
-                                  color: brandGreen,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 20),
-
-                      // 2. WELCOME BACK TITLE & SUBTITLE
-                      Text(
-                        'Welcome back',
-                        style: GoogleFonts.fraunces(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w600,
-                          color: textDark,
-                          letterSpacing: -0.4,
-                          height: 1.15,
+                          ],
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Log in to shop fresh agricultural produce & track orders.',
-                        style: GoogleFonts.inter(
-                          fontSize: 14,
-                          color: textDark.withValues(alpha: 0.65),
-                          height: 1.4,
+                      const SizedBox(height: 18),
+
+                      // 2. WELCOME BACK HEADING & SUBTITLE
+                      Center(
+                        child: Column(
+                          children: [
+                            Text(
+                              'Welcome Back',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: isCompact ? 23 : 26,
+                                fontWeight: FontWeight.w800,
+                                color: brandForestDark,
+                                letterSpacing: -0.4,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              'Log in to shop fresh agricultural produce & track orders.',
+                              textAlign: TextAlign.center,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 13.5,
+                                color: textMuted,
+                                height: 1.4,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(height: 22),
+                      const SizedBox(height: 24),
 
-                      // 3. OPTIONAL IN-CARD ERROR BANNER (matching admin-react)
+                      // 3. IN-CARD ERROR BANNER
                       if (_errorMessage != null) ...[
                         Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
                           decoration: BoxDecoration(
                             color: const Color(0xFFFEF2F2),
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFFFECACA)),
+                            border: Border.all(color: const Color(0xFFFECACA), width: 1),
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.error_outline_rounded,
-                                  color: Color(0xFFDC2626), size: 18),
+                              const Icon(
+                                Icons.error_outline_rounded,
+                                color: Color(0xFFDC2626),
+                                size: 18,
+                              ),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
                                   _errorMessage!,
-                                  style: GoogleFonts.inter(
-                                    fontSize: 13,
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 12.5,
                                     fontWeight: FontWeight.w600,
-                                    color: const Color(0xFFDC2626),
+                                    color: const Color(0xFFB91C1C),
                                   ),
                                 ),
                               ),
@@ -237,35 +233,43 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         const SizedBox(height: 18),
                       ],
 
-                      // 4. EMAIL FIELD
-                      _buildFieldLabel(l10n?.email ?? 'Email Address'),
+                      // 4. EMAIL ADDRESS FIELD
+                      _buildFieldHeader(
+                        icon: Icons.mail_outline_rounded,
+                        label: l10n?.email ?? 'Email Address',
+                      ),
                       const SizedBox(height: 8),
                       _buildTextField(
                         controller: _emailController,
                         hint: 'name@yourfarm.com',
-                        icon: Icons.alternate_email_rounded,
+                        icon: Icons.mail_outline_rounded,
                         keyboardType: TextInputType.emailAddress,
                       ),
                       const SizedBox(height: 18),
 
                       // 5. PASSWORD FIELD
-                      _buildFieldLabel(l10n?.password ?? 'Password'),
+                      _buildFieldHeader(
+                        icon: Icons.lock_outline_rounded,
+                        label: l10n?.password ?? 'Password',
+                      ),
                       const SizedBox(height: 8),
                       _buildTextField(
                         controller: _passwordController,
                         hint: 'Enter your password',
                         icon: Icons.lock_outline_rounded,
                         isPassword: true,
+                        onSubmitted: (_) => _login(),
                         suffix: IconButton(
                           icon: Icon(
                             _isPasswordVisible
-                                ? Icons.visibility_rounded
-                                : Icons.visibility_off_rounded,
-                            color: textDark.withValues(alpha: 0.45),
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
+                            color: textMuted,
                             size: 20,
                           ),
                           onPressed: () =>
                               setState(() => _isPasswordVisible = !_isPasswordVisible),
+                          tooltip: _isPasswordVisible ? 'Hide password' : 'Show password',
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -287,9 +291,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           ),
                           child: Text(
                             l10n?.forgotPassword ?? 'Forgot Password?',
-                            style: GoogleFonts.inter(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w600,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
                               color: brandGreen,
                             ),
                           ),
@@ -297,20 +301,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                       const SizedBox(height: 22),
 
-                      // 7. SUBMIT BUTTON (matching admin-react #E27331 terracotta)
+                      // 7. PRIMARY SIGN IN BUTTON
                       SizedBox(
-                        width: double.infinity,
-                        height: 52,
+                        height: 50,
                         child: ElevatedButton(
                           onPressed: isLoading ? null : _login,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primaryGreen,
-                            disabledBackgroundColor: AppColors.primaryGreenDark,
+                            backgroundColor: brandGreen,
+                            foregroundColor: Colors.white,
+                            disabledBackgroundColor: brandGreen.withValues(alpha: 0.65),
                             elevation: 0,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(14),
                             ),
-                            shadowColor: AppColors.primaryGreen.withValues(alpha: 0.35),
+                            shadowColor: brandGreen.withValues(alpha: 0.35),
                           ),
                           child: isLoading
                               ? Row(
@@ -326,67 +330,93 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                     ),
                                     const SizedBox(width: 12),
                                     Text(
-                                      'Logging In...',
-                                      style: GoogleFonts.inter(
-                                        fontSize: 15.5,
-                                        fontWeight: FontWeight.w600,
+                                      'Signing In...',
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w700,
                                         color: Colors.white,
                                       ),
                                     ),
                                   ],
                                 )
-                              : Text(
-                                  l10n?.signIn ?? 'Log in',
-                                  style: GoogleFonts.inter(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.white,
-                                  ),
+                              : Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    const Icon(
+                                      Icons.arrow_forward_rounded,
+                                      size: 19,
+                                      color: Colors.white,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      l10n?.signIn ?? 'Sign In',
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 15.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: Colors.white,
+                                        letterSpacing: 0.2,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                         ),
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 24),
 
-
-
-                      // 10. CREATE AN ACCOUNT LINK
-                      Center(
-                        child: Wrap(
-                          alignment: WrapAlignment.center,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Text(
-                              'New to Green Africa Farm? ',
-                              style: GoogleFonts.inter(
-                                fontSize: 14,
-                                color: textDark.withValues(alpha: 0.70),
+                      // 8. CREATE ACCOUNT (Clear secondary action with divider)
+                      Row(
+                        children: [
+                          const Expanded(
+                            child: Divider(color: Color(0xFFE5EDE8), thickness: 1),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            child: Text(
+                              'New to Green Africa Farm?',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 13,
+                                color: textMuted,
+                                fontWeight: FontWeight.w500,
                               ),
                             ),
-                            GestureDetector(
-                              onTap: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => const SignupScreen(),
-                                ),
-                              ),
-                              child: Text(
-                                'Create an account',
-                                style: GoogleFonts.inter(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
-                                  color: brandGreenDark,
-                                  decoration: TextDecoration.underline,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                          ),
+                          const Expanded(
+                            child: Divider(color: Color(0xFFE5EDE8), thickness: 1),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 10),
 
-                      // 11. BACK TO HOME
                       Center(
                         child: TextButton(
+                          onPressed: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const SignupScreen(),
+                            ),
+                          ),
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: Text(
+                            'Create an account',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w800,
+                              color: brandForestDark,
+                              decoration: TextDecoration.underline,
+                              decorationColor: brandForestDark,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+
+                      // 9. BACK TO HOME LINK (Discreet)
+                      Center(
+                        child: TextButton.icon(
                           onPressed: () {
                             if (Navigator.canPop(context)) {
                               Navigator.pop(context);
@@ -397,16 +427,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               );
                             }
                           },
+                          icon: const Icon(
+                            Icons.arrow_back_rounded,
+                            size: 15,
+                            color: Color(0xFF6B8074),
+                          ),
+                          label: Text(
+                            'Back to Home',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF6B8074),
+                            ),
+                          ),
                           style: TextButton.styleFrom(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                          ),
-                          child: Text(
-                            '← Back to Home',
-                            style: GoogleFonts.inter(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w500,
-                              color: textDark.withValues(alpha: 0.60),
-                            ),
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           ),
                         ),
                       ),
@@ -421,28 +458,28 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
   }
 
-  Widget _buildFieldLabel(String label) {
-    return Text.rich(
-      TextSpan(
-        children: [
-          TextSpan(
-            text: label,
-            style: GoogleFonts.inter(
-              fontWeight: FontWeight.w600,
-              fontSize: 14,
-              color: textDark,
-            ),
+  Widget _buildFieldHeader({required IconData icon, required String label}) {
+    return Row(
+      children: [
+        Icon(icon, size: 15, color: brandGreen),
+        const SizedBox(width: 6),
+        Text(
+          label,
+          style: GoogleFonts.plusJakartaSans(
+            fontWeight: FontWeight.w700,
+            fontSize: 13,
+            color: brandForestDark,
           ),
-          const TextSpan(
-            text: ' *',
-            style: TextStyle(
-              color: Color(0xFFDC2626),
-              fontWeight: FontWeight.bold,
-              fontSize: 14,
-            ),
+        ),
+        const Text(
+          ' *',
+          style: TextStyle(
+            color: Color(0xFFDC2626),
+            fontWeight: FontWeight.bold,
+            fontSize: 13,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -453,32 +490,35 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     bool isPassword = false,
     Widget? suffix,
     TextInputType keyboardType = TextInputType.text,
+    ValueChanged<String>? onSubmitted,
   }) {
     return TextField(
       controller: controller,
       obscureText: isPassword && !_isPasswordVisible,
       keyboardType: keyboardType,
-      style: GoogleFonts.inter(
-        fontSize: 15,
-        fontWeight: FontWeight.w500,
+      onSubmitted: onSubmitted,
+      style: GoogleFonts.plusJakartaSans(
+        fontSize: 14.5,
+        fontWeight: FontWeight.w600,
         color: textDark,
       ),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: GoogleFonts.inter(
-          color: textDark.withValues(alpha: 0.35),
-          fontSize: 14.5,
+        hintStyle: GoogleFonts.plusJakartaSans(
+          color: const Color(0xFF94A3B8),
+          fontSize: 14,
+          fontWeight: FontWeight.w400,
         ),
-        prefixIcon: Icon(icon, color: brandGreen, size: 20),
+        prefixIcon: Icon(icon, color: const Color(0xFF64748B), size: 19),
         suffixIcon: suffix,
         filled: true,
-        fillColor: inputBg,
+        fillColor: const Color(0xFFFAFCFA),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(
-            color: textDark.withValues(alpha: 0.12),
-            width: 1,
+          borderSide: const BorderSide(
+            color: borderSubtle,
+            width: 1.2,
           ),
         ),
         focusedBorder: OutlineInputBorder(
@@ -486,6 +526,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           borderSide: const BorderSide(
             color: brandGreen,
             width: 1.8,
+          ),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(
+            color: Color(0xFFDC2626),
+            width: 1.4,
           ),
         ),
       ),

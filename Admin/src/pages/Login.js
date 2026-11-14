@@ -76,22 +76,16 @@ const Login = () => {
   ];
 
   return (
-    <div className="gaf-auth-shell min-h-screen flex items-center justify-center p-4 sm:p-6 md:p-10 relative overflow-hidden">
+    <div className="gaf-auth-shell min-h-screen flex items-center justify-center p-4 sm:p-6 md:p-10 relative overflow-hidden bg-gradient-to-b from-white via-[#F7FAF8] to-[#EBF4EE]">
       <div
-        className="absolute inset-0 opacity-[0.04] pointer-events-none"
+        className="absolute inset-0 opacity-[0.03] pointer-events-none"
         style={{
           backgroundImage: "radial-gradient(#1B4332 1px, transparent 1px)",
           backgroundSize: "28px 28px",
         }}
       />
-      <div
-        className="absolute -top-[18%] -left-[14%] w-[520px] h-[520px] bg-[#1B4332] opacity-90 pointer-events-none"
-        style={{ borderRadius: "42% 58% 65% 35% / 45% 40% 60% 55%" }}
-      />
-      <div
-        className="absolute -bottom-[18%] -right-[12%] w-[460px] h-[460px] bg-[#2D6A4F] opacity-85 pointer-events-none"
-        style={{ borderRadius: "60% 40% 35% 65% / 55% 65% 35% 45%" }}
-      />
+      <div className="absolute top-0 right-0 w-96 h-96 bg-[#176B3A]/[0.04] rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-96 h-96 bg-[#2D6A4F]/[0.05] rounded-full blur-3xl pointer-events-none" />
 
       <div className="gaf-auth-card relative z-10 w-full max-w-xl border border-[rgba(27,67,50,0.12)] rounded-[24px] shadow-[0_30px_60px_-20px_rgba(27,67,50,0.22)] px-5 py-7 sm:px-10 sm:py-9 bg-white">
         <div className="flex items-center gap-3 mb-7">
