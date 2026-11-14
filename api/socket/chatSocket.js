@@ -9,11 +9,11 @@ const chatRoomRepository = require("../repositories/chatRoomRepository");
 const chatThreadRepository = require("../repositories/chatThreadRepository");
 const userRepository = require("../repositories/userRepository");
 
-const isStaffRole = (role) => role === "admin" || role === "superAdmin";
+const isSuperAdminRole = (role) => String(role || "").toLowerCase() === "superadmin";
 
 const canAccessThread = (thread, userId, role) => {
   if (!thread) return false;
-  if (role === "superAdmin") return true;
+  if (isSuperAdminRole(role)) return true;
   return String(thread.customerId) === String(userId) || String(thread.merchantId) === String(userId);
 };
 
@@ -156,7 +156,7 @@ function initializeChatSocket(io) {
           String(thread.customerId) === String(socket.userId) ||
           String(thread.merchantId) === String(socket.userId);
 
-        if (!isParticipant && socket.userRole === "superAdmin") {
+        if (!isParticipant && isSuperAdminRole(socket.userRole)) {
           socket.emit("chat_error", { message: "SuperAdmin is in monitoring mode and cannot send messages directly in this conversation." });
           if (callback) callback({ success: false, message: "SuperAdmin is in monitoring mode" });
           return;
@@ -219,7 +219,12 @@ function initializeChatSocket(io) {
           return;
         }
 
-        if (isStaffRole(socket.userRole)) {
+        const isParticipant =
+          String(thread.customerId) === String(socket.userId) ||
+          String(thread.merchantId) === String(socket.userId);
+
+        if (!isParticipant) {
+          // SuperAdmin in monitoring mode should not mark messages as read
           return;
         }
 

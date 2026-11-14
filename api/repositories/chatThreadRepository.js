@@ -52,6 +52,29 @@ const unreadForUserSql = (userParam) => `
 `;
 
 const findOrCreateThread = async (customerId, merchantId, productId) => {
+  // Check if thread already exists for this customer and product
+  const existing = await db.query(
+    `SELECT id, merchant_id FROM chat_threads
+     WHERE customer_id = $1 AND product_id = $2
+     ORDER BY updated_at DESC
+     LIMIT 1`,
+    [customerId, productId]
+  );
+
+  if (existing.rows.length > 0) {
+    const threadId = existing.rows[0].id;
+    if (String(existing.rows[0].merchant_id) !== String(merchantId)) {
+      // Re-align thread with current product owner
+      await db.query(
+        `UPDATE chat_threads
+         SET merchant_id = $1, is_active = true, updated_at = NOW()
+         WHERE id = $2`,
+        [merchantId, threadId]
+      );
+    }
+    return getThreadById(threadId, customerId);
+  }
+
   const inserted = await db.query(
     `INSERT INTO chat_threads (customer_id, merchant_id, product_id)
      VALUES ($1, $2, $3)
@@ -109,6 +132,7 @@ const getMyChats = async (userId, asRole) => {
      )
      SELECT
        mt.other_user_id,
+       mt.merchant_id,
        u.firstname AS other_user_firstname,
        u.lastname AS other_user_lastname,
        u.profile_picture AS other_user_picture,
@@ -119,7 +143,7 @@ const getMyChats = async (userId, asRole) => {
      FROM my_threads mt
      JOIN latest l ON l.other_user_id = mt.other_user_id
      LEFT JOIN users u ON u.id = mt.other_user_id
-     GROUP BY mt.other_user_id, u.firstname, u.lastname, u.profile_picture, l.last_message_text, l.last_message_at
+     GROUP BY mt.other_user_id, mt.merchant_id, u.firstname, u.lastname, u.profile_picture, l.last_message_text, l.last_message_at
      ORDER BY l.last_message_at DESC NULLS LAST`,
     [userId]
   );
@@ -134,6 +158,7 @@ const unreadForAdminSql = `
     WHERE cm.thread_id = ct.id
       AND cm.is_deleted = false
       AND cm.is_read = false
+      AND cm.sender_id <> ct.merchant_id
   )
 `;
 
@@ -187,14 +212,16 @@ const getAdminChats = async () => {
 const getAdminProductThreads = async (customerId, merchantId = null) => {
   const params = [customerId];
   let merchantFilter = "";
+  let unreadSql = unreadForAdminSql;
 
   if (merchantId) {
     params.push(merchantId);
     merchantFilter = " AND ct.merchant_id = $2";
+    unreadSql = unreadForUserSql("$2");
   }
 
   const result = await db.query(
-    `SELECT ${THREAD_SELECT}, ${unreadForAdminSql} AS unread_count
+    `SELECT ${THREAD_SELECT}, ${unreadSql} AS unread_count
      ${THREAD_JOINS}
      WHERE ct.is_active = true
        AND ct.customer_id = $1

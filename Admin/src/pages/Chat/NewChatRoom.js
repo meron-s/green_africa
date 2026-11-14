@@ -4,7 +4,7 @@ import { useSelector } from "react-redux";
 import axios from "axios";
 import { base_url } from "../../utils/baseUrl";
 import { getAuthToken, getChatSocket, handleChatAuthFailure } from "../../utils/chatSocket";
-import { isStaffRole } from "../../utils/dashboardPath";
+import { isStaffRole, isSuperAdminRole } from "../../utils/dashboardPath";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   FaArrowLeft,
@@ -33,7 +33,7 @@ const NewChatRoom = () => {
   const userState = useSelector((state) => state.auth.user);
   const user = userState || JSON.parse(localStorage.getItem("user") || "null");
   const currentUserId = user?._id || user?.id;
-  const isSuperAdmin = user?.role === "superAdmin";
+  const isSuperAdmin = isSuperAdminRole(user);
   const isParticipant =
     String(threadInfo?.merchantId || threadInfo?.merchant_id || "") === String(currentUserId) ||
     String(threadInfo?.customerId || threadInfo?.customer_id || "") === String(currentUserId);

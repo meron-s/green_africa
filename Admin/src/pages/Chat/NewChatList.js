@@ -7,7 +7,7 @@ import { getAuthToken, getChatSocket, getCurrentUserId, handleChatAuthFailure } 
 import { FaComments, FaUser } from "react-icons/fa";
 import { BiMessageDetail } from "react-icons/bi";
 import { motion, AnimatePresence } from "framer-motion";
-import { getDashboardBasePath, isStaffRole } from "../../utils/dashboardPath";
+import { getDashboardBasePath, isStaffRole, isSuperAdminRole } from "../../utils/dashboardPath";
 
 const NewChatList = () => {
   const navigate = useNavigate();
@@ -17,6 +17,7 @@ const NewChatList = () => {
 
   const user = userState || JSON.parse(localStorage.getItem("user") || "null");
   const isStaff = isStaffRole(user);
+  const isSuperAdmin = isSuperAdminRole(user);
 
   useEffect(() => {
     fetchChatList();
@@ -24,17 +25,20 @@ const NewChatList = () => {
     const socket = getChatSocket();
     const currentUserId = getCurrentUserId();
     const handleThreadUpdate = (payload = {}) => {
-      if (isStaff) {
+      // Platform-wide monitoring is strictly for SuperAdmin
+      if (isSuperAdmin) {
         fetchChatList(false);
         return;
       }
 
+      // Regular Admin only updates if this thread belongs to products they published (merchantId)
+      const thread = payload.thread || payload.merchantThread || payload.customerThread;
+      const threadMerchantId = payload.merchantId || thread?.merchantId || thread?.merchant_id;
+      const threadCustomerId = payload.customerId || thread?.customerId || thread?.customer_id;
+
       const belongsToCurrentUser =
-        !payload.customerId ||
-        String(payload.customerId) === currentUserId ||
-        String(payload.merchantId) === currentUserId ||
-        String(payload.thread?.customerId || payload.thread?.customer_id || "") === currentUserId ||
-        String(payload.thread?.merchantId || payload.thread?.merchant_id || "") === currentUserId;
+        String(threadMerchantId || "") === String(currentUserId) ||
+        String(threadCustomerId || "") === String(currentUserId);
 
       if (belongsToCurrentUser) fetchChatList(false);
     };
@@ -54,7 +58,7 @@ const NewChatList = () => {
       window.removeEventListener("chat:changed", handleRefresh);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [isStaff]);
+  }, [isSuperAdmin]);
 
   const fetchChatList = async (showLoading = true) => {
     try {
@@ -66,7 +70,7 @@ const NewChatList = () => {
       }
 
       if (showLoading) setLoading(true);
-      const endpoint = isStaff ? `${base_url}chat/admin/chats` : `${base_url}chat/my-chats?as=merchant`;
+      const endpoint = isSuperAdmin ? `${base_url}chat/admin/chats` : `${base_url}chat/my-chats?as=merchant`;
       const response = await axios.get(endpoint, {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -112,7 +116,7 @@ const NewChatList = () => {
   const openCustomerProducts = (contact) => {
     const customerId = contact.otherUserId || contact.other_user_id;
     const merchantId = contact.merchantId || contact.merchant_id;
-    if (isStaff && merchantId) {
+    if (isSuperAdmin && merchantId) {
       navigate(`${basePath}/chat/customer/${customerId}?merchantId=${merchantId}`);
       return;
     }
@@ -230,7 +234,7 @@ const NewChatList = () => {
                             <span className="text-xs bg-emerald-100 text-[#1B4332] px-2 py-1 rounded-full font-medium">
                               {threadCount} product{threadCount !== 1 ? "s" : ""}
                             </span>
-                            {isStaff && (
+                            {isSuperAdmin && (
                               <span className="text-xs bg-emerald-100 text-emerald-800 px-2 py-1 rounded-full font-medium">
                                 {merchantName}
                               </span>

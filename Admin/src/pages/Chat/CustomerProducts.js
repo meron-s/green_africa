@@ -6,7 +6,7 @@ import { base_url } from "../../utils/baseUrl";
 import { getAuthToken, getChatSocket, getCurrentUserId, handleChatAuthFailure } from "../../utils/chatSocket";
 import { FaArrowLeft, FaBox } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
-import { getDashboardBasePath, isStaffRole } from "../../utils/dashboardPath";
+import { getDashboardBasePath, isStaffRole, isSuperAdminRole } from "../../utils/dashboardPath";
 
 const CustomerProducts = () => {
   const { customerId } = useParams();
@@ -18,6 +18,7 @@ const CustomerProducts = () => {
   const userState = useSelector((state) => state.auth.user);
   const user = userState || JSON.parse(localStorage.getItem("user") || "null");
   const isStaff = isStaffRole(user);
+  const isSuperAdmin = isSuperAdminRole(user);
   const merchantId = searchParams.get("merchantId");
   const basePath = getDashboardBasePath(user);
 
@@ -35,7 +36,7 @@ const CustomerProducts = () => {
 
       if (
         String(threadCustomerId || "") === String(customerId) &&
-        (isStaff || !threadMerchantId || String(threadMerchantId) === currentUserId)
+        (isSuperAdmin || !threadMerchantId || String(threadMerchantId) === currentUserId)
       ) {
         fetchProductThreads(false);
       }
@@ -56,7 +57,7 @@ const CustomerProducts = () => {
       window.removeEventListener("chat:changed", handleRefresh);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [customerId, merchantId, isStaff]);
+  }, [customerId, merchantId, isSuperAdmin]);
 
   const fetchProductThreads = async (showLoading = true) => {
     try {
@@ -69,9 +70,9 @@ const CustomerProducts = () => {
 
       if (showLoading) setLoading(true);
       const endpoint =
-        isStaff
+        isSuperAdmin
           ? `${base_url}chat/admin/products/${customerId}${merchantId ? `?merchantId=${merchantId}` : ""}`
-          : `${base_url}chat/products/${customerId}?as=merchant`;
+          : `${base_url}chat/admin/products/${customerId}`;
       const response = await axios.get(endpoint, {
         headers: { Authorization: `Bearer ${token}` },
       });

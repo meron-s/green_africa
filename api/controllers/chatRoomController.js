@@ -1,17 +1,31 @@
 const asyncHandler = require("express-async-handler");
 const chatRoomRepository = require("../repositories/chatRoomRepository");
 const chatMessageRepository = require("../repositories/chatMessageRepository");
+const productRepository = require("../repositories/productRepository");
+
+const SYSTEM_ADMIN_DEFAULT_ID = "0ed7e4a4-7abe-457b-b840-69008542dae7";
 
 /**
  * Start or get existing chat with merchant about a product
  * POST /api/chat/start
  */
 const startChat = asyncHandler(async (req, res) => {
-  const { merchantId, productId } = req.body;
+  let { merchantId, productId } = req.body;
   const customerId = req.user._id || req.user.id;
 
+  if (productId) {
+    const product = await productRepository.findById(productId);
+    if (product && product.postedbyuserid) {
+      merchantId = String(product.postedbyuserid);
+    }
+  }
+
   if (!merchantId) {
-    return res.status(400).json({ message: "Merchant ID is required" });
+    merchantId = SYSTEM_ADMIN_DEFAULT_ID;
+  }
+
+  if (String(merchantId) === String(customerId)) {
+    return res.status(400).json({ message: "You cannot start a chat with yourself" });
   }
 
   // Find or create chat room

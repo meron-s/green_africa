@@ -5,6 +5,7 @@ const productRepository = require("../repositories/productRepository");
 const SYSTEM_ADMIN_DEFAULT_ID = "0ed7e4a4-7abe-457b-b840-69008542dae7";
 
 const userIdFrom = (req) => String(req.user._id || req.user.id);
+const isSuperAdminRole = (role) => String(role || "").toLowerCase() === "superadmin";
 
 const accessError = (thread, userId, userRole) => {
   if (!thread) {
@@ -12,7 +13,7 @@ const accessError = (thread, userId, userRole) => {
   }
 
   // SuperAdmin has platform moderation / auditing access
-  if (userRole === "superAdmin") {
+  if (isSuperAdminRole(userRole)) {
     return null;
   }
 
@@ -128,7 +129,7 @@ const sendThreadMessage = asyncHandler(async (req, res) => {
     String(thread.customerId) === String(userId) ||
     String(thread.merchantId) === String(userId);
 
-  if (!isParticipant && userRole === "superAdmin") {
+  if (!isParticipant && isSuperAdminRole(userRole)) {
     return res.status(403).json({ message: "SuperAdmin is in monitoring mode and cannot send messages directly in this conversation." });
   }
 
@@ -207,7 +208,7 @@ const getAdminChats = asyncHandler(async (req, res) => {
   const userRole = req.user?.role;
 
   // SuperAdmin sees all chats for platform-level monitoring
-  if (userRole === "superAdmin") {
+  if (isSuperAdminRole(userRole)) {
     const chats = await chatThreadRepository.getAdminChats();
     return res.status(200).json({ success: true, chats });
   }
@@ -223,7 +224,7 @@ const getAdminProductThreads = asyncHandler(async (req, res) => {
   const customerId = req.params.otherUserId;
 
   // SuperAdmin can inspect all product threads with optional merchantId filter
-  if (userRole === "superAdmin") {
+  if (isSuperAdminRole(userRole)) {
     const threads = await chatThreadRepository.getAdminProductThreads(
       customerId,
       req.query.merchantId || null
