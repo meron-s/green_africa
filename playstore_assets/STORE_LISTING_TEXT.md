@@ -89,7 +89,7 @@ Every batch is connected to verified local partner farms with transparent harves
 • Email: harvest@greenafricafarm.com
 • Telegram Community: https://t.me/Paul939369
 • Technology Partner: RiseTech ET (http://risetechet.com)
-• Privacy Policy: https://green-africa-farm.vercel.app/privacy-policy
+• Privacy Policy: https://green-africa-one.vercel.app/privacy-policy
 • Headquarters: Addis Ababa, Ethiopia
 
 Download Green Africa Farm today and nourish your family with honest, pure organic produce grown with respect for the land!

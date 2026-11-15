@@ -274,7 +274,12 @@ const MainLayout = () => {
               localStorage.clear();
               window.location.reload();
             } else if (key === "/") {
-              window.open(getMarketplaceUrl(), "_blank", "noopener,noreferrer");
+              const homeUrl = getMarketplaceUrl();
+              if (homeUrl && !homeUrl.includes(window.location.hostname) && !homeUrl.startsWith("/")) {
+                window.open(homeUrl, "_blank", "noopener,noreferrer");
+              } else {
+                navigate("/");
+              }
             } else {
               navigate(key);
             }
@@ -309,7 +314,12 @@ const MainLayout = () => {
               localStorage.clear();
               window.location.reload();
             } else if (key === "/") {
-              window.open(getMarketplaceUrl(), "_blank", "noopener,noreferrer");
+              const homeUrl = getMarketplaceUrl();
+              if (homeUrl && !homeUrl.includes(window.location.hostname) && !homeUrl.startsWith("/")) {
+                window.open(homeUrl, "_blank", "noopener,noreferrer");
+              } else {
+                navigate("/");
+              }
             } else {
               navigate(key);
             }

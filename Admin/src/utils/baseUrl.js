@@ -25,8 +25,13 @@ export const getMarketplaceUrl = () => {
   if (typeof process !== "undefined" && process.env && process.env.REACT_APP_MARKETPLACE_URL) {
     return process.env.REACT_APP_MARKETPLACE_URL;
   }
-  if (typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")) {
-    return `http://${window.location.hostname}:3000`;
+  if (typeof window !== "undefined") {
+    if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
+      return `http://${window.location.hostname}:3000`;
+    }
+    if (window.location.origin) {
+      return window.location.origin;
+    }
   }
-  return "https://green-africa-farm.vercel.app";
+  return "https://green-africa-one.vercel.app";
 };
