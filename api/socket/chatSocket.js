@@ -13,7 +13,8 @@ const isSuperAdminRole = (role) => String(role || "").toLowerCase() === "superad
 
 const canAccessThread = (thread, userId, role) => {
   if (!thread) return false;
-  if (isSuperAdminRole(role)) return true;
+  const normalizedRole = String(role || "").toLowerCase();
+  if (normalizedRole === "superadmin" || normalizedRole === "admin") return true;
   return String(thread.customerId) === String(userId) || String(thread.merchantId) === String(userId);
 };
 
@@ -112,7 +113,8 @@ function initializeChatSocket(io) {
         socket.join(threadId);
         const isParticipant =
           String(thread.customerId) === String(socket.userId) ||
-          String(thread.merchantId) === String(socket.userId);
+          String(thread.merchantId) === String(socket.userId) ||
+          String(socket.userRole || "").toLowerCase() === "admin";
 
         if (isParticipant) {
           await chatThreadRepository.markThreadAsRead(threadId, socket.userId);
@@ -160,7 +162,8 @@ function initializeChatSocket(io) {
 
         const isParticipant =
           String(thread.customerId) === String(socket.userId) ||
-          String(thread.merchantId) === String(socket.userId);
+          String(thread.merchantId) === String(socket.userId) ||
+          String(socket.userRole || "").toLowerCase() === "admin";
 
         if (!isParticipant && isSuperAdminRole(socket.userRole)) {
           socket.emit("chat_error", { message: "SuperAdmin is in monitoring mode and cannot send messages directly in this conversation." });
@@ -194,9 +197,12 @@ function initializeChatSocket(io) {
           mediaUrl || null
         );
 
+        console.log(`💬 [Socket Chat] Message sent in thread ${threadId} by user ${socket.userId} (${socket.userRole}): "${text.slice(0, 30)}"`);
+
         io.to(threadId).emit("new_message", message);
         emitToUser(io, thread.customerId, "new_message", message);
         emitToUser(io, thread.merchantId, "new_message", message);
+        console.log(`📡 [Socket Broadcast] Emitted new_message to thread:${threadId}, customer:${thread.customerId}, merchant:${thread.merchantId}`);
 
         await Promise.all([
           emitThreadState(io, threadId, thread.customerId),
@@ -227,7 +233,8 @@ function initializeChatSocket(io) {
 
         const isParticipant =
           String(thread.customerId) === String(socket.userId) ||
-          String(thread.merchantId) === String(socket.userId);
+          String(thread.merchantId) === String(socket.userId) ||
+          String(socket.userRole || "").toLowerCase() === "admin";
 
         if (!isParticipant) {
           // SuperAdmin in monitoring mode should not mark messages as read

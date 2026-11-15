@@ -289,8 +289,8 @@ const sendMessage = async (
   mediaUrl = null
 ) => {
   const result = await db.query(
-    `INSERT INTO chat_messages (thread_id, sender_id, message_text, message_type, media_url)
-     VALUES ($1, $2, $3, $4, $5)
+    `INSERT INTO chat_messages (thread_id, room_id, sender_id, message_text, message_type, media_url)
+     VALUES ($1, $1, $2, $3, $4, $5)
      RETURNING id`,
     [threadId, senderId, messageText, messageType, mediaUrl]
   );

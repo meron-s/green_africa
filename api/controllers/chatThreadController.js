@@ -17,11 +17,11 @@ const accessError = (thread, userId, userRole) => {
     return null;
   }
 
-  // Admin can ONLY access threads for products they published (thread.merchantId)
-  // Customer can ONLY access threads where they are thread.customerId
+  // Platform admin can manage customer inquiries; Customer can only access their own thread
   const isParticipant =
     String(thread.customerId) === String(userId) ||
-    String(thread.merchantId) === String(userId);
+    String(thread.merchantId) === String(userId) ||
+    String(userRole || "").toLowerCase() === "admin";
 
   if (!isParticipant) {
     return { status: 403, message: "Access denied: You do not have permission to access this conversation" };
@@ -85,7 +85,8 @@ const getThreadMessages = asyncHandler(async (req, res) => {
   // If user is a participant (customer or responsible admin), mark incoming messages as read FIRST
   const isParticipant =
     String(thread.customerId) === String(userId) ||
-    String(thread.merchantId) === String(userId);
+    String(thread.merchantId) === String(userId) ||
+    String(userRole || "").toLowerCase() === "admin";
 
   if (isParticipant) {
     await chatThreadRepository.markThreadAsRead(thread._id, userId);
@@ -135,7 +136,8 @@ const markThreadRead = asyncHandler(async (req, res) => {
 
   const isParticipant =
     String(thread.customerId) === String(userId) ||
-    String(thread.merchantId) === String(userId);
+    String(thread.merchantId) === String(userId) ||
+    String(userRole || "").toLowerCase() === "admin";
 
   if (!isParticipant) {
     return res.status(200).json({ success: true, message: "Monitoring mode: no read status change" });
@@ -180,7 +182,8 @@ const sendThreadMessage = asyncHandler(async (req, res) => {
 
   const isParticipant =
     String(thread.customerId) === String(userId) ||
-    String(thread.merchantId) === String(userId);
+    String(thread.merchantId) === String(userId) ||
+    String(userRole || "").toLowerCase() === "admin";
 
   if (!isParticipant && isSuperAdminRole(userRole)) {
     return res.status(403).json({ message: "SuperAdmin is in monitoring mode and cannot send messages directly in this conversation." });
@@ -203,12 +206,15 @@ const sendThreadMessage = asyncHandler(async (req, res) => {
     mediaUrl || null
   );
 
+  console.log(`💬 [REST Chat] Message sent in thread ${thread._id} by user ${userId} (${userRole}): "${text.slice(0, 30)}"`);
+
   const io = req.app.get("io");
   if (io) {
     const threadRoom = String(thread._id);
     io.to(threadRoom).emit("new_message", message);
     io.to(`user_${String(thread.customerId)}`).emit("new_message", message);
     io.to(`user_${String(thread.merchantId)}`).emit("new_message", message);
+    console.log(`📡 [Chat Broadcast] Emitted new_message to thread:${threadRoom}, customer:${thread.customerId}, merchant:${thread.merchantId}`);
 
     const [customerThread, merchantThread, customerUnread, merchantUnread] = await Promise.all([
       chatThreadRepository.getThreadById(thread._id, thread.customerId),

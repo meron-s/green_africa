@@ -41,13 +41,32 @@ const NewChatRoom = () => {
 
   const [sendError, setSendError] = useState(null);
   const [isSending, setIsSending] = useState(false);
+  const [isLiveConnected, setIsLiveConnected] = useState(false);
 
   useEffect(() => {
     fetchThread();
     fetchMessages();
     const socket = getChatSocket();
 
-    socket?.emit("join_thread", { threadId });
+    const joinRoom = () => {
+      if (socket?.connected) {
+        setIsLiveConnected(true);
+        socket.emit("join_thread", { threadId });
+      }
+    };
+
+    if (socket?.connected) {
+      joinRoom();
+    }
+
+    const handleConnect = () => {
+      setIsLiveConnected(true);
+      joinRoom();
+    };
+
+    const handleDisconnect = () => {
+      setIsLiveConnected(false);
+    };
 
     const handleNewMessage = (message) => {
       const messageThreadId = message.threadId || message.thread_id || message.roomId || message.room_id;
@@ -57,7 +76,7 @@ const NewChatRoom = () => {
       mergeMessages([message], true);
 
       if (!isMonitor && String(senderId) !== String(currentUserId)) {
-        socket.emit("mark_thread_read", { threadId });
+        socket?.emit("mark_thread_read", { threadId });
         const token = getAuthToken();
         if (token) {
           axios.put(`${base_url}chat/thread/${threadId}/read`, {}, {
@@ -80,11 +99,21 @@ const NewChatRoom = () => {
       );
     };
 
+    socket?.on("connect", handleConnect);
+    socket?.on("disconnect", handleDisconnect);
     socket?.on("new_message", handleNewMessage);
     socket?.on("messages_read", handleMessagesRead);
 
+    // Reliable fallback: background poll every 4 seconds to guarantee delivery even if socket reconnects
+    const pollTimer = setInterval(() => {
+      fetchMessages(false);
+    }, 4000);
+
     return () => {
+      clearInterval(pollTimer);
       socket?.emit("leave_thread", { threadId });
+      socket?.off("connect", handleConnect);
+      socket?.off("disconnect", handleDisconnect);
       socket?.off("new_message", handleNewMessage);
       socket?.off("messages_read", handleMessagesRead);
     };
@@ -380,12 +409,32 @@ const NewChatRoom = () => {
               )}
             </div>
 
-            {isMonitor && (
-              <div className="hidden sm:flex items-center space-x-1 px-3 py-1.5 rounded-full bg-emerald-50 text-[#1B4332] border border-blue-200 text-xs font-medium">
-                <FaEye className="text-[#1B4332]" />
-                <span>Monitoring Mode</span>
+            <div className="flex items-center space-x-2">
+              <div
+                className={`flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${
+                  isLiveConnected
+                    ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                    : "bg-amber-50 text-amber-700 border border-amber-200"
+                }`}
+                title={isLiveConnected ? "Real-time WebSocket active" : "Auto-polling fallback active"}
+              >
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    isLiveConnected ? "bg-emerald-500 animate-pulse" : "bg-amber-500"
+                  }`}
+                />
+                <span className="hidden sm:inline">
+                  {isLiveConnected ? "Live" : "Syncing"}
+                </span>
               </div>
-            )}
+
+              {isMonitor && (
+                <div className="hidden sm:flex items-center space-x-1 px-3 py-1.5 rounded-full bg-emerald-50 text-[#1B4332] border border-blue-200 text-xs font-medium">
+                  <FaEye className="text-[#1B4332]" />
+                  <span>Monitoring Mode</span>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>
