@@ -20,8 +20,8 @@ const sendMessage = asyncHandler(async (req, res) => {
     return res.status(404).json({ message: "Chat room not found" });
   }
 
-  if (room.customerId !== senderId && room.merchantId !== senderId) {
-    return res.status(403).json({ message: "Access denied" });
+  if (String(room.customerId) !== String(senderId) && String(room.merchantId) !== String(senderId)) {
+    return res.status(403).json({ message: "Access denied: You do not have permission to send messages in this chat" });
   }
 
   // Check if room is blocked

@@ -69,7 +69,7 @@ const CustomInput = (props) => {
           <button
             type="button"
             onClick={() => setShowPassword((prev) => !prev)}
-            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-emerald-700 transition-colors p-1.5 focus:outline-none cursor-pointer"
+            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-emerald-700 transition-colors p-1.5 focus:outline-none cursor-pointer z-10"
             aria-label={showPassword ? "Hide password" : "Show password"}
             title={showPassword ? "Hide password" : "Show password"}
             tabIndex={-1}

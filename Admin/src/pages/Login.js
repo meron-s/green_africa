@@ -26,14 +26,17 @@ const Login = () => {
     (state) => state.auth
   );
 
+  const getDestinationForRole = (r) => {
+    const normalized = String(r || "").trim().toLowerCase();
+    if (normalized === "superadmin") return "/superAdmin";
+    if (normalized === "admin") return "/admin";
+    return null;
+  };
+
   useEffect(() => {
     const existingUser = JSON.parse(localStorage.getItem("user"));
     if (existingUser?.token) {
-      const roleRedirectMap = {
-        admin: "/admin",
-        superAdmin: "/superAdmin",
-      };
-      const redirectPath = roleRedirectMap[existingUser.role];
+      const redirectPath = getDestinationForRole(existingUser.role);
       if (redirectPath) navigate(redirectPath);
     }
   }, [navigate]);
@@ -52,11 +55,7 @@ const Login = () => {
 
   useEffect(() => {
     if (isSuccess && user) {
-      const roleRedirectMap = {
-        admin: "/admin",
-        superAdmin: "/superAdmin",
-      };
-      const redirectPath = roleRedirectMap[user.role];
+      const redirectPath = getDestinationForRole(user.role);
       if (redirectPath) navigate(redirectPath);
     }
   }, [user, isError, isSuccess, navigate]);

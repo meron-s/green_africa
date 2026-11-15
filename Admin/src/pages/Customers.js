@@ -35,9 +35,10 @@ const Customers = () => {
   );
   const data1 = [];
   for (let i = 0; i < customerstate.length; i++) {
-    if (customerstate[i]?.role !== "admin") {
+    const role = String(customerstate[i]?.role || "").trim().toLowerCase();
+    if (role !== "admin" && role !== "superadmin") {
       data1.push({
-        key: i + 1,
+        key: data1.length + 1,
         name: (customerstate[i]?.firstname || '') + " " + (customerstate[i]?.lastname || ''),
         email: customerstate[i]?.email,
         mobile: customerstate[i]?.mobile,

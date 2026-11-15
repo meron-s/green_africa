@@ -14,8 +14,7 @@ import { FaBell } from "react-icons/fa";
 import { RiCouponLine } from "react-icons/ri";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { Link } from "react-router-dom";
-import { Outlet } from "react-router-dom";
+import { Link, Outlet, useNavigate, useLocation } from "react-router-dom";
 import { ImBlog } from "react-icons/im";
 import { RiAdvertisementLine } from "react-icons/ri";
 import { SiCoinmarketcap } from "react-icons/si";
@@ -26,7 +25,6 @@ import { TbCategoryPlus } from "react-icons/tb";
 import { IoPricetagSharp } from "react-icons/io5";
 import { ImPriceTags } from "react-icons/im";
 import { Layout, Menu, Drawer, theme } from "antd";
-import { useNavigate } from "react-router-dom";
 import agriShopIcon from "../assets/agri-shop-icon.svg";
 import agriShopLogo from "../assets/agri-shop-logo-horizontal.svg";
 import { getMarketplaceUrl } from "../utils/baseUrl";
@@ -37,15 +35,18 @@ const MainLayout = () => {
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [name, setName] = useState("");
   const [photoUrl, setPhotoUrl] = useState("");
+  const [userRole, setUserRole] = useState("admin");
   const {
     token: { colorBgContainer },
   } = theme.useToken();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const syncUserData = () => {
     try {
       const user = JSON.parse(localStorage.getItem("user") || "null");
       setName(user?.firstname || user?.name || "Eliyas");
+      setUserRole(String(user?.role || "admin").trim());
       const pic = user?.ProfilePicture || user?.profile_picture || user?.profilePicture;
       let url = "";
       if (Array.isArray(pic) && pic.length > 0) {
@@ -68,6 +69,22 @@ const MainLayout = () => {
       window.removeEventListener("storage", syncUserData);
     };
   }, []);
+
+  // SuperAdmins must never be hosted in the standard Admin Panel; redirect immediately
+  useEffect(() => {
+    try {
+      const user = JSON.parse(localStorage.getItem("user") || "null");
+      const role = String(user?.role || "").trim().toLowerCase();
+      if (role === "superadmin") {
+        navigate("/superAdmin", { replace: true });
+      }
+    } catch (_) {}
+  }, [navigate]);
+
+  const selectedKey = (() => {
+    const raw = location.pathname.replace(/^\/admin\/?/, "");
+    return raw ? raw.split("/")[0] : "";
+  })();
 
   const menuItems = [
     {
@@ -246,7 +263,7 @@ const MainLayout = () => {
         <Menu
           theme="dark"
           mode="inline"
-          defaultSelectedKeys={[""]}
+          selectedKeys={[selectedKey]}
           style={{
             background: '#FAFCFA',
             border: 'none',
@@ -280,7 +297,7 @@ const MainLayout = () => {
         <Menu
           theme="dark"
           mode="inline"
-          defaultSelectedKeys={[""]}
+          selectedKeys={[selectedKey]}
           style={{
             background: '#FAFCFA',
             border: 'none',
@@ -396,10 +413,10 @@ const MainLayout = () => {
                     padding: '2px 6px',
                     letterSpacing: '0.06em',
                     width: 'fit-content',
-                    background: '#1B7A4A',
+                    background: String(userRole || '').trim().toLowerCase() === 'superadmin' ? '#0B4A2D' : '#1B7A4A',
                   }}
                 >
-                  ADMIN
+                  {String(userRole || '').trim().toLowerCase() === 'superadmin' ? 'SUPER ADMIN' : 'ADMIN'}
                 </span>
               </div>
             </Link>

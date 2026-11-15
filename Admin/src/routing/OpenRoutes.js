@@ -13,10 +13,11 @@ export const OpenRoutes = ({ children }) => {
   if (location.pathname === "/login") {
     // If already logged in with a valid staff role, redirect to their dashboard
     if (user?.token) {
-      if (user.role === "superAdmin") {
+      const role = String(user.role || "").trim().toLowerCase();
+      if (role === "superadmin") {
         return <Navigate to="/superAdmin" replace={true} />;
       }
-      if (user.role === "admin") {
+      if (role === "admin") {
         return <Navigate to="/admin" replace={true} />;
       }
       // If user has a stale session from non-staff role (e.g. merchant/user), clear it so they can log in as staff

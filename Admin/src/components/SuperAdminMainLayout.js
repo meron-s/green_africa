@@ -15,8 +15,7 @@ import { BsChatDots } from "react-icons/bs";
 import { RiCouponLine } from "react-icons/ri";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { Link } from "react-router-dom";
-import { Outlet } from "react-router-dom";
+import { Link, Outlet, useNavigate, useLocation } from "react-router-dom";
 import { ImBlog } from "react-icons/im";
 import { RiAdvertisementLine } from "react-icons/ri";
 import { SiCoinmarketcap } from "react-icons/si";
@@ -40,7 +39,6 @@ import { getAllActivities, UpdateActivitie, getUnreadActivities } from "../featu
 import { format } from 'date-fns';
 
 import { Layout, Menu, Drawer, theme } from "antd";
-import { useNavigate } from "react-router-dom";
 import agriShopIcon from "../assets/agri-shop-icon.svg";
 import agriShopLogo from "../assets/agri-shop-logo-horizontal.svg";
 import { getMarketplaceUrl } from "../utils/baseUrl";
@@ -53,6 +51,7 @@ const SuperAdminMainLayout = () => {
     token: { colorBgContainer },
   } = theme.useToken();
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useDispatch();
   const [isDropDown, setIsDropDown] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -99,6 +98,22 @@ const SuperAdminMainLayout = () => {
       window.removeEventListener("storage", syncUserData);
     };
   }, []);
+
+  // Standard admins must never be hosted in the Super Admin Portal; redirect immediately
+  useEffect(() => {
+    try {
+      const user = JSON.parse(localStorage.getItem("user") || "null");
+      const role = String(user?.role || "").trim().toLowerCase();
+      if (role === "admin") {
+        navigate("/admin", { replace: true });
+      }
+    } catch (_) {}
+  }, [navigate]);
+
+  const selectedKey = (() => {
+    const raw = location.pathname.replace(/^\/superAdmin\/?/, "");
+    return raw ? raw.split("/")[0] : "";
+  })();
 
   const activities = Allactivities.activityLogs;
   const toggleDropdown = () => {
@@ -326,7 +341,7 @@ const SuperAdminMainLayout = () => {
         <Menu
           theme="dark"
           mode="inline"
-          defaultSelectedKeys={[""]}
+          selectedKeys={[selectedKey]}
           style={{
             background: '#FAFCFA',
             border: 'none',
@@ -360,7 +375,7 @@ const SuperAdminMainLayout = () => {
         <Menu
           theme="dark"
           mode="inline"
-          defaultSelectedKeys={[""]}
+          selectedKeys={[selectedKey]}
           style={{
             background: '#FAFCFA',
             border: 'none',
