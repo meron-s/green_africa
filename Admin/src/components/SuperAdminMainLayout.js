@@ -57,6 +57,7 @@ const SuperAdminMainLayout = () => {
   const [isDropDown, setIsDropDown] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [Name, setName] = useState("");
+  const [photoUrl, setPhotoUrl] = useState("");
 
   const handleActivityClick = (id) => {
     dispatch(UpdateActivitie(id));
@@ -72,9 +73,31 @@ const SuperAdminMainLayout = () => {
     dispatch(getUnreadActivities());
   }, [dispatch]);
 
+  const syncUserData = () => {
+    try {
+      const user = JSON.parse(localStorage.getItem("user") || "null");
+      setName(user?.firstname || user?.name || "Super Admin");
+      const pic = user?.ProfilePicture || user?.profile_picture || user?.profilePicture;
+      let url = "";
+      if (Array.isArray(pic) && pic.length > 0) {
+        url = pic[0]?.secure_url || pic[0]?.url || (typeof pic[0] === "string" ? pic[0] : "");
+      } else if (pic && typeof pic === "object") {
+        url = pic.secure_url || pic.url || "";
+      } else if (typeof pic === "string") {
+        url = pic;
+      }
+      setPhotoUrl(url);
+    } catch (_) {}
+  };
+
   useEffect(() => {
-    const user = JSON.parse(localStorage.getItem("user") || "null");
-    setName(user?.firstname || user?.name || "Super Admin");
+    syncUserData();
+    window.addEventListener("userProfileUpdated", syncUserData);
+    window.addEventListener("storage", syncUserData);
+    return () => {
+      window.removeEventListener("userProfileUpdated", syncUserData);
+      window.removeEventListener("storage", syncUserData);
+    };
   }, []);
 
   const activities = Allactivities.activityLogs;
@@ -483,8 +506,17 @@ const SuperAdminMainLayout = () => {
                   className="cursor-pointer flex items-center gap-2.5 no-underline group"
                   style={{ lineHeight: 'normal' }}
                 >
-                  <div className="w-9 h-9 min-w-[36px] border-2 border-white rounded-full flex items-center justify-center text-white font-bold text-sm shadow-sm flex-shrink-0" style={{ background: '#0B4A2D' }}>
-                    {Name ? Name.charAt(0).toUpperCase() : "S"}
+                  <div className="w-9 h-9 min-w-[36px] border-2 border-white rounded-full overflow-hidden flex items-center justify-center text-white font-bold text-sm shadow-sm flex-shrink-0" style={{ background: '#0B4A2D' }}>
+                    {photoUrl ? (
+                      <img
+                        src={photoUrl}
+                        alt={Name || "Super Admin"}
+                        className="w-full h-full object-cover"
+                        onError={() => setPhotoUrl("")}
+                      />
+                    ) : (
+                      Name ? Name.charAt(0).toUpperCase() : "S"
+                    )}
                   </div>
                   <div className="flex flex-col text-left" style={{ lineHeight: 1.2 }}>
                     <div className="flex items-center gap-1.5">

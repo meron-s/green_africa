@@ -75,6 +75,7 @@ router.post("/reset-password", resetPassword);
 router.post("/request-pin-change-otp", authMiddleware, requestPinChangeOTP);
 router.put("/change-pin", authMiddleware, changePin);
 router.put("/password", authMiddleware, updatePassword);
+router.put("/change-password", authMiddleware, updatePassword);
 router.post("/login", loginUserCtrl);
 router.post("/google-login", googleLoginCtrl);
 router.post("/cart", authMiddleware, userCart);

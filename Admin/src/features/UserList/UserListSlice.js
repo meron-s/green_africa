@@ -90,6 +90,22 @@ export const deleteUser = createAsyncThunk(
   }
 );
 
+export const changePassword = createAsyncThunk(
+  "user/changePassword",
+  async (passwordData, thunkAPI) => {
+    try {
+      return await userService.changePassword(passwordData);
+    } catch (error) {
+      const message =
+        error.response?.data?.message ||
+        error.response?.data?.error ||
+        error.message ||
+        "Failed to change password";
+      return thunkAPI.rejectWithValue(message);
+    }
+  }
+);
+
 export const getUserCount = createAsyncThunk(
   "user/getUserCount",
   async (_, thunkAPI) => {

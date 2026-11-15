@@ -57,6 +57,11 @@ const getUserCount = async () => {
   console.log(response.data)
   return response.data;
 };
+// Change account password
+const changePassword = async (passwordData) => {
+  const response = await axios.put(`${base_url}user/password`, passwordData, config);
+  return response.data;
+};
 // Export all functions as userService
 const userService = {
   getUsers,
@@ -68,6 +73,7 @@ const userService = {
   updateUserProfile,
   getAllUsers,
   updateUserProfilePicture,
+  changePassword,
 };
 
 export default userService;

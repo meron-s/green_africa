@@ -14,6 +14,8 @@ const cartRepository = require("../repositories/cartRepository");
 const orderRepository = require("../repositories/orderRepository");
 const storeRepository = require("../repositories/storeRepository");
 const { hashPassword, comparePassword, createHashedOTP } = require("../services/passwordService");
+const { clearCache } = require("../middlewares/cacheMiddleware");
+const { createActivity } = require("../services/activityService");
 
 const generateOTPPassword = () => Math.floor(100000 + Math.random() * 900000).toString();
 
@@ -442,6 +444,8 @@ const loginUserCtrl = asyncHandler(async (req, res) => {
     email: findUser.email,
     mobile: findUser.mobile,
     role: findUser.role,
+    ProfilePicture: findUser.ProfilePicture || findUser.profile_picture || findUser.profilePicture || [],
+    profile_picture: findUser.profile_picture || findUser.ProfilePicture || findUser.profilePicture || [],
     token: generateToken(findUser._id),
   });
 });
@@ -575,6 +579,8 @@ const googleLoginCtrl = asyncHandler(async (req, res) => {
     email: user.email,
     mobile: user.mobile || "",
     role: user.role,
+    ProfilePicture: user.ProfilePicture || user.profile_picture || user.profilePicture || [],
+    profile_picture: user.profile_picture || user.ProfilePicture || user.profilePicture || [],
     token: generateToken(user._id),
   });
 });
@@ -614,8 +620,51 @@ const updatedUser = asyncHandler(async (req, res) => {
   if (profile.whatsapp !== undefined) updateData.whatsapp = profile.whatsapp;
   if (profile.telegram !== undefined) updateData.telegram = profile.telegram;
 
-  if (profile.ProfilePicture !== undefined || profile.profilePicture !== undefined) {
-    updateData.profile_picture = profile.ProfilePicture || profile.profilePicture;
+  const rawPic =
+    profile.ProfilePicture !== undefined
+      ? profile.ProfilePicture
+      : profile.profilePicture !== undefined
+      ? profile.profilePicture
+      : profile.profile_picture;
+
+  if (rawPic !== undefined) {
+    let normalizedPic = [];
+    if (Array.isArray(rawPic)) {
+      normalizedPic = rawPic.map((item) => {
+        if (typeof item === "string") {
+          return { secure_url: item, url: item, public_id: "" };
+        }
+        if (item && typeof item === "object") {
+          const url = item.secure_url || item.url || item.path || "";
+          return {
+            ...item,
+            secure_url: url,
+            url: url,
+            public_id: item.public_id || "",
+          };
+        }
+        return item;
+      });
+    } else if (rawPic && typeof rawPic === "object") {
+      const url = rawPic.secure_url || rawPic.url || rawPic.path || "";
+      normalizedPic = [
+        {
+          ...rawPic,
+          secure_url: url,
+          url: url,
+          public_id: rawPic.public_id || "",
+        },
+      ];
+    } else if (typeof rawPic === "string" && rawPic.trim().length > 0) {
+      normalizedPic = [
+        {
+          secure_url: rawPic.trim(),
+          url: rawPic.trim(),
+          public_id: "",
+        },
+      ];
+    }
+    updateData.profile_picture = normalizedPic;
   }
 
   // Only SuperAdmin can modify roles or activation status of users
@@ -631,6 +680,10 @@ const updatedUser = asyncHandler(async (req, res) => {
   const user = await userRepository.updateById(userId, updateData);
   if (!user) return res.status(404).json({ message: "User not found" });
 
+  if (typeof clearCache === "function") {
+    clearCache("/user");
+  }
+
   createActivity({
     action: "Update User Profile",
     resource: "User",
@@ -639,7 +692,16 @@ const updatedUser = asyncHandler(async (req, res) => {
     details: { updatedFields: Object.keys(updateData) },
   }).catch((err) => console.error("Activity log error:", err.message));
 
-  res.status(200).json({ message: "Profile updated successfully", user });
+  const safeUser = { ...user };
+  delete safeUser.password;
+  delete safeUser.refresh_token;
+  delete safeUser.email_verification_otp;
+  delete safeUser.email_verification_expires;
+  delete safeUser.password_reset_otp;
+  delete safeUser.password_reset_expires;
+  delete safeUser.password_reset_token;
+
+  res.status(200).json({ message: "Profile updated successfully", user: safeUser });
 });
 
 const saveAddress = asyncHandler(async (req, res) => {
@@ -652,7 +714,17 @@ const getallUser = asyncHandler(async (req, res) => res.json(await userRepositor
 
 const getaUser = asyncHandler(async (req, res) => {
   validateMongoDbId(req.params.id);
-  res.json({ getaUser: await userRepository.findById(req.params.id) });
+  const user = await userRepository.findById(req.params.id);
+  if (!user) return res.status(404).json({ message: "User not found" });
+  const safeUser = { ...user };
+  delete safeUser.password;
+  delete safeUser.refresh_token;
+  delete safeUser.email_verification_otp;
+  delete safeUser.email_verification_expires;
+  delete safeUser.password_reset_otp;
+  delete safeUser.password_reset_expires;
+  delete safeUser.password_reset_token;
+  res.json({ getaUser: safeUser });
 });
 
 const deleteaUser = asyncHandler(async (req, res) => {
@@ -710,14 +782,74 @@ const deleteDeliveryBoy = async (req, res) => {
 };
 
 const updatePassword = asyncHandler(async (req, res) => {
-  validateMongoDbId(req.user._id);
-  if (req.body.password) {
-    return res.json(await userRepository.updateById(req.user._id, {
-      password: await hashPassword(req.body.password),
-      password_changed_at: new Date(),
-    }));
+  const userId = req.user?._id || req.user?.id;
+  if (!userId) {
+    return res.status(401).json({ status: "fail", message: "Unauthorized: User not found in session." });
   }
-  res.json(await userRepository.findById(req.user._id));
+
+  const { currentPassword, newPassword, confirmPassword, password } = req.body;
+  const targetNewPassword = newPassword || password;
+
+  if (!currentPassword) {
+    return res.status(400).json({ status: "fail", message: "Current password is required." });
+  }
+
+  if (!targetNewPassword) {
+    return res.status(400).json({ status: "fail", message: "New password is required." });
+  }
+
+  if (confirmPassword !== undefined && confirmPassword !== null && targetNewPassword !== confirmPassword) {
+    return res.status(400).json({ status: "fail", message: "New password and confirmation password do not match." });
+  }
+
+  const user = await userRepository.findById(userId);
+  if (!user) {
+    return res.status(404).json({ status: "fail", message: "User not found." });
+  }
+
+  const isCurrentValid = await comparePassword(currentPassword, user.password);
+  if (!isCurrentValid) {
+    return res.status(400).json({ status: "fail", message: "Current password is incorrect." });
+  }
+
+  if (currentPassword === targetNewPassword) {
+    return res.status(400).json({ status: "fail", message: "New password must be different from current password." });
+  }
+
+  // Strong password requirements: minimum 8 characters, at least 1 letter, at least 1 number
+  if (targetNewPassword.length < 8) {
+    return res.status(400).json({ status: "fail", message: "Password must be at least 8 characters long." });
+  }
+  if (!/[a-zA-Z]/.test(targetNewPassword)) {
+    return res.status(400).json({ status: "fail", message: "Password must contain at least one letter." });
+  }
+  if (!/[0-9]/.test(targetNewPassword)) {
+    return res.status(400).json({ status: "fail", message: "Password must contain at least one number." });
+  }
+
+  const hashedPassword = await hashPassword(targetNewPassword);
+  await userRepository.updateById(userId, {
+    password: hashedPassword,
+    password_changed_at: new Date(),
+  });
+
+  if (typeof clearCache === "function") {
+    clearCache("/user");
+  }
+
+  const { createActivity } = require("../services/activityService");
+  createActivity({
+    action: "Change Password",
+    resource: "User",
+    resourceId: userId,
+    user: userId,
+    details: { status: "success" },
+  }).catch((err) => console.error("Activity log error:", err.message));
+
+  return res.status(200).json({
+    status: "success",
+    message: "Password changed successfully.",
+  });
 });
 
 const forgotPasswordToken = asyncHandler(async (req, res) => {

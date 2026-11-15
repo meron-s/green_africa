@@ -23,8 +23,20 @@ const serializeRow = (row) => {
     serialized.PostedByuserId = serialized.postedbyuserid;
   }
 
-  if (serialized.profilePicture && !serialized.ProfilePicture) {
-    serialized.ProfilePicture = serialized.profilePicture;
+  let pic = serialized.profilePicture || serialized.profile_picture || serialized.ProfilePicture;
+  if (typeof pic === "string" && (pic.startsWith("[") || pic.startsWith("{"))) {
+    try {
+      pic = JSON.parse(pic);
+    } catch (_) {}
+  }
+  if (pic) {
+    if (!Array.isArray(pic) && typeof pic === "object") {
+      pic = [pic];
+    } else if (typeof pic === "string" && pic.trim().length > 0) {
+      pic = [{ secure_url: pic.trim(), url: pic.trim() }];
+    }
+    serialized.profilePicture = pic;
+    serialized.ProfilePicture = pic;
   }
 
   if (serialized.tinNumber && !serialized.TinNumber) {

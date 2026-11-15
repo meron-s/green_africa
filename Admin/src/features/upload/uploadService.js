@@ -4,13 +4,13 @@ import { base_url } from "../../utils/baseUrl";
 
 const uploadImg = async (data) => {
   try {
+    const authHeaders = config?.headers || {};
     const response = await axios.post(
       `${base_url}upload/create`,
       data,
       {
-        ...config,
         headers: {
-          'Content-Type': 'multipart/form-data',
+          ...authHeaders,
         },
         timeout: 600000,
       }

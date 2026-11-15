@@ -29,16 +29,30 @@ function UserProfile() {
     }
   }, [id, dispatch]);
 
+  const extractPhotoUrl = (user) => {
+    if (!user) return "";
+    const pic = user.ProfilePicture || user.profile_picture || user.profilePicture;
+    if (Array.isArray(pic) && pic.length > 0) {
+      return pic[0]?.secure_url || pic[0]?.url || (typeof pic[0] === "string" ? pic[0] : "");
+    }
+    if (pic && typeof pic === "object") {
+      return pic.secure_url || pic.url || "";
+    }
+    if (typeof pic === "string") return pic;
+    return "";
+  };
+
   useEffect(() => {
     if (userState && !isEditing) {
+      const photoUrl = extractPhotoUrl(userState);
       setProfileInfo({
         firstname: userState.firstname || "",
         lastname: userState.lastname || "",
         mobile: userState.mobile || "",
         email: userState.email || "",
-        ProfilePicture: userState.ProfilePicture ? [userState.ProfilePicture.secure_url] : [],
+        ProfilePicture: photoUrl ? [{ secure_url: photoUrl, url: photoUrl }] : [],
       });
-      setPreviewImage(userState.ProfilePicture?.secure_url || "");
+      setPreviewImage(photoUrl);
     }
   }, [userState, isEditing]);
 

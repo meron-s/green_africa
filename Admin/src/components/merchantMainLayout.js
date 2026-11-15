@@ -46,15 +46,38 @@ const MerchantMainLayout = () => {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [name, setName] = useState("");
+  const [photoUrl, setPhotoUrl] = useState("");
   const [unreadMessages, setUnreadMessages] = useState(0);
   const {
     token: { colorBgContainer },
   } = theme.useToken();
   const navigate = useNavigate();
 
+  const syncUserData = () => {
+    try {
+      const user = JSON.parse(localStorage.getItem("user") || "null");
+      setName(user?.firstname || user?.name || "Merchant");
+      const pic = user?.ProfilePicture || user?.profile_picture || user?.profilePicture;
+      let url = "";
+      if (Array.isArray(pic) && pic.length > 0) {
+        url = pic[0]?.secure_url || pic[0]?.url || (typeof pic[0] === "string" ? pic[0] : "");
+      } else if (pic && typeof pic === "object") {
+        url = pic.secure_url || pic.url || "";
+      } else if (typeof pic === "string") {
+        url = pic;
+      }
+      setPhotoUrl(url);
+    } catch (_) {}
+  };
+
   useEffect(() => {
-    const user = JSON.parse(localStorage.getItem("user") || "null");
-    setName(user?.firstname || user?.name || "Merchant");
+    syncUserData();
+    window.addEventListener("userProfileUpdated", syncUserData);
+    window.addEventListener("storage", syncUserData);
+    return () => {
+      window.removeEventListener("userProfileUpdated", syncUserData);
+      window.removeEventListener("storage", syncUserData);
+    };
   }, []);
 
   useEffect(() => {
@@ -361,8 +384,17 @@ const MerchantMainLayout = () => {
               className="cursor-pointer flex items-center gap-2 sm:gap-2.5 no-underline group"
               style={{ lineHeight: 'normal' }}
             >
-              <div className="w-9 h-9 min-w-[36px] bg-emerald-900 border-2 border-white rounded-full flex items-center justify-center text-white font-bold text-sm shadow-sm flex-shrink-0">
-                {name ? name.charAt(0).toUpperCase() : "M"}
+              <div className="w-9 h-9 min-w-[36px] bg-emerald-900 border-2 border-white rounded-full overflow-hidden flex items-center justify-center text-white font-bold text-sm shadow-sm flex-shrink-0">
+                {photoUrl ? (
+                  <img
+                    src={photoUrl}
+                    alt={name || "Merchant"}
+                    className="w-full h-full object-cover"
+                    onError={() => setPhotoUrl("")}
+                  />
+                ) : (
+                  name ? name.charAt(0).toUpperCase() : "M"
+                )}
               </div>
               <div className="flex flex-col text-left" style={{ lineHeight: 1.2 }}>
                 <div className="flex items-center gap-1">
