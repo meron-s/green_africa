@@ -26,7 +26,11 @@ function isNativeAppOrigin(origin) {
 
 function isAllowedOrigin(origin) {
   if (isNativeAppOrigin(origin)) return true;
-  return allowedOrigins.includes(normalizeOrigin(origin));
+  const normalized = normalizeOrigin(origin);
+  if (allowedOrigins.includes(normalized)) return true;
+  // Automatically permit all Vercel production, branch, and preview deployments
+  if (/^https:\/\/[a-z0-9\-_.]+\.vercel\.app$/i.test(normalized)) return true;
+  return false;
 }
 
 function corsOrigin(origin, callback) {

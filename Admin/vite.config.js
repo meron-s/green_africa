@@ -7,13 +7,17 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       react({
-        // Enable JSX parsing in .js files
-        include: /\.(jsx|js)$/,
+        // Only run JSX Babel transform on src files (prevents processing node_modules)
+        include: /src\/.*\.[jt]sx?$/,
       }),
     ],
     server: {
       port: 3000,
       open: false,
+    },
+    build: {
+      outDir: 'dist',
+      chunkSizeWarningLimit: 2000,
     },
     esbuild: {
       loader: 'jsx',
