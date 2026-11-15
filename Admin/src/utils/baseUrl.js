@@ -19,19 +19,23 @@ const resolveBaseUrl = () => {
 export const base_url = resolveBaseUrl();
 
 export const getMarketplaceUrl = () => {
-  if (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.VITE_MARKETPLACE_URL) {
-    return import.meta.env.VITE_MARKETPLACE_URL;
-  }
-  if (typeof process !== "undefined" && process.env && process.env.REACT_APP_MARKETPLACE_URL) {
-    return process.env.REACT_APP_MARKETPLACE_URL;
-  }
-  if (typeof window !== "undefined") {
+  if (typeof window !== "undefined" && window.location) {
     if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
       return `http://${window.location.hostname}:3000`;
     }
-    if (window.location.origin) {
+    if (window.location.origin && !window.location.origin.includes("green-africa-farm.vercel.app")) {
       return window.location.origin;
     }
   }
+
+  const rawEnvUrl =
+    (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.VITE_MARKETPLACE_URL) ||
+    (typeof process !== "undefined" && process.env && process.env.REACT_APP_MARKETPLACE_URL) ||
+    "";
+
+  if (rawEnvUrl && !rawEnvUrl.includes("green-africa-farm.vercel.app")) {
+    return rawEnvUrl;
+  }
+
   return "https://green-africa-one.vercel.app";
 };

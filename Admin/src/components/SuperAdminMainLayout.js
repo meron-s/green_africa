@@ -352,12 +352,7 @@ const SuperAdminMainLayout = () => {
               localStorage.clear();
               window.location.reload();
             } else if (key === "/") {
-              const homeUrl = getMarketplaceUrl();
-              if (homeUrl && !homeUrl.includes(window.location.hostname) && !homeUrl.startsWith("/")) {
-                window.open(homeUrl, "_blank", "noopener,noreferrer");
-              } else {
-                navigate("/");
-              }
+              navigate("/");
             } else {
               navigate(key);
             }
@@ -392,12 +387,7 @@ const SuperAdminMainLayout = () => {
               localStorage.clear();
               window.location.reload();
             } else if (key === "/") {
-              const homeUrl = getMarketplaceUrl();
-              if (homeUrl && !homeUrl.includes(window.location.hostname) && !homeUrl.startsWith("/")) {
-                window.open(homeUrl, "_blank", "noopener,noreferrer");
-              } else {
-                navigate("/");
-              }
+              navigate("/");
             } else {
               navigate(key);
             }
