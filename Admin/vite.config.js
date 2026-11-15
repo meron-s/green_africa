@@ -32,10 +32,9 @@ export default defineConfig(({ mode }) => {
       },
     },
     define: {
-      'process.env': {
-        REACT_APP_API_URL: env.REACT_APP_API_URL || env.VITE_REACT_APP_API_URL || 'http://localhost:4000/api/',
-        ...env,
-      },
+      'process.env.REACT_APP_API_URL': JSON.stringify(env.REACT_APP_API_URL || env.VITE_REACT_APP_API_URL || 'http://localhost:4000/api/'),
+      'process.env.REACT_APP_MARKETPLACE_URL': JSON.stringify(env.REACT_APP_MARKETPLACE_URL || env.VITE_MARKETPLACE_URL || 'https://green-africa-farm.vercel.app'),
+      'process.env.NODE_ENV': JSON.stringify(mode),
     },
   };
 });
