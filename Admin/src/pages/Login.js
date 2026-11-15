@@ -205,9 +205,9 @@ const Login = () => {
           {isError && (
             <div className="text-center text-red-700 text-sm font-semibold p-3 bg-red-50 rounded-xl border border-red-200">
               {typeof message === "string"
-                ? message
+                ? (message === "Rejected" ? "Unable to connect to server (Network/CORS error)." : message)
                 : message?.message === "Rejected"
-                  ? "Authorization Failed"
+                  ? "Unable to connect to server (Network/CORS error)."
                   : message?.message || "Invalid email or password."}
             </div>
           )}

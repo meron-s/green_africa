@@ -1,7 +1,22 @@
-export const base_url =
-  (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.VITE_REACT_APP_API_URL) ||
-  (typeof process !== "undefined" && process.env && process.env.REACT_APP_API_URL) ||
-  "http://localhost:4000/api/";
+const resolveBaseUrl = () => {
+  // If running in browser on Vercel (*.vercel.app), route via same-origin reverse-proxy (/api/)
+  // defined in vercel.json. This completely prevents browser CORS blocking.
+  if (
+    typeof window !== "undefined" &&
+    window.location &&
+    window.location.hostname.endsWith(".vercel.app")
+  ) {
+    return "/api/";
+  }
+
+  return (
+    (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.VITE_REACT_APP_API_URL) ||
+    (typeof process !== "undefined" && process.env && process.env.REACT_APP_API_URL) ||
+    "http://localhost:4000/api/"
+  );
+};
+
+export const base_url = resolveBaseUrl();
 
 export const getMarketplaceUrl = () => {
   if (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.VITE_MARKETPLACE_URL) {

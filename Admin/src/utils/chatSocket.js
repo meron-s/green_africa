@@ -64,7 +64,11 @@ export const getChatSocket = () => {
   if (socket) socket.disconnect();
 
   activeToken = token;
-  socket = io(base_url.replace(/\/api\/?$/, ""), {
+  const socketTarget = base_url.startsWith("http")
+    ? base_url.replace(/\/api\/?$/, "")
+    : ((typeof import.meta !== "undefined" && import.meta.env?.VITE_REACT_APP_API_URL?.replace(/\/api\/?$/, "")) || "https://api-green-africa-farmi.diredawarashotel.com");
+
+  socket = io(socketTarget, {
     auth: { token },
     transports: ["polling", "websocket"],
     reconnection: true,

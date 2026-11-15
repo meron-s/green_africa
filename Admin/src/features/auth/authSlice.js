@@ -122,7 +122,7 @@ export const authSlice = createSlice({
       .addCase(login.rejected, (state, action) => {
         state.isError = true;
         state.isSuccess = false;
-        state.message = action.error?.message || action.payload || "Login failed";
+        state.message = action.payload || (action.error?.message === "Rejected" ? "Unable to connect to server (CORS / Network Error)" : action.error?.message) || "Login failed";
         state.isLoading = false;
       })
       .addCase(googleLogin.pending, (state) => {
@@ -138,7 +138,7 @@ export const authSlice = createSlice({
       .addCase(googleLogin.rejected, (state, action) => {
         state.isError = true;
         state.isSuccess = false;
-        state.message = action.error?.message || action.payload || "Google login failed";
+        state.message = action.payload || (action.error?.message === "Rejected" ? "Google login failed" : action.error?.message) || "Google login failed";
         state.isLoading = false;
       })
       .addCase(getOrders.pending, (state) => {
