@@ -52,7 +52,9 @@ const ProductDetails = () => {
           
           {/* Price & Discount */}
           <div className="flex items-center space-x-3">
-            <span className="text-3xl font-bold text-gray-900">{product.price}<span className="text-sm">ETB</span></span>
+            <span className="text-3xl font-bold text-gray-900">
+              {product.price} <span className="text-sm font-normal text-gray-500">ETB / per {product.unit || 'item'}</span>
+            </span>
             {product.oldPrice && (
               <>
                 <span className="text-gray-500 line-through">{product.oldPrice}<span className="text-sm">ETB</span></span>
@@ -77,6 +79,27 @@ const ProductDetails = () => {
             <h3 className="text-lg font-semibold text-gray-800">Description</h3>
             <div className="text-gray-700 prose" dangerouslySetInnerHTML={{ __html: product.description }} />
           </div>
+
+          {/* Category Specifications */}
+          {product.attributes && Object.keys(product.attributes).length > 0 && (
+            <div className="mt-4 pt-4 border-t border-gray-100">
+              <h3 className="text-lg font-semibold text-gray-800 mb-3">Specifications & Details</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {Object.entries(product.attributes)
+                  .filter(([k, v]) => v && k !== "unit")
+                  .map(([k, v]) => (
+                    <div key={k} className="p-2.5 bg-gray-50 rounded-lg border border-gray-200">
+                      <span className="text-xs uppercase font-semibold text-gray-500 block mb-0.5">
+                        {k.replace(/([A-Z])/g, " $1")}
+                      </span>
+                      <span className="text-sm font-medium text-gray-900">
+                        {String(v)}
+                      </span>
+                    </div>
+                  ))}
+              </div>
+            </div>
+          )}
 
           {/* Ratings */}
           {product.reviews?.length > 0 && (

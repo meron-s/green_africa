@@ -25,7 +25,15 @@ import {
   AiOutlineCheckCircle,
   AiOutlineInfoCircle 
 } from "react-icons/ai";
-import { FaBoxes, FaTags, FaDollarSign, FaImage, FaLock } from "react-icons/fa";
+import { FaBoxes, FaTags, FaDollarSign, FaImage, FaLock, FaSlidersH, FaCar, FaBuilding, FaMobileAlt, FaLaptop, FaCouch, FaAppleAlt } from "react-icons/fa";
+import {
+  getCategoryFieldDefs,
+  getDefaultUnit,
+  getPriceUnitOptions,
+  getCategoryHeading,
+  normalizeCategoryKey,
+  CATEGORY_KEYS,
+} from "../utils/categoryFields";
 
 const schema = yup.object().shape({
   title: yup.string().trim().required("Product title is required"),
@@ -59,6 +67,8 @@ const schema = yup.object().shape({
     .integer("Quantity must be a whole number")
     .min(0, "Quantity cannot be negative")
     .required("Quantity is required"),
+  unit: yup.string().nullable(),
+  attributes: yup.object().nullable(),
   store: yup.string().nullable(),
 });
 
@@ -159,6 +169,8 @@ const Addproduct = () => {
     productQuantity,
     productImages,
     productStore,
+    productUnit,
+    productAttributes,
   } = newProduct;
 
   useCachedFetch(
@@ -191,10 +203,12 @@ const Addproduct = () => {
       oldPrice: productOldPrice || "",
       category: productCategory || "",
       subcategory: productSubcategory || "",
+      unit: productUnit || (productCategory ? getDefaultUnit(productCategory) : "item"),
       quantity: productQuantity || "",
       images: productImages || [],
       store: productStore || (isMerchant ? defaultMerchantStore.id : (availableStores[0]?.id || "")),
       PostedByuserId: user?._id || user?.id || "",
+      attributes: productAttributes && typeof productAttributes === "object" ? productAttributes : {},
     },
     validationSchema: schema,
     onSubmit: async (values) => {
@@ -208,12 +222,21 @@ const Addproduct = () => {
             ? Number(values.oldPrice)
             : 0;
 
+        const effectiveUnit = values.unit || getDefaultUnit(values.category) || "item";
+        const effectiveAttributes = { ...(values.attributes || {}) };
+        if (!effectiveAttributes.unit && effectiveUnit) {
+          effectiveAttributes.unit = effectiveUnit;
+        }
+
         const payload = {
           ...values,
           price: Number(values.price),
           oldPrice: normalizedOldPrice,
           old_price: normalizedOldPrice,
           quantity: Number(values.quantity),
+          unit: effectiveUnit,
+          attributes: effectiveAttributes,
+          brand: effectiveAttributes.brand || values.brand || "",
           subcategory: values.subcategory || productSubcategory || values.category || "General",
           ProductApproved: "approved",
           store: resolvedStore || undefined,
@@ -394,6 +417,8 @@ const Addproduct = () => {
                 onChange={(e) => {
                   const newCategory = e.target.value;
                   formik.setFieldValue("category", newCategory);
+                  const defUnit = getDefaultUnit(newCategory);
+                  formik.setFieldValue("unit", defUnit);
                   if (newCategory && subCatState.length > 0) {
                     const validSub = subCatState.some(
                       (sub) => sub.category === newCategory && sub.title === formik.values.subcategory
@@ -509,6 +534,75 @@ const Addproduct = () => {
           </div>
         </div>
 
+        {/* Dynamic Category Specifications Section */}
+        {formik.values.category && getCategoryFieldDefs(formik.values.category).length > 0 && (
+          <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-100">
+            <div className="flex items-center gap-3 pb-4 mb-6 border-b border-gray-100">
+              <div className="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl font-bold">
+                {(() => {
+                  const catKey = normalizeCategoryKey(formik.values.category);
+                  if (catKey === CATEGORY_KEYS.VEHICLE) return <FaCar />;
+                  if (catKey === CATEGORY_KEYS.PROPERTY) return <FaBuilding />;
+                  if (catKey === CATEGORY_KEYS.PHONE) return <FaMobileAlt />;
+                  if (catKey === CATEGORY_KEYS.ELECTRONICS) return <FaLaptop />;
+                  if (catKey === CATEGORY_KEYS.FURNITURE) return <FaCouch />;
+                  if (catKey === CATEGORY_KEYS.FRUIT) return <FaAppleAlt />;
+                  return <FaSlidersH />;
+                })()}
+              </div>
+              <div>
+                <h2 className="text-xl font-bold text-gray-900">{getCategoryHeading(formik.values.category)}</h2>
+                <p className="text-sm text-gray-500">Tailored fields and specifications for {formik.values.category}</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {getCategoryFieldDefs(formik.values.category).map((field) => {
+                const currentVal = formik.values.attributes?.[field.key] || "";
+                return (
+                  <div key={field.key} className={field.fullWidth ? "md:col-span-2" : ""}>
+                    <label className="block text-sm sm:text-base font-semibold text-gray-800 mb-2">
+                      {field.label} {field.required && <span className="text-red-500">*</span>}
+                    </label>
+                    {field.type === "select" ? (
+                      <select
+                        value={currentVal}
+                        onChange={(e) => {
+                          formik.setFieldValue("attributes", {
+                            ...formik.values.attributes,
+                            [field.key]: e.target.value,
+                          });
+                        }}
+                        className="w-full px-4.5 py-3.5 rounded-xl border border-gray-300 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-opacity-20 bg-white text-gray-900 text-base min-h-[52px]"
+                      >
+                        <option value="">Select {field.label}</option>
+                        {field.options?.map((opt) => (
+                          <option key={opt} value={opt}>
+                            {opt}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        type="text"
+                        value={currentVal}
+                        placeholder={field.placeholder || ""}
+                        onChange={(e) => {
+                          formik.setFieldValue("attributes", {
+                            ...formik.values.attributes,
+                            [field.key]: e.target.value,
+                          });
+                        }}
+                        className="w-full px-4.5 py-3.5 rounded-xl border border-gray-300 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-opacity-20 text-gray-900 text-base min-h-[52px]"
+                      />
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* Section 3: Pricing & Inventory */}
         <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-100">
           <div className="flex items-center gap-3 pb-4 mb-6 border-b border-gray-100">
@@ -521,9 +615,9 @@ const Addproduct = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
             <div>
-              <label className="block text-base sm:text-lg font-semibold text-gray-800 mb-2">
+              <label className="block text-base font-semibold text-gray-800 mb-2">
                 Current Price (ETB) <span className="text-red-500">*</span>
               </label>
               <input
@@ -537,7 +631,7 @@ const Addproduct = () => {
                   formik.touched.price && formik.errors.price
                     ? "border-red-400"
                     : "border-gray-300 focus:border-emerald-600"
-                } focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-opacity-20 text-gray-900 text-base sm:text-lg`}
+                } focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-opacity-20 text-gray-900 text-base`}
               />
               {formik.touched.price && formik.errors.price && (
                 <p className="text-sm text-red-600 mt-1.5 flex items-center gap-1.5 font-medium">
@@ -547,8 +641,27 @@ const Addproduct = () => {
             </div>
 
             <div>
-              <label className="block text-base sm:text-lg font-semibold text-gray-800 mb-2">
-                Old / Original Price (ETB) <span className="text-xs text-gray-400 font-normal">(Optional)</span>
+              <label className="block text-base font-semibold text-gray-800 mb-2">
+                Pricing Unit <span className="text-xs text-gray-400 font-normal">({formik.values.unit || "item"})</span>
+              </label>
+              <select
+                name="unit"
+                value={formik.values.unit || getDefaultUnit(formik.values.category)}
+                onChange={(e) => formik.setFieldValue("unit", e.target.value)}
+                className="w-full px-4.5 py-3.5 rounded-xl border border-gray-300 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-opacity-20 bg-white text-gray-900 text-base min-h-[52px]"
+              >
+                {getPriceUnitOptions(formik.values.category).map((u) => (
+                  <option key={u} value={u}>
+                    per {u}
+                  </option>
+                ))}
+              </select>
+              <p className="text-xs text-gray-400 mt-1.5">E.g., / {formik.values.unit || "item"}</p>
+            </div>
+
+            <div>
+              <label className="block text-base font-semibold text-gray-800 mb-2">
+                Old Price (ETB) <span className="text-xs text-gray-400 font-normal">(Optional)</span>
               </label>
               <input
                 type="number"
@@ -561,19 +674,19 @@ const Addproduct = () => {
                   formik.touched.oldPrice && formik.errors.oldPrice
                     ? "border-red-400"
                     : "border-gray-300 focus:border-emerald-600"
-                } focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-opacity-20 text-gray-900 text-base sm:text-lg`}
+                } focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-opacity-20 text-gray-900 text-base`}
               />
               {formik.touched.oldPrice && formik.errors.oldPrice && (
                 <p className="text-sm text-red-600 mt-1.5 flex items-center gap-1.5 font-medium">
                   <AiOutlineInfoCircle /> {formik.errors.oldPrice}
                 </p>
               )}
-              <p className="text-xs text-gray-400 mt-1.5">Shows a strikethrough discount badge on listing</p>
+              <p className="text-xs text-gray-400 mt-1.5">Shows discount badge on listing</p>
             </div>
 
             <div>
-              <label className="block text-base sm:text-lg font-semibold text-gray-800 mb-2">
-                Available Stock / Quantity <span className="text-red-500">*</span>
+              <label className="block text-base font-semibold text-gray-800 mb-2">
+                Stock / Quantity <span className="text-red-500">*</span>
               </label>
               <input
                 type="number"
@@ -586,7 +699,7 @@ const Addproduct = () => {
                   formik.touched.quantity && formik.errors.quantity
                     ? "border-red-400"
                     : "border-gray-300 focus:border-emerald-600"
-                } focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-opacity-20 text-gray-900 text-base sm:text-lg`}
+                } focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-opacity-20 text-gray-900 text-base`}
               />
               {formik.touched.quantity && formik.errors.quantity && (
                 <p className="text-sm text-red-600 mt-1.5 flex items-center gap-1.5 font-medium">

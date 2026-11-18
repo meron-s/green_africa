@@ -17,6 +17,12 @@ import { getCategories } from "../features/pcategory/pcategorySlice";
 import { getSubCategories } from "../features/pSubCategory/pSubCategorySlice";
 import ProductImagePicker from "../components/ProductImagePicker";
 import { toProductImageRecord } from "../utils/imageUrl";
+import {
+    getCategoryFieldDefs,
+    getDefaultUnit,
+    getPriceUnitOptions,
+    getCategoryHeading,
+} from "../utils/categoryFields";
 
 // Ant Design components
 import {
@@ -75,6 +81,7 @@ const EditProduct = () => {
             const subCatVal = typeof selectedProduct.subcategory === "object"
                 ? (selectedProduct.subcategory?.title || selectedProduct.subcategory?.name || "")
                 : (selectedProduct.subcategory || selectedProduct.subCategory || "");
+            const attrs = selectedProduct.attributes || {};
 
             form.setFieldsValue({
                 title: selectedProduct.title || "",
@@ -84,10 +91,12 @@ const EditProduct = () => {
                     ? Number(selectedProduct.old_price ?? selectedProduct.oldPrice)
                     : undefined,
                 quantity: selectedProduct.quantity !== undefined ? Number(selectedProduct.quantity) : undefined,
+                unit: selectedProduct.unit || (catVal ? getDefaultUnit(catVal) : "item"),
                 category: catVal,
                 subcategory: subCatVal,
-                brand: selectedProduct.brand || "",
+                brand: selectedProduct.brand || attrs.brand || "",
                 tags: selectedProduct.tags || "",
+                ...attrs,
             });
 
             // Flatten images from the product data structure into a simple array
@@ -139,11 +148,25 @@ const EditProduct = () => {
                     secure_url: img.secure_url || img.url || "",
                 }));
 
+            const fieldDefs = getCategoryFieldDefs(values.category || origCat);
+            const attributes = { ...(selectedProduct.attributes || {}) };
+            fieldDefs.forEach((f) => {
+                if (values[f.key] !== undefined) {
+                    attributes[f.key] = values[f.key];
+                }
+            });
+            const effectiveUnit = values.unit || selectedProduct.unit || getDefaultUnit(values.category || origCat) || "item";
+            attributes.unit = effectiveUnit;
+            const brand = attributes.brand || values.brand || selectedProduct.brand || "";
+
             const finalProductData = {
                 ...selectedProduct,
                 ...values,
                 category: values.category || origCat,
                 subcategory: values.subcategory || origSubCat || "",
+                unit: effectiveUnit,
+                attributes,
+                brand,
                 images: normalizedImages,
             };
             const productData = { id, productData: finalProductData };
@@ -222,6 +245,19 @@ const EditProduct = () => {
                     </Form.Item>
 
                     <Form.Item
+                        name="unit"
+                        label="Pricing Unit"
+                    >
+                        <Select placeholder="Select Pricing Unit">
+                            {getPriceUnitOptions(selectedCategory).map((u) => (
+                                <Option key={u} value={u}>
+                                    per {u}
+                                </Option>
+                            ))}
+                        </Select>
+                    </Form.Item>
+
+                    <Form.Item
                         name="oldPrice"
                         label="Original / Old Price (ETB - Optional)"
                     >
@@ -283,6 +319,42 @@ const EditProduct = () => {
                             ))}
                         </Select>
                     </Form.Item>
+
+                    {selectedCategory && getCategoryFieldDefs(selectedCategory).length > 0 && (
+                        <div style={{ background: "#f8fafc", padding: "18px 22px", borderRadius: "14px", marginBottom: "24px", border: "1px solid #e2e8f0" }}>
+                            <div style={{ marginBottom: "16px", borderBottom: "1px solid #e2e8f0", paddingBottom: "8px" }}>
+                                <h3 style={{ margin: 0, color: "#0f172a", fontSize: "16px", fontWeight: 700 }}>
+                                    {getCategoryHeading(selectedCategory)}
+                                </h3>
+                                <p style={{ margin: "4px 0 0 0", color: "#64748b", fontSize: "12px" }}>
+                                    Category-specific specifications for {selectedCategory}
+                                </p>
+                            </div>
+                            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "16px" }}>
+                                {getCategoryFieldDefs(selectedCategory).map((field) => (
+                                    <Form.Item
+                                        key={field.key}
+                                        name={field.key}
+                                        label={field.label}
+                                        rules={field.required ? [{ required: true, message: `Please enter ${field.label}!` }] : []}
+                                        style={field.fullWidth ? { gridColumn: "1 / -1", marginBottom: "12px" } : { marginBottom: "12px" }}
+                                    >
+                                        {field.type === "select" ? (
+                                            <Select placeholder={`Select ${field.label}`} allowClear>
+                                                {field.options?.map((opt) => (
+                                                    <Option key={opt} value={opt}>
+                                                        {opt}
+                                                    </Option>
+                                                ))}
+                                            </Select>
+                                        ) : (
+                                            <Input placeholder={field.placeholder || ""} />
+                                        )}
+                                    </Form.Item>
+                                ))}
+                            </div>
+                        </div>
+                    )}
 
                     <ProductImagePicker
                         images={productImages}

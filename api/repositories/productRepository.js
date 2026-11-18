@@ -23,6 +23,8 @@ const writableFields = [
   "colors",
   "tags",
   "sizes",
+  "unit",
+  "attributes",
 ];
 
 const buildAssignments = (payload, startIndex = 1) => {

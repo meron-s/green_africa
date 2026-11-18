@@ -64,7 +64,7 @@ class CartNotifier extends Notifier<List<CartItem>> {
           name: product.name,
           price: product.price,
           image: product.image,
-          unit: product.unit,
+          unit: product.effectiveUnit,
           quantity: quantity,
         ),
       ];

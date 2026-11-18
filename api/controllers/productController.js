@@ -149,25 +149,42 @@ const normalizeImages = (payload) => {
   return [];
 };
 
+const getDefaultUnitForCategory = (category = "") => {
+  const c = String(category).toLowerCase();
+  if (c.includes("vehicle")) return "vehicle";
+  if (c.includes("property")) return "property";
+  if (c.includes("phone") || c.includes("tablet")) return "item";
+  if (c.includes("electronic")) return "item";
+  if (c.includes("furniture") || c.includes("home")) return "item";
+  if (c.includes("fruit") || c.includes("vegetable") || c.includes("grain") || c.includes("coffee")) return "kg";
+  return "item";
+};
+
 const normalizeProductPayload = (body) => {
   const payload = { ...body };
   const images = normalizeImages(payload);
   const ratings = parseMaybeJson(payload.ratings);
   const reviews = parseMaybeJson(payload.reviews);
+  const attributes = parseMaybeJson(payload.attributes) || {};
 
   const rawPrice = payload.price !== undefined ? parseFloat(payload.price) : 0;
   const rawOldPrice = (payload.oldPrice ?? payload.old_price) !== undefined ? parseFloat(payload.oldPrice ?? payload.old_price) : 0;
   const rawQty = payload.quantity !== undefined ? parseInt(payload.quantity, 10) : 0;
+  const category = payload.category || "General";
+  const unit = (payload.unit && String(payload.unit).trim()) ||
+               (attributes.unit && String(attributes.unit).trim()) ||
+               getDefaultUnitForCategory(category);
+  const brand = payload.brand || attributes.brand || "";
 
   return {
-    title: payload.title || "Untitled Harvest Product",
+    title: payload.title || "Untitled Product",
     slug: payload.slug,
-    description: payload.description || payload.title || "Quality agricultural harvest from Green Africa Farm",
+    description: payload.description || payload.title || "Quality verified product on Green Africa Farm marketplace",
     price: !isNaN(rawPrice) && rawPrice >= 0 ? rawPrice : 1,
     old_price: !isNaN(rawOldPrice) && rawOldPrice >= 0 ? rawOldPrice : 0,
-    category: payload.category || "General",
-    subcategory: payload.subcategory ?? payload.subCategory ?? payload.category ?? "General",
-    brand: payload.brand || "AgriStandard",
+    category,
+    subcategory: payload.subcategory ?? payload.subCategory ?? category,
+    brand,
     quantity: !isNaN(rawQty) && rawQty >= 0 ? rawQty : 0,
     sold: payload.sold || 0,
     postedbyuserid: payload.PostedByuserId || payload.postedbyuserid,
@@ -183,6 +200,8 @@ const normalizeProductPayload = (body) => {
     colors: parseMaybeJson(payload.colors || payload.color) || [],
     tags: payload.tags || [],
     sizes: parseMaybeJson(payload.sizes) || [],
+    unit,
+    attributes,
   };
 };
 
@@ -202,7 +221,7 @@ const createProduct = asyncHandler(async (req, res) => {
     payload.subcategory = payload.category || "General";
   }
   if (!payload.description || !payload.description.trim()) {
-    payload.description = payload.title || "Quality agricultural harvest from Green Africa Farm";
+    payload.description = payload.title || "Quality verified product on Green Africa Farm marketplace";
   }
 
   try {

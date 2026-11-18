@@ -194,6 +194,8 @@ const initialState = {
   productQuantity: "",
   productImages: [],
   productStore: "",
+  productUnit: "",
+  productAttributes: {},
   isError: false,
   isLoading: false,
   isSuccess: false,
@@ -297,6 +299,8 @@ export const productSlice = createSlice({
         state.productTag = p.tags || "";
         state.productColors = p.color || p.colors || [];
         state.productQuantity = p.quantity ?? "";
+        state.productUnit = p.unit || "";
+        state.productAttributes = p.attributes || {};
         state.productImages = p.images || (p.colors?.flatMap(c => c.images)) || [];
         state.productStore = (p.store && typeof p.store === "object") ? (p.store._id || p.store.id) : (p.store || "");
         state.selectedProduct = p;
@@ -506,6 +510,8 @@ export const productSlice = createSlice({
         state.productTag = p.tags || "";
         state.productColors = p.color || p.colors || [];
         state.productQuantity = p.quantity ?? "";
+        state.productUnit = p.unit || "";
+        state.productAttributes = p.attributes || {};
         state.productImages = p.images || (p.colors?.flatMap(c => c.images)) || [];
         state.productStore = (p.store && typeof p.store === "object") ? (p.store._id || p.store.id) : (p.store || "");
       })
@@ -518,6 +524,16 @@ export const productSlice = createSlice({
       .addCase(resetState, (state) => {
         state.createdProduct = null;
         state.updatedProduct = null;
+        state.productName = "";
+        state.productDesc = "";
+        state.productPrice = "";
+        state.productOldPrice = "";
+        state.productCategory = "";
+        state.productSubcategory = "";
+        state.productQuantity = "";
+        state.productImages = [];
+        state.productUnit = "";
+        state.productAttributes = {};
         state.isSuccess = false;
         state.isError = false;
         state.message = "";

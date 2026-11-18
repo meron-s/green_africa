@@ -51,6 +51,15 @@ const serializeRow = (row) => {
     serialized.ProductApproved = serialized.productApproved;
   }
 
+  if (typeof serialized.attributes === "string") {
+    try {
+      serialized.attributes = JSON.parse(serialized.attributes);
+    } catch (_) {}
+  }
+  if (!serialized.attributes || typeof serialized.attributes !== "object" || Array.isArray(serialized.attributes)) {
+    serialized.attributes = {};
+  }
+
   if (serialized.postalCode !== undefined && serialized.postalCode !== null) {
     serialized.postalCode = Number(serialized.postalCode);
   }

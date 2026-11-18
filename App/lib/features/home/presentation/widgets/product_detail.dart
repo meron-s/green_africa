@@ -340,26 +340,290 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     );
   }
 
-  String _getPackageTitle() {
-    final nameLower = widget.product.name.toLowerCase();
-    final descLower = widget.product.description.toLowerCase();
-    if (nameLower.contains('strawberr') || descLower.contains('punnet')) {
-      return '10 Punnets';
+  IconData _getCategoryIcon() {
+    switch (widget.product.categoryType) {
+      case ProductCategoryType.vehicle:
+        return Icons.directions_car_rounded;
+      case ProductCategoryType.property:
+        return Icons.apartment_rounded;
+      case ProductCategoryType.phone:
+        return Icons.phone_android_rounded;
+      case ProductCategoryType.electronics:
+        return Icons.devices_other_rounded;
+      case ProductCategoryType.furniture:
+        return Icons.chair_rounded;
+      case ProductCategoryType.fruit:
+        return Icons.eco_rounded;
+      default:
+        return Icons.category_rounded;
     }
-    if (widget.product.unit.isNotEmpty && widget.product.unit.toLowerCase() != 'kg') {
-      return '1 ${widget.product.unit.toUpperCase()} Pack';
-    }
-    return '10 Punnets';
   }
 
-  String _getPackageSubtitle() {
-    final nameLower = widget.product.name.toLowerCase();
-    final descLower = widget.product.description.toLowerCase();
-    if (nameLower.contains('strawberr') || descLower.contains('punnet')) {
-      return '(2.5 kg net weight)';
+  IconData _getHighlightIcon() {
+    switch (widget.product.categoryType) {
+      case ProductCategoryType.vehicle:
+        return Icons.speed_rounded;
+      case ProductCategoryType.property:
+        return Icons.home_work_rounded;
+      case ProductCategoryType.phone:
+        return Icons.smartphone_rounded;
+      case ProductCategoryType.electronics:
+        return Icons.memory_rounded;
+      case ProductCategoryType.furniture:
+        return Icons.chair_rounded;
+      case ProductCategoryType.fruit:
+        return Icons.inventory_2_rounded;
+      default:
+        return Icons.verified_outlined;
     }
-    final unit = widget.product.unit.trim().isNotEmpty ? widget.product.unit : 'kg';
-    return '(2.5 $unit net weight)';
+  }
+
+  String _getHighlightTitle() {
+    final attrs = widget.product.attributes;
+    switch (widget.product.categoryType) {
+      case ProductCategoryType.vehicle:
+        final year = attrs['year']?.toString();
+        final transmission = attrs['transmission']?.toString();
+        if (year != null && year.isNotEmpty && transmission != null && transmission.isNotEmpty) {
+          return '$year • $transmission';
+        }
+        if (transmission != null && transmission.isNotEmpty) return transmission;
+        if (year != null && year.isNotEmpty) return '$year Model';
+        return attrs['condition']?.toString() ?? 'Verified Vehicle';
+
+      case ProductCategoryType.property:
+        final propType = attrs['propertyType']?.toString() ?? 'Real Estate';
+        final bedrooms = attrs['bedrooms']?.toString();
+        if (bedrooms != null && bedrooms.isNotEmpty) {
+          return '$propType • $bedrooms Beds';
+        }
+        return propType;
+
+      case ProductCategoryType.phone:
+        final storage = attrs['storage']?.toString();
+        final ram = attrs['ram']?.toString();
+        if (storage != null && storage.isNotEmpty && ram != null && ram.isNotEmpty) {
+          return '$storage / $ram RAM';
+        }
+        if (storage != null && storage.isNotEmpty) return storage;
+        return attrs['brand']?.toString() ?? 'Mobile Device';
+
+      case ProductCategoryType.electronics:
+        final brand = attrs['brand']?.toString();
+        final model = attrs['model']?.toString();
+        if (brand != null && brand.isNotEmpty && model != null && model.isNotEmpty) {
+          return '$brand $model';
+        }
+        if (brand != null && brand.isNotEmpty) return brand;
+        return 'Electronics & Tech';
+
+      case ProductCategoryType.furniture:
+        final material = attrs['material']?.toString();
+        final type = attrs['type']?.toString();
+        if (material != null && material.isNotEmpty) return material;
+        if (type != null && type.isNotEmpty) return type;
+        return 'Furniture & Living';
+
+      case ProductCategoryType.fruit:
+        final packaging = attrs['packaging']?.toString();
+        if (packaging != null && packaging.isNotEmpty) return packaging;
+        final nameLower = widget.product.name.toLowerCase();
+        if (nameLower.contains('strawberr')) return '10 Punnets';
+        if (widget.product.unit.isNotEmpty && widget.product.unit.toLowerCase() != 'kg') {
+          return '1 ${widget.product.unit.toUpperCase()} Pack';
+        }
+        return 'Fresh Harvest Pack';
+
+      default:
+        return 'Verified Listing';
+    }
+  }
+
+  String _getHighlightSubtitle() {
+    final attrs = widget.product.attributes;
+    switch (widget.product.categoryType) {
+      case ProductCategoryType.vehicle:
+        final mileage = attrs['mileage']?.toString();
+        final fuel = attrs['fuelType']?.toString();
+        if (mileage != null && mileage.isNotEmpty && fuel != null && fuel.isNotEmpty) {
+          return '$mileage • $fuel';
+        }
+        if (mileage != null && mileage.isNotEmpty) return mileage;
+        if (fuel != null && fuel.isNotEmpty) return fuel;
+        return attrs['condition']?.toString() ?? 'Inspected & Ready';
+
+      case ProductCategoryType.property:
+        final area = attrs['area']?.toString();
+        final loc = attrs['location']?.toString();
+        if (area != null && area.isNotEmpty) return area;
+        if (loc != null && loc.isNotEmpty) return loc;
+        return 'Prime Location';
+
+      case ProductCategoryType.phone:
+        final cond = attrs['condition']?.toString();
+        final battery = attrs['batteryHealth']?.toString();
+        if (battery != null && battery.isNotEmpty) {
+          return cond != null ? '$cond • Battery $battery' : 'Battery $battery';
+        }
+        return cond ?? 'Original Tested';
+
+      case ProductCategoryType.electronics:
+        final warranty = attrs['warranty']?.toString();
+        final cond = attrs['condition']?.toString();
+        if (warranty != null && warranty.isNotEmpty) {
+          return cond != null ? '$cond • $warranty' : warranty;
+        }
+        return cond ?? 'Quality Tested';
+
+      case ProductCategoryType.furniture:
+        final dims = attrs['dimensions']?.toString();
+        final cond = attrs['condition']?.toString();
+        if (dims != null && dims.isNotEmpty) return dims;
+        return cond ?? 'Quality Craftsmanship';
+
+      case ProductCategoryType.fruit:
+        final weight = attrs['weight']?.toString();
+        if (weight != null && weight.isNotEmpty) {
+          return '($weight net weight)';
+        }
+        final unit = widget.product.effectiveUnit;
+        return '(1 $unit net weight)';
+
+      default:
+        return 'Ready for delivery';
+    }
+  }
+
+  String _getCategorySectionHeading() {
+    switch (widget.product.categoryType) {
+      case ProductCategoryType.vehicle:
+        return 'Vehicle Details';
+      case ProductCategoryType.property:
+        return 'Property Details';
+      case ProductCategoryType.phone:
+        return 'Device Specifications';
+      case ProductCategoryType.electronics:
+        return 'Technical Specifications';
+      case ProductCategoryType.furniture:
+        return 'Furniture & Appliance Details';
+      case ProductCategoryType.fruit:
+        return 'About this Fruit';
+      default:
+        return 'Product Details';
+    }
+  }
+
+  String _getDefaultDescription() {
+    switch (widget.product.categoryType) {
+      case ProductCategoryType.vehicle:
+        return "Authentic, inspected vehicle in verified condition. Fully documented, maintained, and ready for immediate ownership transfer.";
+      case ProductCategoryType.property:
+        return "Prime property listing verified on Green Africa Farm marketplace. Inquire directly for scheduled viewings and deed documentation.";
+      case ProductCategoryType.phone:
+        return "Authentic and thoroughly inspected mobile device. Unlocked, verified hardware components, and backed by seller warranty.";
+      case ProductCategoryType.electronics:
+        return "Tested electronic equipment in optimal working order, supplied with standard components and verified condition.";
+      case ProductCategoryType.furniture:
+        return "High-grade furniture crafted for elegance, comfort, and durability to enhance residential or office interiors.";
+      case ProductCategoryType.fruit:
+        return "Handpicked sweet and fresh ${widget.product.name.toLowerCase()} packaged under optimal temperature control for peak quality and flavor.";
+      default:
+        return "Quality marketplace product inspected and verified for authenticity.";
+    }
+  }
+
+  List<_SpecItem> _getCategorySpecifications() {
+    final attrs = widget.product.attributes;
+    final type = widget.product.categoryType;
+    final List<_SpecItem> specs = [];
+
+    void addIfPresent(String label, dynamic value, IconData icon) {
+      if (value != null && value.toString().trim().isNotEmpty) {
+        specs.add(_SpecItem(label: label, value: value.toString().trim(), icon: icon));
+      }
+    }
+
+    switch (type) {
+      case ProductCategoryType.vehicle:
+        addIfPresent('Brand', attrs['brand'], Icons.branding_watermark_rounded);
+        addIfPresent('Model', attrs['model'], Icons.directions_car_rounded);
+        addIfPresent('Year', attrs['year'], Icons.calendar_today_rounded);
+        addIfPresent('Mileage', attrs['mileage'], Icons.speed_rounded);
+        addIfPresent('Fuel Type', attrs['fuelType'], Icons.local_gas_station_rounded);
+        addIfPresent('Transmission', attrs['transmission'], Icons.settings_rounded);
+        addIfPresent('Engine', attrs['engine'], Icons.engineering_rounded);
+        addIfPresent('Condition', attrs['condition'], Icons.verified_outlined);
+        addIfPresent('Location', attrs['location'], Icons.location_on_outlined);
+        break;
+
+      case ProductCategoryType.property:
+        addIfPresent('Property Type', attrs['propertyType'], Icons.apartment_rounded);
+        addIfPresent('Location', attrs['location'], Icons.location_on_outlined);
+        addIfPresent('Area / Size', attrs['area'], Icons.square_foot_rounded);
+        addIfPresent('Bedrooms', attrs['bedrooms'], Icons.bed_rounded);
+        addIfPresent('Bathrooms', attrs['bathrooms'], Icons.bathtub_rounded);
+        addIfPresent('Features', attrs['features'], Icons.stars_rounded);
+        addIfPresent('Ownership', attrs['ownership'], Icons.gavel_rounded);
+        break;
+
+      case ProductCategoryType.phone:
+        addIfPresent('Brand', attrs['brand'], Icons.branding_watermark_rounded);
+        addIfPresent('Model', attrs['model'], Icons.smartphone_rounded);
+        addIfPresent('Storage', attrs['storage'], Icons.sd_storage_rounded);
+        addIfPresent('RAM', attrs['ram'], Icons.memory_rounded);
+        addIfPresent('Condition', attrs['condition'], Icons.verified_outlined);
+        addIfPresent('Battery Health', attrs['batteryHealth'], Icons.battery_charging_full_rounded);
+        break;
+
+      case ProductCategoryType.electronics:
+        addIfPresent('Brand', attrs['brand'], Icons.branding_watermark_rounded);
+        addIfPresent('Model', attrs['model'], Icons.devices_rounded);
+        addIfPresent('Condition', attrs['condition'], Icons.verified_outlined);
+        addIfPresent('Warranty', attrs['warranty'], Icons.shield_outlined);
+        addIfPresent('Specifications', attrs['specs'], Icons.tune_rounded);
+        break;
+
+      case ProductCategoryType.furniture:
+        addIfPresent('Type', attrs['type'], Icons.category_rounded);
+        addIfPresent('Brand', attrs['brand'], Icons.branding_watermark_rounded);
+        addIfPresent('Material', attrs['material'], Icons.texture_rounded);
+        addIfPresent('Dimensions', attrs['dimensions'], Icons.straighten_rounded);
+        addIfPresent('Condition', attrs['condition'], Icons.verified_outlined);
+        addIfPresent('Features', attrs['features'], Icons.stars_rounded);
+        break;
+
+      case ProductCategoryType.fruit:
+        addIfPresent('Freshness', attrs['freshness'] ?? 'Fresh Harvest', Icons.eco_rounded);
+        addIfPresent('Harvest Date', attrs['harvestDate'], Icons.calendar_month_outlined);
+        addIfPresent('Origin', attrs['origin'] ?? 'Ethiopia', Icons.location_on_outlined);
+        addIfPresent('Packaging', attrs['packaging'], Icons.inventory_2_rounded);
+        addIfPresent('Weight / Unit', attrs['weight'] ?? widget.product.effectiveUnit, Icons.scale_rounded);
+        break;
+
+      default:
+        attrs.forEach((key, val) {
+          if (val != null && val.toString().trim().isNotEmpty) {
+            final formattedKey = key.replaceAll('_', ' ').split(' ').map((s) => s.isNotEmpty ? '${s[0].toUpperCase()}${s.substring(1)}' : '').join(' ');
+            addIfPresent(formattedKey, val, Icons.info_outline_rounded);
+          }
+        });
+        break;
+    }
+
+    final knownKeys = {
+      'brand', 'model', 'year', 'mileage', 'fuelType', 'transmission', 'engine', 'condition', 'location',
+      'propertyType', 'area', 'bedrooms', 'bathrooms', 'features', 'ownership',
+      'storage', 'ram', 'batteryHealth', 'warranty', 'specs', 'type', 'material', 'dimensions',
+      'freshness', 'harvestDate', 'origin', 'packaging', 'weight'
+    };
+    attrs.forEach((key, val) {
+      if (!knownKeys.contains(key) && val != null && val.toString().trim().isNotEmpty) {
+        final formattedKey = key.replaceAll('_', ' ').split(' ').map((s) => s.isNotEmpty ? '${s[0].toUpperCase()}${s.substring(1)}' : '').join(' ');
+        specs.add(_SpecItem(label: formattedKey, value: val.toString().trim(), icon: Icons.tune_rounded));
+      }
+    });
+
+    return specs;
   }
 
   @override
@@ -384,9 +648,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         _buildProductCard(),
-                        _buildAboutHarvestSection(),
+                        _buildCategoryDetailsSection(),
                         _buildAdminCard(),
-                        _buildMoreFromFarmSection(),
+                        _buildMoreFromSellerSection(),
                         const SizedBox(height: 110),
                       ],
                     ),
@@ -571,13 +835,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     final hasOldPrice = widget.product.oldPrice != null &&
         widget.product.oldPrice! > widget.product.price;
     final hasDiscount = widget.product.discountPercentage.isNotEmpty;
-    final unitLabel = widget.product.unit.trim().isNotEmpty
-        ? widget.product.unit
-        : 'kg';
     final isAvailable = widget.product.isAvailable;
-    final stockAvailable = widget.product.stockCount > 0
-        ? widget.product.stockCount
-        : 70;
+    final stockAvailable = widget.product.stockCount;
 
     return Container(
       width: double.infinity,
@@ -589,7 +848,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Category Pill: 🍃 Fruits
+          // Category Pill: e.g. 🚗 Vehicles, 🏢 Property, 📱 Phone & Tablet, etc.
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
             decoration: BoxDecoration(
@@ -599,10 +858,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
-                  Icons.eco_rounded,
+                Icon(
+                  _getCategoryIcon(),
                   size: 14,
-                  color: Color(0xFF176B3A),
+                  color: const Color(0xFF176B3A),
                 ),
                 const SizedBox(width: 5),
                 Text(
@@ -630,7 +889,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           ),
           const SizedBox(height: 12),
 
-          // Price Row: 1,950 ETB / Per kg  2,300 ETB  15% OFF
+          // Price Row: 1,950 ETB / per unit  2,300 ETB  15% OFF
           Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: 8,
@@ -646,7 +905,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 ),
               ),
               Text(
-                '/ Per $unitLabel',
+                '/ per ${widget.product.effectiveUnit}',
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w600,
@@ -683,17 +942,17 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           ),
           const SizedBox(height: 16),
 
-          // Highlights Row (Package Specs & Stock)
+          // Highlights Row (Category Highlights & Stock Availability)
           Row(
             children: [
-              // Package Column
+              // Package / Spec Column
               Expanded(
                 child: Row(
                   children: [
-                    const Icon(
-                      Icons.inventory_2_rounded,
+                    Icon(
+                      _getHighlightIcon(),
                       size: 24,
-                      color: Color(0xFF176B3A),
+                      color: const Color(0xFF176B3A),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -701,7 +960,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            _getPackageTitle(),
+                            _getHighlightTitle(),
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 13,
                               fontWeight: FontWeight.w800,
@@ -711,7 +970,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                             overflow: TextOverflow.ellipsis,
                           ),
                           Text(
-                            _getPackageSubtitle(),
+                            _getHighlightSubtitle(),
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 11.5,
                               color: const Color(0xFF6B7280),
@@ -758,7 +1017,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                             ),
                           ),
                           Text(
-                            isAvailable ? '• $stockAvailable available' : '• Unavailable',
+                            stockAvailable > 0
+                                ? '• $stockAvailable available'
+                                : (isAvailable ? '• Available to order' : '• Unavailable'),
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 11.5,
                               color: const Color(0xFF6B7280),
@@ -779,9 +1040,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   }
 
   // ══════════════════════════════════════════════════════════════════════
-  // 3. "ABOUT THIS HARVEST" SECTION
+  // 3. CATEGORY DETAILS & SPECIFICATIONS SECTION
   // ══════════════════════════════════════════════════════════════════════
-  Widget _buildAboutHarvestSection() {
+  Widget _buildCategoryDetailsSection() {
     String cleanDescription = widget.product.description
         .replaceAll(RegExp(r'<[^>]*>'), '')
         .replaceAll('&nbsp;', ' ')
@@ -792,11 +1053,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         .trim();
 
     if (cleanDescription.isEmpty) {
-      cleanDescription =
-          "Handpicked fresh sweet ${widget.product.name.toLowerCase()} packed under cold-chain temperature control for optimal quality, peak freshness and flavor.";
+      cleanDescription = _getDefaultDescription();
     }
 
-    final unit = widget.product.unit.trim().isNotEmpty ? widget.product.unit : 'kg';
+    final specs = _getCategorySpecifications();
 
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 10),
@@ -812,17 +1072,17 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header: 🌿 About this Harvest
+          // Header: Category Icon + Category Section Heading
           Row(
             children: [
-              const Icon(
-                Icons.eco_rounded,
+              Icon(
+                _getCategoryIcon(),
                 size: 22,
-                color: Color(0xFF176B3A),
+                color: const Color(0xFF176B3A),
               ),
               const SizedBox(width: 8),
               Text(
-                'About this Harvest',
+                _getCategorySectionHeading(),
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 15.5,
                   fontWeight: FontWeight.w800,
@@ -843,133 +1103,55 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               fontWeight: FontWeight.w400,
             ),
           ),
-          const SizedBox(height: 14),
 
-          // 3 Metadata Specs in a Row
-          Row(
-            children: [
-              // Net Weight
-              Expanded(
+          // Specifications Grid / Wrap
+          if (specs.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: specs.map((spec) => Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: const Color(0xFFCCE4CF),
+                    width: 1,
+                  ),
+                ),
                 child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
-                      Icons.scale_rounded,
-                      size: 22,
-                      color: Color(0xFF176B3A),
-                    ),
-                    const SizedBox(width: 6),
+                    Icon(spec.icon, size: 16, color: const Color(0xFF176B3A)),
+                    const SizedBox(width: 7),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          '2.5 $unit',
+                          spec.label,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 10,
+                            color: const Color(0xFF6B7280),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Text(
+                          spec.value,
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w800,
                             color: const Color(0xFF111827),
                           ),
                         ),
-                        Text(
-                          'Net Weight',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 11,
-                            color: const Color(0xFF6B7280),
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
                       ],
                     ),
                   ],
                 ),
-              ),
-
-              // Divider
-              Container(
-                height: 28,
-                width: 1,
-                color: const Color(0xFFCCE4CF),
-                margin: const EdgeInsets.symmetric(horizontal: 4),
-              ),
-
-              // Fresh Harvest
-              Expanded(
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.calendar_month_outlined,
-                      size: 22,
-                      color: Color(0xFF176B3A),
-                    ),
-                    const SizedBox(width: 6),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Fresh',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w800,
-                            color: const Color(0xFF111827),
-                          ),
-                        ),
-                        Text(
-                          'Harvest',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 11,
-                            color: const Color(0xFF6B7280),
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-
-              // Divider
-              Container(
-                height: 28,
-                width: 1,
-                color: const Color(0xFFCCE4CF),
-                margin: const EdgeInsets.symmetric(horizontal: 4),
-              ),
-
-              // Ethiopia Origin
-              Expanded(
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.location_on_outlined,
-                      size: 22,
-                      color: Color(0xFF176B3A),
-                    ),
-                    const SizedBox(width: 6),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Ethiopia',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w800,
-                            color: const Color(0xFF111827),
-                          ),
-                        ),
-                        Text(
-                          'Origin',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 11,
-                            color: const Color(0xFF6B7280),
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+              )).toList(),
+            ),
+          ],
         ],
       ),
     );
@@ -1005,7 +1187,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           // Farmer Illustration Avatar
-          _buildFarmerAvatar(),
+          _buildSellerAvatar(),
           const SizedBox(width: 10),
 
           // Admin Title
@@ -1118,6 +1300,52 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     );
   }
 
+  Widget _buildSellerAvatar() {
+    if (widget.product.categoryType == ProductCategoryType.fruit) {
+      return _buildFarmerAvatar();
+    }
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          width: 46,
+          height: 46,
+          decoration: BoxDecoration(
+            color: const Color(0xFFEAF5EA),
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: const Color(0xFFD1E8D2),
+              width: 1.2,
+            ),
+          ),
+          child: const Center(
+            child: Icon(
+              Icons.storefront_rounded,
+              color: Color(0xFF176B3A),
+              size: 24,
+            ),
+          ),
+        ),
+        Positioned(
+          right: -2,
+          bottom: -2,
+          child: Container(
+            padding: const EdgeInsets.all(1.5),
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.check_circle_rounded,
+              size: 15,
+              color: Color(0xFF16A34A),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildFarmerAvatar() {
     return Stack(
       clipBehavior: Clip.none,
@@ -1160,9 +1388,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   }
 
   // ══════════════════════════════════════════════════════════════════════
-  // 5. "MORE FROM THIS FARM" SECTION (Horizontal Product Cards)
+  // 5. "MORE FROM THIS SELLER" SECTION (Horizontal Product Cards)
   // ══════════════════════════════════════════════════════════════════════
-  Widget _buildMoreFromFarmSection() {
+  Widget _buildMoreFromSellerSection() {
     return Consumer(
       builder: (context, ref, child) {
         final productsAsync = ref.watch(productsProvider);
@@ -1201,7 +1429,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'More from this Farm',
+                        'More from this Seller',
                         style: GoogleFonts.plusJakartaSans(
                           fontWeight: FontWeight.w800,
                           fontSize: 17,
@@ -1607,4 +1835,17 @@ class _FarmerAvatarPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+
+class _SpecItem {
+  final String label;
+  final String value;
+  final IconData icon;
+
+  const _SpecItem({
+    required this.label,
+    required this.value,
+    required this.icon,
+  });
 }

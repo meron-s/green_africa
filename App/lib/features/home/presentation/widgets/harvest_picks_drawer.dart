@@ -227,7 +227,7 @@ class HarvestPicksDrawer extends ConsumerWidget {
                     ),
                     const Spacer(),
                     Text(
-                      '${product.formattedPrice} ETB / ${product.unit}',
+                      '${product.formattedPrice} ETB / ${product.effectiveUnit}',
                       style: GoogleFonts.plusJakartaSans(fontSize: 10, fontWeight: FontWeight.w800, color: AppColors.slate900),
                     ),
                   ],

@@ -1,4 +1,56 @@
+import 'dart:convert';
 import 'package:intl/intl.dart';
+
+enum ProductCategoryType {
+  vehicle,
+  property,
+  phone,
+  electronics,
+  furniture,
+  fruit,
+  general,
+}
+
+ProductCategoryType resolveCategoryType(String category) {
+  final c = category.toLowerCase();
+  if (c.contains('vehicle') || c.contains('car') || c.contains('motorcycle') || c.contains('truck')) {
+    return ProductCategoryType.vehicle;
+  }
+  if (c.contains('property') || c.contains('house') || c.contains('apartment') || c.contains('land') || c.contains('condo')) {
+    return ProductCategoryType.property;
+  }
+  if (c.contains('phone') || c.contains('tablet') || c.contains('mobile') || c.contains('ipad')) {
+    return ProductCategoryType.phone;
+  }
+  if (c.contains('electronic') || c.contains('laptop') || c.contains('camera') || c.contains('tv') || c.contains('console') || c.contains('drone')) {
+    return ProductCategoryType.electronics;
+  }
+  if (c.contains('furniture') || c.contains('home') || c.contains('appliance') || c.contains('sofa') || c.contains('bed') || c.contains('mattress')) {
+    return ProductCategoryType.furniture;
+  }
+  if (c.contains('fruit') || c.contains('vegetable') || c.contains('agri') || c.contains('produce') || c.contains('harvest') || c.contains('berry') || c.contains('citrus') || c.contains('banana') || c.contains('apple')) {
+    return ProductCategoryType.fruit;
+  }
+  return ProductCategoryType.general;
+}
+
+String defaultUnitForCategory(String category) {
+  switch (resolveCategoryType(category)) {
+    case ProductCategoryType.vehicle:
+      return 'vehicle';
+    case ProductCategoryType.property:
+      return 'property';
+    case ProductCategoryType.phone:
+    case ProductCategoryType.electronics:
+      return 'item';
+    case ProductCategoryType.furniture:
+      return 'item';
+    case ProductCategoryType.fruit:
+      return 'kg';
+    default:
+      return 'item';
+  }
+}
 
 double? _parseDouble(dynamic value, {bool allowNull = false}) {
   if (value == null) return allowNull ? null : 0.0;
@@ -46,6 +98,7 @@ class Product {
   final String adminTelegram;
   final String? rawStatus;
   final DateTime? createdAt;
+  final Map<String, dynamic> attributes;
 
   Product({
     required this.id,
@@ -57,7 +110,7 @@ class Product {
     this.galleryImages = const [],
     required this.category,
     this.subcategory = '',
-    this.unit = 'kg',
+    this.unit = '',
     this.isAvailable = true,
     this.rating = 0.0,
     this.stockCount = 0,
@@ -68,6 +121,7 @@ class Product {
     this.adminTelegram = '',
     this.rawStatus,
     this.createdAt,
+    this.attributes = const {},
   }) : _legacyMerchantId = merchantId;
 
   final String? _legacyMerchantId;
@@ -131,6 +185,26 @@ class Product {
       parsedGallery.insert(0, imageUrl);
     }
 
+    Map<String, dynamic> parsedAttributes = {};
+    if (json['attributes'] is Map) {
+      parsedAttributes = Map<String, dynamic>.from(json['attributes']);
+    } else if (json['attributes'] is String && json['attributes'].toString().trim().isNotEmpty) {
+      try {
+        final decoded = jsonDecode(json['attributes'].toString());
+        if (decoded is Map) {
+          parsedAttributes = Map<String, dynamic>.from(decoded);
+        }
+      } catch (_) {}
+    }
+
+    final cat = (json['category'] ?? 'General').toString();
+    final rawUnit = json['unit']?.toString().trim() ?? '';
+    final resolvedUnit = rawUnit.isNotEmpty
+        ? rawUnit
+        : (parsedAttributes['unit']?.toString().trim().isNotEmpty == true
+            ? parsedAttributes['unit'].toString().trim()
+            : defaultUnitForCategory(cat));
+
     return Product(
       id: (json['_id'] ?? json['id'])?.toString() ?? '',
       name: (json['title'] ?? json['name'])?.toString() ?? 'Unknown Product',
@@ -142,9 +216,10 @@ class Product {
       ),
       image: imageUrl,
       galleryImages: parsedGallery,
-      category: json['category']?.toString() ?? 'General',
+      category: cat,
       subcategory: json['subcategory']?.toString() ?? '',
-      unit: json['unit']?.toString() ?? 'kg',
+      unit: resolvedUnit,
+      attributes: parsedAttributes,
       isAvailable: (json['quantity'] as num? ?? json['stockCount'] as num? ?? 1) > 0,
       rating: _parseDouble(json['totalrating'] ?? json['rating']) ?? 0.0,
       stockCount: (json['quantity'] ?? json['stockCount'] as num?)?.toInt() ?? 0,
@@ -174,11 +249,12 @@ class Product {
         'image': image,
         'category': category,
         'subcategory': subcategory,
-        'unit': unit,
+        'unit': effectiveUnit,
         'quantity': stockCount,
         'totalrating': rating,
         'postedByUserId': merchantId,
         'status': status,
+        'attributes': attributes,
       };
 
   String get title => name;
@@ -186,10 +262,22 @@ class Product {
   String get status => rawStatus ?? (isAvailable ? 'active' : 'inactive');
   int get quantity => stockCount;
 
+  ProductCategoryType get categoryType => resolveCategoryType(category);
+
+  String get effectiveUnit {
+    if (unit.trim().isNotEmpty && unit.trim().toLowerCase() != 'kg') {
+      return unit.trim();
+    }
+    if (categoryType != ProductCategoryType.fruit) {
+      return defaultUnitForCategory(category);
+    }
+    return unit.trim().isNotEmpty ? unit.trim() : 'kg';
+  }
+
   String get formattedPrice =>
       NumberFormat.currency(symbol: '', decimalDigits: 0).format(price);
 
-  String get priceWithUnit => '$formattedPrice ETB / $unit';
+  String get priceWithUnit => '$formattedPrice ETB / $effectiveUnit';
 
   String get formattedOldPrice => oldPrice != null
       ? NumberFormat.currency(symbol: '', decimalDigits: 0).format(oldPrice)
@@ -219,6 +307,7 @@ class Product {
     String? merchantId,
     String? rawStatus,
     DateTime? createdAt,
+    Map<String, dynamic>? attributes,
   }) {
     return Product(
       id: id ?? this.id,
@@ -237,6 +326,7 @@ class Product {
       merchantId: merchantId ?? this.merchantId,
       rawStatus: rawStatus ?? this.rawStatus,
       createdAt: createdAt ?? this.createdAt,
+      attributes: attributes ?? this.attributes,
     );
   }
 }

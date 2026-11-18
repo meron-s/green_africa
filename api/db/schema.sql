@@ -60,6 +60,8 @@ CREATE TABLE IF NOT EXISTS products (
   ratings JSONB NOT NULL DEFAULT '[]'::jsonb,
   totalrating NUMERIC(10, 2) NOT NULL DEFAULT 0,
   reviews JSONB NOT NULL DEFAULT '[]'::jsonb,
+  unit TEXT DEFAULT 'item',
+  attributes JSONB NOT NULL DEFAULT '{}'::jsonb,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
