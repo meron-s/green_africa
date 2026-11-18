@@ -1158,7 +1158,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   }
 
   // ══════════════════════════════════════════════════════════════════════
-  // 4. "MANAGED BY MARKETPLACE OPERATIONS ADMIN" CARD
+  // 4. SELLER / ADMIN CONTACT CARD
   // ══════════════════════════════════════════════════════════════════════
   Widget _buildAdminCard() {
     final adminName = widget.product.adminName.isNotEmpty
@@ -1190,13 +1190,13 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           _buildSellerAvatar(),
           const SizedBox(width: 10),
 
-          // Admin Title
+          // Admin / Seller Title
           Expanded(
             child: Row(
               children: [
                 Flexible(
                   child: Text(
-                    'Managed by $adminName',
+                    adminName,
                     style: GoogleFonts.plusJakartaSans(
                       fontWeight: FontWeight.w800,
                       fontSize: 13.5,
