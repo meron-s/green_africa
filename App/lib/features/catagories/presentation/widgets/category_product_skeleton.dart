@@ -9,84 +9,104 @@ class CategoryProductListSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: const Color(0xFFE2EBE3),
-          width: 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final cardWidth = constraints.maxWidth;
+        final imageWidth = cardWidth < 340 ? 98.0 : (cardWidth < 380 ? 104.0 : 112.0);
+        final imageHeight = cardWidth < 340 ? 94.0 : (cardWidth < 380 ? 98.0 : 102.0);
+        final gap = cardWidth < 340 ? 10.0 : 12.0;
+
+        return Container(
+          constraints: const BoxConstraints(minHeight: 120),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: const Color(0xFFE2EBE3),
+              width: 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.02),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
           ),
-        ],
-      ),
-      padding: const EdgeInsets.all(10),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Left Image Skeleton
-          SkeletonBox(
-            width: 112,
-            height: 98,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          const SizedBox(width: 12),
-          // Content Skeleton
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(6, 12, 14, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  // Price bar
-                  SkeletonBox(
-                    width: 75,
-                    height: 16,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  const SizedBox(height: 8),
-                  // Title line 1
-                  SkeletonBox(
-                    width: double.infinity,
-                    height: 13,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  const SizedBox(height: 6),
-                  // Title line 2
-                  SkeletonBox(
-                    width: 130,
-                    height: 13,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  const SizedBox(height: 10),
-                  // Category tag & bookmark placeholder
-                  Row(
+          padding: const EdgeInsets.all(10),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Left Image Skeleton
+                SkeletonBox(
+                  width: imageWidth,
+                  height: imageHeight,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                SizedBox(width: gap),
+                // Content Skeleton
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
+                      // Price bar
                       SkeletonBox(
-                        width: 90,
-                        height: 11,
+                        width: 75,
+                        height: 16,
                         borderRadius: BorderRadius.circular(4),
                       ),
+                      const SizedBox(height: 6),
+                      // Title line 1
                       SkeletonBox(
-                        width: 18,
-                        height: 18,
+                        width: double.infinity,
+                        height: 13,
                         borderRadius: BorderRadius.circular(4),
+                      ),
+                      const SizedBox(height: 4),
+                      // Title line 2
+                      SkeletonBox(
+                        width: 120,
+                        height: 13,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      const SizedBox(height: 8),
+                      // Category tag & actions placeholder
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: SkeletonBox(
+                                width: 70,
+                                height: 18,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          SkeletonBox(
+                            width: 28,
+                            height: 28,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          const SizedBox(width: 4),
+                          SkeletonBox(
+                            width: 32,
+                            height: 32,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

@@ -1022,23 +1022,30 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           // Available Products Count
-          Row(
-            children: [
-              const Icon(
-                Icons.inventory_2_outlined,
-                size: 15,
-                color: Color(0xFF176B3A),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                '$totalCount Products Available',
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w800,
-                  color: const Color(0xFF202B25),
+          Flexible(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.inventory_2_outlined,
+                  size: 15,
+                  color: Color(0xFF176B3A),
                 ),
-              ),
-            ],
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    '$totalCount Products Available',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w800,
+                      color: const Color(0xFF202B25),
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
           ),
 
           // Clean Sorting Control PopupMenuButton
