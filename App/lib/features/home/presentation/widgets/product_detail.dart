@@ -1158,16 +1158,12 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   }
 
   // ══════════════════════════════════════════════════════════════════════
-  // 4. SELLER / ADMIN CONTACT CARD
+  // 4. QUICK CONTACT CARD (WhatsApp & Telegram)
   // ══════════════════════════════════════════════════════════════════════
   Widget _buildAdminCard() {
-    final adminName = widget.product.adminName.isNotEmpty
-        ? widget.product.adminName
-        : 'Marketplace Operations Admin';
-
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
@@ -1184,206 +1180,85 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         ],
       ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // Farmer Illustration Avatar
-          _buildSellerAvatar(),
-          const SizedBox(width: 10),
-
-          // Admin / Seller Title
+          // WhatsApp Button
           Expanded(
-            child: Row(
-              children: [
-                Flexible(
-                  child: Text(
-                    adminName,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 13.5,
-                      color: const Color(0xFF111827),
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+            child: Material(
+              color: const Color(0xFF128C7E),
+              borderRadius: BorderRadius.circular(12),
+              child: InkWell(
+                onTap: () => _launchWhatsApp(
+                  widget.product.adminWhatsapp,
+                  widget.product.name,
+                  widget.product.id,
+                ),
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 11),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.chat_bubble_rounded,
+                        size: 16,
+                        color: Colors.white,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'WhatsApp',
+                        style: GoogleFonts.plusJakartaSans(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(width: 4),
-                const Icon(
-                  Icons.verified_rounded,
-                  size: 15,
-                  color: Color(0xFF176B3A),
-                ),
-              ],
+              ),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 12),
 
-          // WhatsApp & Telegram Stacked Buttons
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // WhatsApp
-              Material(
-                color: const Color(0xFF128C7E),
-                borderRadius: BorderRadius.circular(9),
-                child: InkWell(
-                  onTap: () => _launchWhatsApp(
-                    widget.product.adminWhatsapp,
-                    widget.product.name,
-                    widget.product.id,
-                  ),
-                  borderRadius: BorderRadius.circular(9),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6.5),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.chat_bubble_rounded,
-                          size: 13,
+          // Telegram Button
+          Expanded(
+            child: Material(
+              color: const Color(0xFF0088CC),
+              borderRadius: BorderRadius.circular(12),
+              child: InkWell(
+                onTap: () => _launchTelegram(
+                  widget.product.adminTelegram,
+                  widget.product.name,
+                  widget.product.id,
+                ),
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 11),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.send_rounded,
+                        size: 16,
+                        color: Colors.white,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Telegram',
+                        style: GoogleFonts.plusJakartaSans(
                           color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13,
                         ),
-                        const SizedBox(width: 5),
-                        Text(
-                          'WhatsApp',
-                          style: GoogleFonts.plusJakartaSans(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 11.5,
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-              const SizedBox(height: 6),
-
-              // Telegram
-              Material(
-                color: const Color(0xFF0088CC),
-                borderRadius: BorderRadius.circular(9),
-                child: InkWell(
-                  onTap: () => _launchTelegram(
-                    widget.product.adminTelegram,
-                    widget.product.name,
-                    widget.product.id,
-                  ),
-                  borderRadius: BorderRadius.circular(9),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6.5),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.send_rounded,
-                          size: 13,
-                          color: Colors.white,
-                        ),
-                        const SizedBox(width: 5),
-                        Text(
-                          'Telegram',
-                          style: GoogleFonts.plusJakartaSans(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 11.5,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildSellerAvatar() {
-    if (widget.product.categoryType == ProductCategoryType.fruit) {
-      return _buildFarmerAvatar();
-    }
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Container(
-          width: 46,
-          height: 46,
-          decoration: BoxDecoration(
-            color: const Color(0xFFEAF5EA),
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: const Color(0xFFD1E8D2),
-              width: 1.2,
-            ),
-          ),
-          child: const Center(
-            child: Icon(
-              Icons.storefront_rounded,
-              color: Color(0xFF176B3A),
-              size: 24,
-            ),
-          ),
-        ),
-        Positioned(
-          right: -2,
-          bottom: -2,
-          child: Container(
-            padding: const EdgeInsets.all(1.5),
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.check_circle_rounded,
-              size: 15,
-              color: Color(0xFF16A34A),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildFarmerAvatar() {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Container(
-          width: 46,
-          height: 46,
-          decoration: BoxDecoration(
-            color: const Color(0xFFEAF5EA),
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: const Color(0xFFD1E8D2),
-              width: 1.2,
-            ),
-          ),
-          child: ClipOval(
-            child: CustomPaint(
-              painter: _FarmerAvatarPainter(),
-            ),
-          ),
-        ),
-        Positioned(
-          right: -2,
-          bottom: -2,
-          child: Container(
-            padding: const EdgeInsets.all(1.5),
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.check_circle_rounded,
-              size: 15,
-              color: Color(0xFF16A34A),
-            ),
-          ),
-        ),
-      ],
     );
   }
 
@@ -1736,107 +1611,6 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     );
   }
 }
-
-// ══════════════════════════════════════════════════════════════════════
-// 7. CUSTOM FARMER AVATAR PAINTER
-// ══════════════════════════════════════════════════════════════════════
-class _FarmerAvatarPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-
-    // Background circle (soft mint)
-    final bgPaint = Paint()..color = const Color(0xFFEAF5EA);
-    canvas.drawCircle(Offset(w / 2, h / 2), w / 2, bgPaint);
-
-    // Body / Overalls
-    final overallsPaint = Paint()..color = const Color(0xFF1E7E34);
-    final shirtPaint = Paint()..color = Colors.white;
-
-    // White shirt base
-    final shirtPath = Path()
-      ..moveTo(w * 0.15, h)
-      ..lineTo(w * 0.28, h * 0.68)
-      ..lineTo(w * 0.72, h * 0.68)
-      ..lineTo(w * 0.85, h)
-      ..close();
-    canvas.drawPath(shirtPath, shirtPaint);
-
-    // Green overalls bib
-    final bibPath = Path()
-      ..moveTo(w * 0.30, h)
-      ..lineTo(w * 0.32, h * 0.74)
-      ..lineTo(w * 0.68, h * 0.74)
-      ..lineTo(w * 0.70, h)
-      ..close();
-    canvas.drawPath(bibPath, overallsPaint);
-
-    // Overalls straps
-    final strapPaint = Paint()
-      ..color = const Color(0xFF176B3A)
-      ..strokeWidth = w * 0.08
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(Offset(w * 0.34, h), Offset(w * 0.34, h * 0.72), strapPaint);
-    canvas.drawLine(Offset(w * 0.66, h), Offset(w * 0.66, h * 0.72), strapPaint);
-
-    // Neck
-    final skinPaint = Paint()..color = const Color(0xFFF6CEAC);
-    canvas.drawRect(
-      Rect.fromCenter(center: Offset(w / 2, h * 0.66), width: w * 0.24, height: h * 0.14),
-      skinPaint,
-    );
-
-    // Head / Face
-    canvas.drawOval(
-      Rect.fromCenter(center: Offset(w / 2, h * 0.52), width: w * 0.44, height: h * 0.36),
-      skinPaint,
-    );
-
-    // Eyes
-    final eyePaint = Paint()..color = const Color(0xFF261D16);
-    canvas.drawCircle(Offset(w * 0.42, h * 0.49), w * 0.032, eyePaint);
-    canvas.drawCircle(Offset(w * 0.58, h * 0.49), w * 0.032, eyePaint);
-
-    // Mustache
-    final mustachePaint = Paint()
-      ..color = const Color(0xFF4A2A14)
-      ..strokeWidth = w * 0.06
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
-    final mustachePath = Path()
-      ..moveTo(w * 0.36, h * 0.58)
-      ..quadraticBezierTo(w * 0.50, h * 0.54, w * 0.64, h * 0.58);
-    canvas.drawPath(mustachePath, mustachePaint);
-
-    // Straw Hat Brim (curved wide yellow oval)
-    final hatBrimPaint = Paint()..color = const Color(0xFFE5C158);
-    canvas.drawOval(
-      Rect.fromCenter(center: Offset(w / 2, h * 0.36), width: w * 0.86, height: h * 0.22),
-      hatBrimPaint,
-    );
-
-    // Straw Hat Crown
-    final crownPath = Path()
-      ..moveTo(w * 0.26, h * 0.36)
-      ..quadraticBezierTo(w * 0.28, h * 0.16, w * 0.50, h * 0.16)
-      ..quadraticBezierTo(w * 0.72, h * 0.16, w * 0.74, h * 0.36)
-      ..close();
-    canvas.drawPath(crownPath, hatBrimPaint);
-
-    // Hat Band (brown ribbon)
-    final bandPaint = Paint()
-      ..color = const Color(0xFF8D5B28)
-      ..strokeWidth = h * 0.05
-      ..style = PaintingStyle.stroke;
-    canvas.drawLine(Offset(w * 0.28, h * 0.34), Offset(w * 0.72, h * 0.34), bandPaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
 
 class _SpecItem {
   final String label;
