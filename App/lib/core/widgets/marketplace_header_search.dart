@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ecommerce_app_1/core/widgets/app_brand_logo.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:ecommerce_app_1/core/constants/app_colors.dart';
@@ -125,16 +126,10 @@ class MarketplaceHeaderSearch extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
           child: ColoredBox(
             color: AppColors.logoHeaderBackground,
-            child: Image.asset(
-              'assets/images/icon.png',
+            child: SizedBox(
               width: 36,
               height: 36,
-              fit: BoxFit.contain,
-              errorBuilder: (_, __, ___) => const Icon(
-                Icons.eco_rounded,
-                color: AppColors.primaryGreen,
-                size: 28,
-              ),
+              child: AppBrandLogo.image(fit: BoxFit.contain),
             ),
           ),
         ),

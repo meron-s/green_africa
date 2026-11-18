@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ecommerce_app_1/core/widgets/app_brand_logo.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -115,15 +116,8 @@ class _GuestProfileView extends ConsumerWidget {
                                   ),
                                 ],
                               ),
-                              padding: const EdgeInsets.all(10),
-                              child: Image.asset(
-                                'assets/images/favi1.png',
-                                fit: BoxFit.contain,
-                                errorBuilder: (_, __, ___) => Image.asset(
-                                  'assets/images/icon.png',
-                                  fit: BoxFit.contain,
-                                ),
-                              ),
+                              padding: const EdgeInsets.all(8),
+                              child: AppBrandLogo.image(fit: BoxFit.contain),
                             ),
                           ),
 

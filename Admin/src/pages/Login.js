@@ -92,7 +92,7 @@ const Login = () => {
           <img
             src={agriShopIcon}
             alt="Green Africa Farm"
-            className="w-10 h-10 object-contain rounded-xl shadow-sm"
+            className="w-10 h-10 object-contain rounded-xl shadow-sm bg-white p-0.5"
           />
           <div>
             <div className="text-lg font-bold text-[#1B4332] tracking-tight">

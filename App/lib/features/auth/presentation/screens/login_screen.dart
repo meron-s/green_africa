@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ecommerce_app_1/core/widgets/app_brand_logo.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:ecommerce_app_1/features/auth/presentation/providers/auth_provider.dart';
@@ -139,28 +140,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     children: [
                       // 1. BRAND EMBLEM & LOGO (Exact centered logo)
                       Center(
-                        child: Image.asset(
-                          'assets/images/agri_shop_logo.png',
-                          height: 98,
-                          fit: BoxFit.contain,
-                          errorBuilder: (_, __, ___) => Image.asset(
-                            'assets/images/icon.png',
-                            height: 84,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => Container(
-                              width: 68,
-                              height: 68,
-                              decoration: const BoxDecoration(
-                                color: brandDarkGreen,
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Icons.eco_rounded,
-                                color: Colors.white,
-                                size: 38,
-                              ),
-                            ),
-                          ),
+                        child: SizedBox(
+                          height: 96,
+                          width: 96,
+                          child: AppBrandLogo.image(fit: BoxFit.contain),
                         ),
                       ),
                       const SizedBox(height: 14),

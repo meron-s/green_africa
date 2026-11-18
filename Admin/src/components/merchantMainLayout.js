@@ -217,14 +217,14 @@ const MerchantMainLayout = () => {
             <img 
               src={agriShopIcon} 
               alt="Green Africa Farm Logo" 
-              className="w-10 h-10 object-contain rounded-xl shadow-md mx-auto hover:scale-105 transition-transform" 
+              className="w-10 h-10 object-contain rounded-xl shadow-md mx-auto hover:scale-105 transition-transform bg-white p-1" 
             />
           ) : (
             <div className="flex items-center gap-3 w-full">
               <img 
                 src={agriShopIcon} 
                 alt="Green Africa Farm Logo" 
-                className="w-10 h-10 object-contain rounded-xl shadow-md flex-shrink-0" 
+                className="w-10 h-10 object-contain rounded-xl shadow-md flex-shrink-0 bg-white p-1" 
               />
               <div className="flex flex-col min-w-0">
                 <div className="flex items-center gap-1.5">
@@ -278,7 +278,7 @@ const MerchantMainLayout = () => {
             <img 
               src={agriShopIcon} 
               alt="Green Africa Farm Logo" 
-              className="w-10 h-10 object-contain rounded-xl shadow-md flex-shrink-0" 
+              className="w-10 h-10 object-contain rounded-xl shadow-md flex-shrink-0 bg-white p-1" 
             />
             <div className="flex flex-col min-w-0">
               <div className="flex items-center gap-1.5">

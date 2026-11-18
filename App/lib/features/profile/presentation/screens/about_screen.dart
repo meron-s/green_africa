@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ecommerce_app_1/core/widgets/app_brand_logo.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -156,10 +157,10 @@ Address: Addis Ababa, Ethiopia
             const SizedBox(height: 30),
             // Updated to Asset Image
             Center(
-              child: Image.asset(
-                'assets/images/icon.png', // Ensure this path is correct in your pubspec.yaml
-                height: 100,
-                errorBuilder: (context, error, stackTrace) => Icon(Icons.agriculture_rounded, size: 80, color: primaryGreen),
+              child: SizedBox(
+                width: 96,
+                height: 96,
+                child: AppBrandLogo.image(fit: BoxFit.contain),
               ),
             ),
             const SizedBox(height: 15),

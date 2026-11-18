@@ -14,7 +14,7 @@ export default function PrivacyPolicy() {
             onClick={() => navigate('/')} 
             className="flex items-center gap-3 cursor-pointer select-none"
           >
-            <img src={agriShopIcon} alt="Green Africa Farm" className="w-10 h-10 object-contain rounded-xl" />
+            <img src={agriShopIcon} alt="Green Africa Farm" className="w-10 h-10 object-contain rounded-xl bg-white p-1 shadow-sm" />
             <div>
               <span className="text-xl font-bold font-display text-white tracking-tight">
                 Green Africa <span className="text-[#2ECC71]">Farm</span>

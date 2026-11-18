@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:ecommerce_app_1/core/widgets/app_brand_logo.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -151,19 +152,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
                         ),
                         padding: const EdgeInsets.all(14),
                         child: ClipOval(
-                          child: Image.asset(
-                            'assets/images/splash.png',
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => Image.asset(
-                              'assets/images/agri_shop_logo.png',
-                              fit: BoxFit.contain,
-                              errorBuilder: (_, ___, ____) => const Icon(
-                                Icons.eco_rounded,
-                                color: Color(0xFF1B8444),
-                                size: 68,
-                              ),
-                            ),
-                          ),
+                          child: AppBrandLogo.image(fit: BoxFit.contain),
                         ),
                       ),
                     ),

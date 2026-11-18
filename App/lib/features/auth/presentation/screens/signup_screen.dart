@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ecommerce_app_1/core/constants/app_colors.dart';
+import 'package:ecommerce_app_1/core/widgets/app_brand_logo.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:ecommerce_app_1/features/auth/presentation/providers/auth_provider.dart';
@@ -145,29 +146,26 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                       Row(
                         children: [
                           Container(
-                            width: 38,
-                            height: 38,
+                            width: 42,
+                            height: 42,
                             decoration: BoxDecoration(
-                              color: AppColors.primaryGreen,
+                              color: Colors.white,
                               borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: AppColors.borderLight,
+                                width: 1,
+                              ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: AppColors.primaryGreen.withValues(alpha: 0.30),
+                                  color: brandGreenDark.withValues(alpha: 0.10),
                                   blurRadius: 8,
                                   offset: const Offset(0, 2),
                                 ),
                               ],
                             ),
                             clipBehavior: Clip.antiAlias,
-                            padding: const EdgeInsets.all(5),
-                            child: Image.asset(
-                              'assets/images/icon.png',
-                              fit: BoxFit.contain,
-                              errorBuilder: (_, __, ___) => Image.asset(
-                                'assets/images/agri_shop_logo.png',
-                                fit: BoxFit.contain,
-                              ),
-                            ),
+                            padding: const EdgeInsets.all(4),
+                            child: AppBrandLogo.image(fit: BoxFit.contain),
                           ),
                           const SizedBox(width: 12),
                           Column(

@@ -63,7 +63,8 @@ class _HeaderLogo extends StatelessWidget {
       color: AppColors.logoHeaderBackground,
       child: SizedBox(
         height: 40,
-        child: AppBrandLogo.image(),
+        width: 40,
+        child: AppBrandLogo.image(fit: BoxFit.contain),
       ),
     );
   }

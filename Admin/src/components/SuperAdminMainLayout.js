@@ -295,7 +295,7 @@ const SuperAdminMainLayout = () => {
         <img 
           src={agriShopIcon} 
           alt="Green Africa Farm Logo" 
-          className="w-10 h-10 object-contain rounded-xl flex-shrink-0" 
+          className="w-10 h-10 object-contain rounded-xl flex-shrink-0 bg-white p-0.5" 
           style={{ boxShadow: '0 2px 8px rgba(11, 74, 45, 0.12)' }}
         />
         {!collapsed && (

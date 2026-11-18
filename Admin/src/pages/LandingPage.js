@@ -262,7 +262,7 @@ export default function LandingPage() {
         <div className="max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-12 h-[72px] flex items-center justify-between">
           {/* Brand */}
           <button onClick={() => navigate('/')} className="flex items-center gap-3 bg-transparent border-0 p-0 cursor-pointer group">
-            <img src={agriShopIcon} alt="Green Africa Farm" className="w-10 h-10 sm:w-11 sm:h-11 object-contain rounded-xl transition-transform group-hover:scale-105" />
+            <img src={agriShopIcon} alt="Green Africa Farm" className="w-10 h-10 sm:w-11 sm:h-11 object-contain rounded-xl transition-transform group-hover:scale-105 bg-white p-1 shadow-sm" />
             <div className="text-left hidden sm:block">
               <span className={`text-lg font-bold tracking-tight font-display ${scrolled ? 'text-[#0A0A0A]' : 'text-white'} transition-colors duration-300`}>
                 Green Africa <span className="text-[#1B7A4A]">Farm</span>
@@ -749,7 +749,7 @@ export default function LandingPage() {
             {/* Brand Column */}
             <div className="lg:col-span-2 space-y-4">
               <div className="flex items-center gap-3">
-                <img src={agriShopIcon} alt="Green Africa Farm" className="w-11 h-11 object-contain rounded-xl" />
+                <img src={agriShopIcon} alt="Green Africa Farm" className="w-11 h-11 object-contain rounded-xl bg-white p-1 shadow-sm" />
                 <div>
                   <span className="text-lg font-bold font-display text-white tracking-tight">
                     Green Africa <span className="text-[#1B7A4A]">Farm</span>
