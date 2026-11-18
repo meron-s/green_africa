@@ -24,14 +24,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       "subtitle": "ETHIOPIAN ORGANICS",
       "desc":
           "Directly from the highlands to your kitchen. Fresh, organic, and chemical-free produce.",
-      "hasSwoosh": true,
     },
     {
       "title": "24h Rapid\nSupply",
       "subtitle": "FARM TO TABLE",
       "desc":
           "Our efficient supply chain ensures your produce arrives within 24 hours of harvest.",
-      "hasSwoosh": false,
     },
   ];
 
@@ -129,9 +127,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
           ),
 
-          // 4. Middle Content Carousel (Positioned with pixel accuracy directly below the logo)
+          // 4. Middle Content Carousel (Positioned with responsive vertical balance below the logo and divider)
           Positioned(
-            top: (size.height * 0.33).clamp(210.0, 310.0),
+            top: (size.height * 0.365).clamp(230.0, 380.0),
             left: 0,
             right: 0,
             bottom: bottomPadding + 80,
@@ -147,7 +145,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               itemCount: _onboardingData.length,
               itemBuilder: (context, index) {
                 final data = _onboardingData[index];
-                final bool hasSwoosh = data['hasSwoosh'] as bool;
 
                 return Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 26.0),
@@ -178,32 +175,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 10),
 
                         // Main Headline Display
                         Text(
                           data['title'] as String,
                           style: GoogleFonts.plusJakartaSans(
-                            fontSize: size.height > 750 ? 36 : 30,
+                            fontSize: size.height > 750 ? 35 : 29,
                             fontWeight: FontWeight.w800,
                             color: brandDark,
                             height: 1.08,
-                            letterSpacing: -1.0,
+                            letterSpacing: -0.8,
                           ),
                         ),
-
-                        // Curved Green Underline Swoosh (Slide 1)
-                        if (hasSwoosh) ...[
-                          const SizedBox(height: 6),
-                          Image.asset(
-                            'assets/images/onboarding_swoosh.png',
-                            width: 165,
-                            fit: BoxFit.contain,
-                            alignment: Alignment.centerLeft,
-                          ),
-                        ],
-
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 14),
 
                         // Description Body Copy
                         ConstrainedBox(
