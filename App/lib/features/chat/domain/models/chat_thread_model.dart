@@ -1,4 +1,5 @@
 import 'package:ecommerce_app_1/core/utils/image_helper.dart';
+import 'package:ecommerce_app_1/core/utils/date_helper.dart';
 
 class ChatThread {
   final String id;
@@ -47,14 +48,9 @@ class ChatThread {
   String? get primaryImageUrl => ImageHelper.extractImageUrl(productImages);
 
   factory ChatThread.fromJson(Map<String, dynamic> json) {
-    DateTime? parsedDate;
-    if (json['lastMessageAt'] != null || json['last_message_at'] != null) {
-      try {
-        parsedDate = DateTime.parse(
-          (json['lastMessageAt'] ?? json['last_message_at']).toString(),
-        );
-      } catch (_) {}
-    }
+    final parsedDate = DateHelper.parseOptionalUtcToLocal(
+      json['lastMessageAt'] ?? json['last_message_at'],
+    );
 
     // Parse product price - handle both string and number
     double? parsedPrice;
@@ -115,14 +111,9 @@ class ChatContact {
   }
 
   factory ChatContact.fromJson(Map<String, dynamic> json) {
-    DateTime? parsedDate;
-    if (json['lastMessageAt'] != null || json['last_message_at'] != null) {
-      try {
-        parsedDate = DateTime.parse(
-          (json['lastMessageAt'] ?? json['last_message_at']).toString(),
-        );
-      } catch (_) {}
-    }
+    final parsedDate = DateHelper.parseOptionalUtcToLocal(
+      json['lastMessageAt'] ?? json['last_message_at'],
+    );
 
     return ChatContact(
       userId: (json['otherUserId'] ?? json['other_user_id'])?.toString() ?? '',

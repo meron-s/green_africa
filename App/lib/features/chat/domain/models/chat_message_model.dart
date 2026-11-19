@@ -1,4 +1,5 @@
 import 'package:ecommerce_app_1/core/utils/image_helper.dart';
+import 'package:ecommerce_app_1/core/utils/date_helper.dart';
 
 class ChatMessage {
   final String id;
@@ -74,14 +75,7 @@ class ChatMessage {
   }
 
   factory ChatMessage.fromJson(Map<String, dynamic> json) {
-    DateTime parsedDate = DateTime.now();
-    if (json['createdAt'] != null || json['created_at'] != null) {
-      try {
-        parsedDate = DateTime.parse(
-          (json['createdAt'] ?? json['created_at']).toString(),
-        );
-      } catch (_) {}
-    }
+    final parsedDate = DateHelper.parseUtcToLocal(json['createdAt'] ?? json['created_at']);
 
     return ChatMessage(
       id: (json['_id'] ?? json['id'])?.toString() ?? '',

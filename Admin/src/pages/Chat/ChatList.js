@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import axios from "axios";
 import { base_url } from "../../utils/baseUrl";
+import { formatSmartDate } from "../../utils/dateUtils";
 import { FaComments, FaStore, FaUser, FaCircle } from "react-icons/fa";
 import { BiMessageDetail } from "react-icons/bi";
 import { motion, AnimatePresence } from "framer-motion";
@@ -46,27 +47,7 @@ const ChatList = () => {
   };
 
   const formatTime = (date) => {
-    if (!date) return "";
-    const messageDate = new Date(date);
-    const now = new Date();
-    const diffTime = Math.abs(now - messageDate);
-    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-
-    if (diffDays === 0) {
-      return messageDate.toLocaleTimeString("en-US", {
-        hour: "2-digit",
-        minute: "2-digit",
-      });
-    } else if (diffDays === 1) {
-      return "Yesterday";
-    } else if (diffDays < 7) {
-      return messageDate.toLocaleDateString("en-US", { weekday: "short" });
-    } else {
-      return messageDate.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-      });
-    }
+    return formatSmartDate(date);
   };
 
   const user = userState || JSON.parse(localStorage.getItem("user") || "null");

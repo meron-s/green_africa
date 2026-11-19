@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:intl/intl.dart';
+import 'package:ecommerce_app_1/core/utils/date_helper.dart';
 import 'package:ecommerce_app_1/features/chat/presentation/providers/chat_provider.dart';
 import 'package:ecommerce_app_1/features/chat/domain/models/chat_message_model.dart';
 import 'package:ecommerce_app_1/features/home/data/models/product_model.dart';
@@ -369,7 +369,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
             ),
             const SizedBox(height: 4),
             Text(
-              DateFormat.jm().format(msg.createdAt),
+              DateHelper.formatLocalTime(msg.createdAt),
               style: GoogleFonts.plusJakartaSans(
                 color: isMe ? Colors.white.withOpacity(0.7) : Colors.grey.shade500,
                 fontSize: 10,

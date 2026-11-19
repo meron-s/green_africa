@@ -5,6 +5,7 @@ import axios from "axios";
 import { base_url } from "../../utils/baseUrl";
 import { getAuthToken, getChatSocket, handleChatAuthFailure } from "../../utils/chatSocket";
 import { isStaffRole, isSuperAdminRole } from "../../utils/dashboardPath";
+import { parseUtcDate, formatLocalTime } from "../../utils/dateUtils";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   FaArrowLeft,
@@ -299,8 +300,8 @@ const NewChatRoom = () => {
       });
 
       return Array.from(byId.values()).sort((a, b) => {
-        const aDate = new Date(a.createdAt || a.created_at || 0).getTime();
-        const bDate = new Date(b.createdAt || b.created_at || 0).getTime();
+        const aDate = (parseUtcDate(a.createdAt || a.created_at) || 0).getTime();
+        const bDate = (parseUtcDate(b.createdAt || b.created_at) || 0).getTime();
         return aDate - bDate;
       });
     });
@@ -321,11 +322,7 @@ const NewChatRoom = () => {
   };
 
   const formatTime = (date) => {
-    if (!date) return "";
-    return new Date(date).toLocaleTimeString("en-US", {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+    return formatLocalTime(date);
   };
 
   if (loading) {

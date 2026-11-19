@@ -1,3 +1,5 @@
+import 'package:ecommerce_app_1/core/utils/date_helper.dart';
+
 class ChatRoom {
   final String id;
   final String customerId;
@@ -37,14 +39,9 @@ class ChatRoom {
   String get merchantName => displayName;
 
   factory ChatRoom.fromJson(Map<String, dynamic> json) {
-    DateTime? parsedDate;
-    if (json['lastMessageAt'] != null || json['last_message_at'] != null) {
-      try {
-        parsedDate = DateTime.parse(
-          (json['lastMessageAt'] ?? json['last_message_at']).toString(),
-        );
-      } catch (_) {}
-    }
+    final parsedDate = DateHelper.parseOptionalUtcToLocal(
+      json['lastMessageAt'] ?? json['last_message_at'],
+    );
 
     return ChatRoom(
       id: (json['_id'] ?? json['id'])?.toString() ?? '',

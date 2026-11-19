@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import axios from "axios";
 import { base_url } from "../../utils/baseUrl";
+import { formatLocalTime } from "../../utils/dateUtils";
 import io from "socket.io-client";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -158,10 +159,7 @@ const ChatRoom = () => {
   };
 
   const formatTime = (date) => {
-    return new Date(date).toLocaleTimeString("en-US", {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+    return formatLocalTime(date);
   };
 
   const selectProduct = (product) => {

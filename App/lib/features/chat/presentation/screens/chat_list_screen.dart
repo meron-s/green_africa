@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:intl/intl.dart';
+import 'package:ecommerce_app_1/core/utils/date_helper.dart';
 import 'package:ecommerce_app_1/features/chat/presentation/providers/chat_provider.dart';
 import 'package:ecommerce_app_1/features/chat/domain/models/chat_room_model.dart';
 import 'chat_room_screen.dart';
@@ -11,16 +11,7 @@ class ChatListScreen extends ConsumerWidget {
 
   String _formatTime(DateTime? date) {
     if (date == null) return '';
-    final now = DateTime.now();
-    final difference = now.difference(date);
-
-    if (difference.inDays == 0) {
-      return DateFormat.jm().format(date);
-    } else if (difference.inDays < 7) {
-      return DateFormat.E().format(date);
-    } else {
-      return DateFormat('MMM d').format(date);
-    }
+    return DateHelper.formatSmartTime(date);
   }
 
   @override

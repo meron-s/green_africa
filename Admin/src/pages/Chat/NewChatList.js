@@ -8,6 +8,7 @@ import { FaComments, FaUser } from "react-icons/fa";
 import { BiMessageDetail } from "react-icons/bi";
 import { motion, AnimatePresence } from "framer-motion";
 import { getDashboardBasePath, isStaffRole, isSuperAdminRole } from "../../utils/dashboardPath";
+import { formatSmartDate } from "../../utils/dateUtils";
 
 const NewChatList = () => {
   const navigate = useNavigate();
@@ -88,27 +89,7 @@ const NewChatList = () => {
   };
 
   const formatTime = (date) => {
-    if (!date) return "";
-    const messageDate = new Date(date);
-    const now = new Date();
-    const diffTime = Math.abs(now - messageDate);
-    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-
-    if (diffDays === 0) {
-      return messageDate.toLocaleTimeString("en-US", {
-        hour: "2-digit",
-        minute: "2-digit",
-      });
-    } else if (diffDays === 1) {
-      return "Yesterday";
-    } else if (diffDays < 7) {
-      return messageDate.toLocaleDateString("en-US", { weekday: "short" });
-    } else {
-      return messageDate.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-      });
-    }
+    return formatSmartDate(date);
   };
 
   const basePath = getDashboardBasePath(user);

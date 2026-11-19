@@ -12,7 +12,21 @@ const serializeRow = (row) => {
 
   for (const [key, value] of Object.entries(row)) {
     const camelKey = toCamel(key);
-    serialized[camelKey] = value;
+    if (value instanceof Date) {
+      serialized[camelKey] = value.toISOString();
+    } else if (
+      typeof value === "string" &&
+      (camelKey.endsWith("At") || camelKey === "createdAt" || camelKey === "updatedAt") &&
+      value.trim().length > 0 &&
+      !value.endsWith("Z") &&
+      !value.includes("+") &&
+      !/-\d\d:?\d\d$/.test(value)
+    ) {
+      const iso = value.trim().replace(" ", "T");
+      serialized[camelKey] = `${iso}Z`;
+    } else {
+      serialized[camelKey] = value;
+    }
   }
 
   if (row.id && !serialized._id) {

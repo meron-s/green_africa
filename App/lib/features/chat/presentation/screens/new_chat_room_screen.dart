@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:intl/intl.dart';
 import 'package:ecommerce_app_1/core/constants/app_colors.dart';
+import 'package:ecommerce_app_1/core/utils/date_helper.dart';
 import 'package:ecommerce_app_1/features/chat/domain/models/chat_message_model.dart';
 import 'package:ecommerce_app_1/features/chat/data/services/chat_socket_service.dart';
 import 'package:ecommerce_app_1/features/chat/presentation/providers/new_chat_provider.dart';
@@ -293,7 +293,7 @@ class _NewChatRoomScreenState extends ConsumerState<NewChatRoomScreen> {
 
   String _formatTime(DateTime? date) {
     if (date == null) return '';
-    return DateFormat.jm().format(date);
+    return DateHelper.formatLocalTime(date);
   }
 
   @override
