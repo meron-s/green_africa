@@ -45,6 +45,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   bool _showBackToTop = false;
   int _homeVisibleCount = 10;
   bool _homeIsLoadingMore = false;
+  bool _isHeaderScrolled = false;
 
   @override
   void initState() {
@@ -64,6 +65,11 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   void _onHomeScroll() {
     if (!_homeScrollController.hasClients) return;
+
+    final isScrolled = _homeScrollController.offset > 4;
+    if (isScrolled != _isHeaderScrolled) {
+      setState(() => _isHeaderScrolled = isScrolled);
+    }
 
     if (_homeScrollController.offset > 240 && !_showBackToTop) {
       setState(() => _showBackToTop = true);
@@ -225,30 +231,27 @@ class _HomePageState extends ConsumerState<HomePage> {
             : filteredProducts)
         : filteredProducts;
 
-    return RefreshIndicator(
-      onRefresh: _refreshHome,
-      color: const Color(0xFF176B3A),
-      backgroundColor: Colors.white,
-      child: CustomScrollView(
-        controller: _homeScrollController,
-        physics: const AlwaysScrollableScrollPhysics(
-          parent: BouncingScrollPhysics(),
-        ),
-        slivers: [
-          // ── 1. Top App Bar Header ──
-          SliverToBoxAdapter(
-            child: _buildApprovedHeader(cartCount),
-          ),
+    return Column(
+      children: [
+        // ── Sticky Header: Logo, Language, Cart, Bell & Search Bar ──
+        _buildStickyTopHeader(cartCount),
 
-          // ── 2. Search Bar ──
-          SliverToBoxAdapter(
-            child: _buildApprovedSearchBar(),
-          ),
-
-          // ── 3. Expanded Hero Banner (Carousel) ──
-          SliverToBoxAdapter(
-            child: _buildApprovedHeroBanner(),
-          ),
+        // ── Scrollable Content below the Sticky Header ──
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: _refreshHome,
+            color: const Color(0xFF176B3A),
+            backgroundColor: Colors.white,
+            child: CustomScrollView(
+              controller: _homeScrollController,
+              physics: const AlwaysScrollableScrollPhysics(
+                parent: BouncingScrollPhysics(),
+              ),
+              slivers: [
+                // ── 3. Expanded Hero Banner (Carousel) ──
+                SliverToBoxAdapter(
+                  child: _buildApprovedHeroBanner(),
+                ),
 
           // ── 5. Harvest Categories Section ──
           SliverToBoxAdapter(
@@ -366,6 +369,43 @@ class _HomePageState extends ConsumerState<HomePage> {
           ),
         ],
       ),
+    ),
+  ),
+],
+);
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // STICKY TOP HEADER (Logo + Language Pill + Cart + Bell + Search Bar)
+  // ═══════════════════════════════════════════════════════════
+  Widget _buildStickyTopHeader(int cartCount) {
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFFF1F7F1),
+        border: Border(
+          bottom: BorderSide(
+            color: _isHeaderScrolled ? const Color(0xFFE2EBE3) : Colors.transparent,
+            width: 1,
+          ),
+        ),
+        boxShadow: _isHeaderScrolled
+            ? [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.035),
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
+                ),
+              ]
+            : null,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildApprovedHeader(cartCount),
+          _buildApprovedSearchBar(),
+        ],
+      ),
     );
   }
 
@@ -373,10 +413,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   // 1. TOP HEADER (Logo + Language Pill + Cart + Bell)
   // ═══════════════════════════════════════════════════════════
   Widget _buildApprovedHeader(int cartCount) {
-
-
     return Container(
-      color: const Color(0xFFF1F7F1),
       padding: EdgeInsets.fromLTRB(
         16,
         MediaQuery.paddingOf(context).top + 6,
@@ -387,11 +424,15 @@ class _HomePageState extends ConsumerState<HomePage> {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           // Logo (Left)
-          Image.asset(
-            'assets/images/agri_shop_logo_horizontal.png',
-            height: 38,
-            fit: BoxFit.contain,
+          Flexible(
+            child: Image.asset(
+              'assets/images/agri_shop_logo_horizontal.png',
+              height: 38,
+              fit: BoxFit.contain,
+              alignment: Alignment.centerLeft,
+            ),
           ),
+          const SizedBox(width: 8),
           const Spacer(),
 
           // Language Pill (🌐 EN v)
@@ -731,10 +772,12 @@ class _HomePageState extends ConsumerState<HomePage> {
               alignment: Alignment.centerLeft,
               child: ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: textMaxWidth),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
+                child: SingleChildScrollView(
+                  physics: const NeverScrollableScrollPhysics(),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
                     // Headline: Bold Forest Green (#176B3A), refined typography & line spacing
                     Text(
                       item.title,
@@ -788,6 +831,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 ),
               ),
             ),
+          ),
           ),
         ],
       ),
@@ -1013,12 +1057,16 @@ class _HomePageState extends ConsumerState<HomePage> {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
-                'Popular Products',
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  color: const Color(0xFF111827),
+              Expanded(
+                child: Text(
+                  'Popular Products',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: const Color(0xFF111827),
+                  ),
                 ),
               ),
             ],
@@ -1260,28 +1308,35 @@ class _HomePageState extends ConsumerState<HomePage> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 4,
-                height: 20,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF176B3A),
-                  borderRadius: BorderRadius.circular(2),
+          Expanded(
+            child: Row(
+              children: [
+                Container(
+                  width: 4,
+                  height: 20,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF176B3A),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'More to Explore',
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  color: const Color(0xFF111827),
-                  letterSpacing: -0.3,
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    'More to Explore',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      color: const Color(0xFF111827),
+                      letterSpacing: -0.3,
+                    ),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
+          const SizedBox(width: 8),
           GestureDetector(
             onTap: () => ref.read(bottomNavIndexProvider.notifier).set(1),
             child: Row(
