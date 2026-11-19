@@ -30,12 +30,14 @@ class ProductDetailScreen extends ConsumerStatefulWidget {
 
 class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   final PageController _pageController = PageController();
+  final ScrollController _scrollController = ScrollController();
   int _activeImageIndex = 0;
   bool _isStartingChat = false;
 
   @override
   void dispose() {
     _pageController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -631,39 +633,40 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     final savedProducts = ref.watch(savedProductsProvider);
     final isSaved = savedProducts.any((p) => p.id == widget.product.id);
 
-    return Scaffold(
-      backgroundColor: const Color(0xFFF7FAF7),
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _buildImageHeader(context, isSaved),
-                  Transform.translate(
-                    offset: const Offset(0, -26),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _buildProductCard(),
-                        _buildCategoryDetailsSection(),
-                        _buildAdminCard(),
-                        _buildMoreFromSellerSection(),
-                        const SizedBox(height: 110),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+        systemNavigationBarColor: Colors.white,
+        systemNavigationBarIconBrightness: Brightness.dark,
+      ),
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF7FAF7),
+        extendBodyBehindAppBar: true,
+        primary: false,
+        body: MediaQuery.removePadding(
+          context: context,
+          removeTop: true,
+          child: SingleChildScrollView(
+            controller: _scrollController,
+            primary: false,
+            physics: const BouncingScrollPhysics(),
+            padding: EdgeInsets.zero,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildImageHeader(context, isSaved),
+                _buildProductCard(),
+                _buildCategoryDetailsSection(),
+                _buildAdminCard(),
+                _buildMoreFromSellerSection(),
+                const SizedBox(height: 24),
+              ],
             ),
           ),
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: _buildBottomActionBar(context, isSaved),
-          ),
-        ],
+        ),
+        bottomNavigationBar: _buildBottomActionBar(context, isSaved),
       ),
     );
   }
@@ -674,7 +677,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   Widget _buildImageHeader(BuildContext context, bool isSaved) {
     final gallery = _galleryImages;
     final totalImages = gallery.isNotEmpty ? gallery.length : 1;
-    final imageHeight = MediaQuery.sizeOf(context).height * 0.44;
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    final topPadding = MediaQuery.paddingOf(context).top;
+    final imageHeight = (screenHeight * 0.38).clamp(280.0, 390.0);
 
     return Stack(
       children: [
@@ -738,54 +743,56 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 ),
         ),
 
-        // Gradient overlay at top for contrast
+        // Gradient overlay at top for contrast behind back/heart buttons
         Positioned(
           top: 0,
           left: 0,
           right: 0,
-          height: 100,
+          height: topPadding > 0 ? topPadding + 64 : 80,
           child: Container(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Colors.black.withValues(alpha: 0.45),
+                  Colors.black.withValues(alpha: 0.50),
+                  Colors.black.withValues(alpha: 0.20),
                   Colors.transparent,
                 ],
+                stops: const [0.0, 0.6, 1.0],
               ),
             ),
           ),
         ),
 
-        // Navigation Row (Back & Heart)
-        SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                _circularHeaderButton(
-                  icon: Icons.arrow_back,
-                  onTap: () => Navigator.pop(context),
-                ),
-                _circularHeaderButton(
-                  icon: isSaved ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                  iconColor: isSaved ? const Color(0xFFEF4444) : Colors.white,
-                  onTap: () {
-                    HapticFeedback.selectionClick();
-                    ref.read(savedProductsProvider.notifier).toggleWishlist(widget.product);
-                  },
-                ),
-              ],
-            ),
+        // Navigation Row (Back & Heart Buttons anchored right below status bar)
+        Positioned(
+          top: topPadding > 0 ? topPadding + 6 : 14,
+          left: 16,
+          right: 16,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _circularHeaderButton(
+                icon: Icons.arrow_back,
+                onTap: () => Navigator.pop(context),
+              ),
+              _circularHeaderButton(
+                icon: isSaved ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                iconColor: isSaved ? const Color(0xFFEF4444) : Colors.white,
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  ref.read(savedProductsProvider.notifier).toggleWishlist(widget.product);
+                },
+              ),
+            ],
           ),
         ),
 
         // Image Index Pill (e.g. "1/5") at Bottom-Right above curve
         Positioned(
           right: 16,
-          bottom: 38,
+          bottom: 36,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
@@ -800,6 +807,20 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.4,
               ),
+            ),
+          ),
+        ),
+
+        // Smooth Bottom White Curve Transition Over Image
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: -1,
+          child: Container(
+            height: 28,
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
             ),
           ),
         ),
@@ -840,10 +861,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(20, 22, 20, 16),
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
       decoration: const BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1081,12 +1101,14 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 color: const Color(0xFF176B3A),
               ),
               const SizedBox(width: 8),
-              Text(
-                _getCategorySectionHeading(),
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w800,
-                  color: const Color(0xFF176B3A),
+              Expanded(
+                child: Text(
+                  _getCategorySectionHeading(),
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w800,
+                    color: const Color(0xFF176B3A),
+                  ),
                 ),
               ),
             ],
@@ -1303,14 +1325,17 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        'More from this Seller',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 17,
-                          color: const Color(0xFF111827),
+                      Expanded(
+                        child: Text(
+                          'More from this Seller',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 17,
+                            color: const Color(0xFF111827),
+                          ),
                         ),
                       ),
+                      const SizedBox(width: 8),
                       GestureDetector(
                         onTap: () => Navigator.pop(context),
                         child: Text(
@@ -1485,12 +1510,13 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   // 6. BOTTOM ACTION BAR (Favorite, Share & Contact Seller)
   // ══════════════════════════════════════════════════════════════════════
   Widget _buildBottomActionBar(BuildContext context, bool isSaved) {
+    final bottomPadding = MediaQuery.paddingOf(context).bottom;
     return Container(
       padding: EdgeInsets.fromLTRB(
         16,
         10,
         16,
-        MediaQuery.of(context).padding.bottom + 8,
+        bottomPadding > 0 ? bottomPadding + 6 : 12,
       ),
       decoration: BoxDecoration(
         color: Colors.white,
