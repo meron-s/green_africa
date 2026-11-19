@@ -81,7 +81,42 @@ const EditProduct = () => {
             const subCatVal = typeof selectedProduct.subcategory === "object"
                 ? (selectedProduct.subcategory?.title || selectedProduct.subcategory?.name || "")
                 : (selectedProduct.subcategory || selectedProduct.subCategory || "");
-            const attrs = selectedProduct.attributes || {};
+            
+            let attrs = selectedProduct.attributes;
+            if (typeof attrs === "string") {
+                try {
+                    attrs = JSON.parse(attrs);
+                } catch (_) {
+                    attrs = {};
+                }
+            }
+            if (!attrs || typeof attrs !== "object" || Array.isArray(attrs)) {
+                attrs = {};
+            }
+
+            // Cross-normalize aliases so all category fields get populated reliably
+            const effectiveAttrs = { ...attrs };
+            if (!effectiveAttrs.techSpecs && (effectiveAttrs.specs || effectiveAttrs.specifications)) {
+                effectiveAttrs.techSpecs = effectiveAttrs.specs || effectiveAttrs.specifications;
+            }
+            if (!effectiveAttrs.legalDetails && effectiveAttrs.ownership) {
+                effectiveAttrs.legalDetails = effectiveAttrs.ownership;
+            }
+            if (!effectiveAttrs.brand && selectedProduct.brand) {
+                effectiveAttrs.brand = selectedProduct.brand;
+            }
+            if (!effectiveAttrs.model && selectedProduct.model) {
+                effectiveAttrs.model = selectedProduct.model;
+            }
+            if (!effectiveAttrs.condition && selectedProduct.condition) {
+                effectiveAttrs.condition = selectedProduct.condition;
+            }
+            if (!effectiveAttrs.location && selectedProduct.location) {
+                effectiveAttrs.location = selectedProduct.location;
+            }
+            if (!effectiveAttrs.warranty && selectedProduct.warranty) {
+                effectiveAttrs.warranty = selectedProduct.warranty;
+            }
 
             form.setFieldsValue({
                 title: selectedProduct.title || "",
@@ -94,9 +129,9 @@ const EditProduct = () => {
                 unit: selectedProduct.unit || (catVal ? getDefaultUnit(catVal) : "item"),
                 category: catVal,
                 subcategory: subCatVal,
-                brand: selectedProduct.brand || attrs.brand || "",
+                brand: selectedProduct.brand || effectiveAttrs.brand || "",
                 tags: selectedProduct.tags || "",
-                ...attrs,
+                ...effectiveAttrs,
             });
 
             // Flatten images from the product data structure into a simple array
@@ -150,27 +185,64 @@ const EditProduct = () => {
 
             const targetCategory = values.category || origCat;
             const fieldDefs = getCategoryFieldDefs(targetCategory);
-            const attributes = { ...(selectedProduct?.attributes || {}) };
+            
+            let existingAttrs = selectedProduct?.attributes;
+            if (typeof existingAttrs === "string") {
+                try {
+                    existingAttrs = JSON.parse(existingAttrs);
+                } catch (_) {
+                    existingAttrs = {};
+                }
+            }
+            if (!existingAttrs || typeof existingAttrs !== "object" || Array.isArray(existingAttrs)) {
+                existingAttrs = {};
+            }
+
+            // If category changed, start with clean attributes for the new category
+            const isCategoryChanged = origCat && targetCategory &&
+                origCat.trim().toLowerCase() !== targetCategory.trim().toLowerCase();
+            const attributes = isCategoryChanged ? {} : { ...existingAttrs };
+
             fieldDefs.forEach((f) => {
                 if (values[f.key] !== undefined && values[f.key] !== null) {
-                    attributes[f.key] = values[f.key];
+                    const val = typeof values[f.key] === "string" ? values[f.key].trim() : values[f.key];
+                    if (val === "") {
+                        delete attributes[f.key];
+                    } else {
+                        attributes[f.key] = val;
+                    }
                 }
             });
 
-            // Keep specs and techSpecs in sync across platforms
+            // Cross-compatibility sync for technical specifications & legal details
             if (attributes.techSpecs) {
                 attributes.specs = attributes.techSpecs;
+                attributes.specifications = attributes.techSpecs;
             } else if (attributes.specs) {
                 attributes.techSpecs = attributes.specs;
+                attributes.specifications = attributes.specs;
+            } else if (attributes.specifications) {
+                attributes.techSpecs = attributes.specifications;
+                attributes.specs = attributes.specifications;
+            }
+
+            if (attributes.legalDetails) {
+                attributes.ownership = attributes.legalDetails;
+            } else if (attributes.ownership) {
+                attributes.legalDetails = attributes.ownership;
             }
 
             const effectiveUnit = values.unit || selectedProduct?.unit || getDefaultUnit(targetCategory) || "item";
             attributes.unit = effectiveUnit;
             const brand = attributes.brand || values.brand || selectedProduct?.brand || "";
+            if (brand) {
+                attributes.brand = brand;
+            }
 
             const finalProductData = {
                 ...selectedProduct,
                 ...values,
+                ...attributes,
                 category: targetCategory,
                 subcategory: values.subcategory || origSubCat || targetCategory,
                 unit: effectiveUnit,
@@ -360,9 +432,10 @@ const EditProduct = () => {
                                         {field.type === "select" ? (
                                             <Select placeholder={`Select ${field.label}`} allowClear showSearch>
                                                 {(() => {
-                                                    const curVal = form.getFieldValue(field.key) ?? (selectedProduct?.attributes && selectedProduct.attributes[field.key]);
+                                                    const rawVal = form.getFieldValue(field.key) ?? (selectedProduct?.attributes && selectedProduct.attributes[field.key]);
+                                                    const curVal = rawVal !== undefined && rawVal !== null ? String(rawVal) : undefined;
                                                     const optionsList = [...(field.options || [])];
-                                                    if (curVal !== undefined && curVal !== null && curVal !== "" && !optionsList.includes(curVal)) {
+                                                    if (curVal && !optionsList.map(String).includes(curVal)) {
                                                         optionsList.unshift(curVal);
                                                     }
                                                     return optionsList.map((opt) => (

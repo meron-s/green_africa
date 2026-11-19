@@ -194,6 +194,18 @@ const Addproduct = () => {
     }
   }, [productImages]);
 
+  let parsedProductAttributes = productAttributes;
+  if (typeof parsedProductAttributes === "string") {
+    try {
+      parsedProductAttributes = JSON.parse(parsedProductAttributes);
+    } catch (_) {
+      parsedProductAttributes = {};
+    }
+  }
+  if (!parsedProductAttributes || typeof parsedProductAttributes !== "object" || Array.isArray(parsedProductAttributes)) {
+    parsedProductAttributes = {};
+  }
+
   const formik = useFormik({
     enableReinitialize: true,
     initialValues: {
@@ -203,12 +215,13 @@ const Addproduct = () => {
       oldPrice: productOldPrice || "",
       category: productCategory || "",
       subcategory: productSubcategory || "",
+      brand: productBrand || parsedProductAttributes.brand || "",
       unit: productUnit || (productCategory ? getDefaultUnit(productCategory) : "item"),
       quantity: productQuantity || "",
       images: productImages || [],
       store: productStore || (isMerchant ? defaultMerchantStore.id : (availableStores[0]?.id || "")),
       PostedByuserId: user?._id || user?.id || "",
-      attributes: productAttributes && typeof productAttributes === "object" ? productAttributes : {},
+      attributes: parsedProductAttributes,
     },
     validationSchema: schema,
     onSubmit: async (values) => {
@@ -228,15 +241,39 @@ const Addproduct = () => {
           effectiveAttributes.unit = effectiveUnit;
         }
 
+        // Cross-compatibility sync for technical specifications & legal details
+        if (effectiveAttributes.techSpecs) {
+          effectiveAttributes.specs = effectiveAttributes.techSpecs;
+          effectiveAttributes.specifications = effectiveAttributes.techSpecs;
+        } else if (effectiveAttributes.specs) {
+          effectiveAttributes.techSpecs = effectiveAttributes.specs;
+          effectiveAttributes.specifications = effectiveAttributes.specs;
+        } else if (effectiveAttributes.specifications) {
+          effectiveAttributes.techSpecs = effectiveAttributes.specifications;
+          effectiveAttributes.specs = effectiveAttributes.specifications;
+        }
+
+        if (effectiveAttributes.legalDetails) {
+          effectiveAttributes.ownership = effectiveAttributes.legalDetails;
+        } else if (effectiveAttributes.ownership) {
+          effectiveAttributes.legalDetails = effectiveAttributes.ownership;
+        }
+
+        const effectiveBrand = effectiveAttributes.brand || values.brand || "";
+        if (effectiveBrand) {
+          effectiveAttributes.brand = effectiveBrand;
+        }
+
         const payload = {
           ...values,
+          ...effectiveAttributes,
           price: Number(values.price),
           oldPrice: normalizedOldPrice,
           old_price: normalizedOldPrice,
           quantity: Number(values.quantity),
           unit: effectiveUnit,
           attributes: effectiveAttributes,
-          brand: effectiveAttributes.brand || values.brand || "",
+          brand: effectiveBrand,
           subcategory: values.subcategory || productSubcategory || values.category || "General",
           ProductApproved: "approved",
           store: resolvedStore || undefined,

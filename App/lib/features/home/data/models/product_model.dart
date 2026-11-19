@@ -209,6 +209,23 @@ class Product {
       }
     }
 
+    // Bidirectional alias synchronization
+    if (parsedAttributes['techSpecs'] != null && parsedAttributes['specs'] == null) {
+      parsedAttributes['specs'] = parsedAttributes['techSpecs'];
+      parsedAttributes['specifications'] = parsedAttributes['techSpecs'];
+    } else if (parsedAttributes['specs'] != null && parsedAttributes['techSpecs'] == null) {
+      parsedAttributes['techSpecs'] = parsedAttributes['specs'];
+      parsedAttributes['specifications'] = parsedAttributes['specs'];
+    }
+    if (parsedAttributes['legalDetails'] != null && parsedAttributes['ownership'] == null) {
+      parsedAttributes['ownership'] = parsedAttributes['legalDetails'];
+    } else if (parsedAttributes['ownership'] != null && parsedAttributes['legalDetails'] == null) {
+      parsedAttributes['legalDetails'] = parsedAttributes['ownership'];
+    }
+    if (parsedAttributes['brand'] == null && json['brand'] != null && json['brand'].toString().trim().isNotEmpty) {
+      parsedAttributes['brand'] = json['brand'].toString().trim();
+    }
+
     final cat = (json['category'] ?? 'General').toString();
     final rawUnit = json['unit']?.toString().trim() ?? '';
     final resolvedUnit = rawUnit.isNotEmpty

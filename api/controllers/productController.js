@@ -160,12 +160,77 @@ const getDefaultUnitForCategory = (category = "") => {
   return "item";
 };
 
+const ALL_CATEGORY_SPEC_KEYS = [
+  // Vehicles
+  "brand",
+  "model",
+  "year",
+  "mileage",
+  "fuelType",
+  "transmission",
+  "engine",
+  "condition",
+  "location",
+  "specs",
+  "specifications",
+  "features",
+  "legalDetails",
+  "ownership",
+  "warranty",
+  // Property
+  "propertyType",
+  "area",
+  "bedrooms",
+  "bathrooms",
+  // Phones & Tablets
+  "storage",
+  "ram",
+  "batteryHealth",
+  // Electronics
+  "techSpecs",
+  // Furniture & Appliances
+  "type",
+  "material",
+  "dimensions",
+  // Fruits & Agriculture
+  "freshness",
+  "harvestDate",
+  "origin",
+  "packaging",
+  "weight",
+  "storageInstructions",
+];
+
 const normalizeProductPayload = (body) => {
   const payload = { ...body };
   const images = normalizeImages(payload);
   const ratings = parseMaybeJson(payload.ratings);
   const reviews = parseMaybeJson(payload.reviews);
   const attributes = parseMaybeJson(payload.attributes) || {};
+
+  // Extract category specification keys passed directly at root of payload into attributes
+  ALL_CATEGORY_SPEC_KEYS.forEach((key) => {
+    if (payload[key] !== undefined && payload[key] !== null) {
+      const val = typeof payload[key] === "string" ? payload[key].trim() : payload[key];
+      if (val !== "" && attributes[key] === undefined) {
+        attributes[key] = val;
+      }
+    }
+  });
+
+  // Cross-compatibility sync
+  if (attributes.techSpecs && !attributes.specs) {
+    attributes.specs = attributes.techSpecs;
+    attributes.specifications = attributes.techSpecs;
+  } else if (attributes.specs && !attributes.techSpecs) {
+    attributes.techSpecs = attributes.specs;
+    attributes.specifications = attributes.specs;
+  }
+  if (attributes.legalDetails && !attributes.ownership) {
+    attributes.ownership = attributes.legalDetails;
+  } else if (attributes.ownership && !attributes.legalDetails) {
+    attributes.legalDetails = attributes.ownership;
+  }
 
   const rawPrice = payload.price !== undefined ? parseFloat(payload.price) : 0;
   const rawOldPrice = (payload.oldPrice ?? payload.old_price) !== undefined ? parseFloat(payload.oldPrice ?? payload.old_price) : 0;
@@ -174,7 +239,14 @@ const normalizeProductPayload = (body) => {
   const unit = (payload.unit && String(payload.unit).trim()) ||
                (attributes.unit && String(attributes.unit).trim()) ||
                getDefaultUnitForCategory(category);
-  const brand = payload.brand || attributes.brand || "";
+  const brand = (payload.brand && String(payload.brand).trim()) ||
+                (attributes.brand && String(attributes.brand).trim()) ||
+                "";
+
+  attributes.unit = unit;
+  if (brand) {
+    attributes.brand = brand;
+  }
 
   return {
     title: payload.title || "Untitled Product",
@@ -315,71 +387,65 @@ const updateProduct = asyncHandler(async (req, res) => {
 
   const incomingAttrs = parseMaybeJson(req.body.attributes) || {};
 
-  const categorySpecKeys = [
-    // Vehicles
-    "brand",
-    "model",
-    "year",
-    "mileage",
-    "fuelType",
-    "transmission",
-    "engine",
-    "condition",
-    "location",
-    "specs",
-    "specifications",
-    "features",
-    "legalDetails",
-    "ownership",
-    "warranty",
-    // Property
-    "propertyType",
-    "area",
-    "bedrooms",
-    "bathrooms",
-    // Phones & Tablets
-    "storage",
-    "ram",
-    "batteryHealth",
-    // Electronics
-    "techSpecs",
-    // Furniture & Appliances
-    "type",
-    "material",
-    "dimensions",
-    // Fruits & Agriculture
-    "freshness",
-    "harvestDate",
-    "origin",
-    "packaging",
-    "weight",
-    "storageInstructions",
-  ];
+  // If the product's category changed significantly, start with fresh category attributes
+  const isCategoryChanged =
+    existingProduct.category &&
+    category &&
+    existingProduct.category.trim().toLowerCase() !== category.trim().toLowerCase();
 
-  const mergedAttributes = { ...existingAttrs };
+  const mergedAttributes = isCategoryChanged ? {} : { ...existingAttrs };
 
   // Apply attributes from incoming attributes object if provided
   if (typeof incomingAttrs === "object" && !Array.isArray(incomingAttrs)) {
     Object.entries(incomingAttrs).forEach(([k, v]) => {
-      if (v !== undefined && v !== null && String(v).trim() !== "") {
+      if (v === null || v === undefined || (typeof v === "string" && v.trim() === "")) {
+        // Explicitly cleared by Admin/Merchant
+        delete mergedAttributes[k];
+      } else {
         mergedAttributes[k] = typeof v === "string" ? v.trim() : v;
       }
     });
   }
 
   // Apply any category specification keys passed directly at root of request body
-  categorySpecKeys.forEach((key) => {
-    const val = req.body[key];
-    if (val !== undefined && val !== null && String(val).trim() !== "") {
-      mergedAttributes[key] = typeof val === "string" ? val.trim() : val;
+  ALL_CATEGORY_SPEC_KEYS.forEach((key) => {
+    if (req.body[key] !== undefined) {
+      const val = req.body[key];
+      if (val === null || (typeof val === "string" && val.trim() === "")) {
+        if (!incomingAttrs[key]) {
+          delete mergedAttributes[key];
+        }
+      } else {
+        mergedAttributes[key] = typeof val === "string" ? val.trim() : val;
+      }
     }
   });
 
-  // Cross-compatibility sync for technical specifications
-  if (mergedAttributes.techSpecs && !mergedAttributes.specs) {
+  // Cross-compatibility sync across aliases and platforms
+  if (mergedAttributes.techSpecs) {
     mergedAttributes.specs = mergedAttributes.techSpecs;
-  } else if (mergedAttributes.specs && !mergedAttributes.techSpecs) {
+    mergedAttributes.specifications = mergedAttributes.techSpecs;
+  } else if (mergedAttributes.specs) {
     mergedAttributes.techSpecs = mergedAttributes.specs;
+    mergedAttributes.specifications = mergedAttributes.specs;
+  } else if (mergedAttributes.specifications) {
+    mergedAttributes.techSpecs = mergedAttributes.specifications;
+    mergedAttributes.specs = mergedAttributes.specifications;
+  }
+
+  if (mergedAttributes.legalDetails) {
+    mergedAttributes.ownership = mergedAttributes.legalDetails;
+  } else if (mergedAttributes.ownership) {
+    mergedAttributes.legalDetails = mergedAttributes.ownership;
+  }
+
+  const normCat = String(category || "").toLowerCase();
+  if (normCat.includes("fruit") || normCat.includes("produce") || normCat.includes("agri")) {
+    if (mergedAttributes.storageInstructions && !mergedAttributes.storage) {
+      mergedAttributes.storage = mergedAttributes.storageInstructions;
+    } else if (mergedAttributes.storage && !mergedAttributes.storageInstructions) {
+      mergedAttributes.storageInstructions = mergedAttributes.storage;
+    }
   }
 
   // Effective Unit

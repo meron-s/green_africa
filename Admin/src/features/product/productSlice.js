@@ -305,7 +305,11 @@ export const productSlice = createSlice({
         state.productColors = p.color || p.colors || [];
         state.productQuantity = p.quantity ?? "";
         state.productUnit = p.unit || "";
-        state.productAttributes = p.attributes || {};
+        let parsedAttrs = p.attributes;
+        if (typeof parsedAttrs === "string") {
+          try { parsedAttrs = JSON.parse(parsedAttrs); } catch (_) { parsedAttrs = {}; }
+        }
+        state.productAttributes = (parsedAttrs && typeof parsedAttrs === "object" && !Array.isArray(parsedAttrs)) ? parsedAttrs : {};
         state.productImages = p.images || (p.colors?.flatMap(c => c.images)) || [];
         state.productStore = (p.store && typeof p.store === "object") ? (p.store._id || p.store.id) : (p.store || "");
         state.selectedProduct = p;
@@ -517,7 +521,11 @@ export const productSlice = createSlice({
         state.productColors = p.color || p.colors || [];
         state.productQuantity = p.quantity ?? "";
         state.productUnit = p.unit || "";
-        state.productAttributes = p.attributes || {};
+        let parsedAttrs = p.attributes;
+        if (typeof parsedAttrs === "string") {
+          try { parsedAttrs = JSON.parse(parsedAttrs); } catch (_) { parsedAttrs = {}; }
+        }
+        state.productAttributes = (parsedAttrs && typeof parsedAttrs === "object" && !Array.isArray(parsedAttrs)) ? parsedAttrs : {};
         state.productImages = p.images || (p.colors?.flatMap(c => c.images)) || [];
         state.productStore = (p.store && typeof p.store === "object") ? (p.store._id || p.store.id) : (p.store || "");
       })

@@ -140,15 +140,25 @@ const ProductDetails = () => {
         {/* --- Full Width Sections Below --- */}
         <div className="mt-10 space-y-8">
           {/* Category Specifications */}
-          {product.attributes && Object.keys(product.attributes).length > 0 && (
-            <div className="p-8 bg-white rounded-2xl shadow-lg shadow-emerald-200/50">
-              <h3 className="text-2xl font-bold text-slate-700 mb-4">
-                {getCategoryHeading(product.category)}
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {Object.entries(product.attributes)
-                  .filter(([k, v]) => v && k !== "unit")
-                  .map(([k, v]) => {
+          {(() => {
+            let attrs = product.attributes;
+            if (typeof attrs === "string") {
+              try { attrs = JSON.parse(attrs); } catch (_) { attrs = {}; }
+            }
+            if (!attrs || typeof attrs !== "object" || Array.isArray(attrs)) {
+              attrs = {};
+            }
+            const entries = Object.entries(attrs).filter(
+              ([k, v]) => v && k !== "unit" && k !== "specs" && k !== "specifications" && k !== "ownership"
+            );
+            if (entries.length === 0) return null;
+            return (
+              <div className="p-8 bg-white rounded-2xl shadow-lg shadow-emerald-200/50">
+                <h3 className="text-2xl font-bold text-slate-700 mb-4">
+                  {getCategoryHeading(product.category)}
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {entries.map(([k, v]) => {
                     const fieldDef = getCategoryFieldDefs(product.category).find((f) => f.key === k);
                     const label = fieldDef?.label || k.charAt(0).toUpperCase() + k.slice(1);
                     return (
@@ -162,9 +172,10 @@ const ProductDetails = () => {
                       </div>
                     );
                   })}
+                </div>
               </div>
-            </div>
-          )}
+            );
+          })()}
 
           {/* Description */}
           {product.description && (

@@ -81,13 +81,23 @@ const ProductDetails = () => {
           </div>
 
           {/* Category Specifications */}
-          {product.attributes && Object.keys(product.attributes).length > 0 && (
-            <div className="mt-4 pt-4 border-t border-gray-100">
-              <h3 className="text-lg font-semibold text-gray-800 mb-3">Specifications & Details</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {Object.entries(product.attributes)
-                  .filter(([k, v]) => v && k !== "unit")
-                  .map(([k, v]) => (
+          {(() => {
+            let attrs = product.attributes;
+            if (typeof attrs === "string") {
+              try { attrs = JSON.parse(attrs); } catch (_) { attrs = {}; }
+            }
+            if (!attrs || typeof attrs !== "object" || Array.isArray(attrs)) {
+              attrs = {};
+            }
+            const entries = Object.entries(attrs).filter(
+              ([k, v]) => v && k !== "unit" && k !== "specs" && k !== "specifications" && k !== "ownership"
+            );
+            if (entries.length === 0) return null;
+            return (
+              <div className="mt-4 pt-4 border-t border-gray-100">
+                <h3 className="text-lg font-semibold text-gray-800 mb-3">Specifications & Details</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {entries.map(([k, v]) => (
                     <div key={k} className="p-2.5 bg-gray-50 rounded-lg border border-gray-200">
                       <span className="text-xs uppercase font-semibold text-gray-500 block mb-0.5">
                         {k.replace(/([A-Z])/g, " $1")}
@@ -97,9 +107,10 @@ const ProductDetails = () => {
                       </span>
                     </div>
                   ))}
+                </div>
               </div>
-            </div>
-          )}
+            );
+          })()}
 
           {/* Ratings */}
           {product.reviews?.length > 0 && (
