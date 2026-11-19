@@ -148,39 +148,52 @@ const EditProduct = () => {
                     secure_url: img.secure_url || img.url || "",
                 }));
 
-            const fieldDefs = getCategoryFieldDefs(values.category || origCat);
-            const attributes = { ...(selectedProduct.attributes || {}) };
+            const targetCategory = values.category || origCat;
+            const fieldDefs = getCategoryFieldDefs(targetCategory);
+            const attributes = { ...(selectedProduct?.attributes || {}) };
             fieldDefs.forEach((f) => {
-                if (values[f.key] !== undefined) {
+                if (values[f.key] !== undefined && values[f.key] !== null) {
                     attributes[f.key] = values[f.key];
                 }
             });
-            const effectiveUnit = values.unit || selectedProduct.unit || getDefaultUnit(values.category || origCat) || "item";
+
+            // Keep specs and techSpecs in sync across platforms
+            if (attributes.techSpecs) {
+                attributes.specs = attributes.techSpecs;
+            } else if (attributes.specs) {
+                attributes.techSpecs = attributes.specs;
+            }
+
+            const effectiveUnit = values.unit || selectedProduct?.unit || getDefaultUnit(targetCategory) || "item";
             attributes.unit = effectiveUnit;
-            const brand = attributes.brand || values.brand || selectedProduct.brand || "";
+            const brand = attributes.brand || values.brand || selectedProduct?.brand || "";
 
             const finalProductData = {
                 ...selectedProduct,
                 ...values,
-                category: values.category || origCat,
-                subcategory: values.subcategory || origSubCat || "",
+                category: targetCategory,
+                subcategory: values.subcategory || origSubCat || targetCategory,
                 unit: effectiveUnit,
                 attributes,
                 brand,
-                images: normalizedImages,
+                images: normalizedImages.length > 0 ? normalizedImages : (selectedProduct?.images || []),
             };
             const productData = { id, productData: finalProductData };
             await dispatch(updateAProduct(productData)).unwrap();
 
             message.success("Product Updated Successfully!");
-            dispatch(resetState());
 
-            // Invalidate cache and refetch products
+            // Invalidate ALL related cache keys so fresh data is immediately visible
+            dispatch(invalidateCache(`product-detail:${id}`));
+            dispatch(invalidateCache(`product:${id}`));
             dispatch(invalidateCache("products"));
             const user = JSON.parse(localStorage.getItem("user") || "null");
             if (user?._id) {
                 dispatch(invalidateCache(`merchant-products:${user._id}`));
             }
+
+            // Immediately refetch product details
+            dispatch(getProduct(id));
 
             const currentPath = window.location.pathname;
             let targetPath = "/admin/list-product";
@@ -200,7 +213,12 @@ const EditProduct = () => {
                 navigate(targetPath);
             }, 300);
         } catch (err) {
-            message.error(err?.message || "Failed to update product.");
+            console.error("Failed to update product:", err);
+            const errMsg =
+                typeof err === "string"
+                    ? err
+                    : err?.message || err?.error || err?.response?.data?.message || "Failed to update product.";
+            message.error(errMsg);
         } finally {
             setIsSubmitting(false);
         }
@@ -340,12 +358,19 @@ const EditProduct = () => {
                                         style={field.fullWidth ? { gridColumn: "1 / -1", marginBottom: "12px" } : { marginBottom: "12px" }}
                                     >
                                         {field.type === "select" ? (
-                                            <Select placeholder={`Select ${field.label}`} allowClear>
-                                                {field.options?.map((opt) => (
-                                                    <Option key={opt} value={opt}>
-                                                        {opt}
-                                                    </Option>
-                                                ))}
+                                            <Select placeholder={`Select ${field.label}`} allowClear showSearch>
+                                                {(() => {
+                                                    const curVal = form.getFieldValue(field.key) ?? (selectedProduct?.attributes && selectedProduct.attributes[field.key]);
+                                                    const optionsList = [...(field.options || [])];
+                                                    if (curVal !== undefined && curVal !== null && curVal !== "" && !optionsList.includes(curVal)) {
+                                                        optionsList.unshift(curVal);
+                                                    }
+                                                    return optionsList.map((opt) => (
+                                                        <Option key={opt} value={opt}>
+                                                            {opt}
+                                                        </Option>
+                                                    ));
+                                                })()}
                                             </Select>
                                         ) : (
                                             <Input placeholder={field.placeholder || ""} />

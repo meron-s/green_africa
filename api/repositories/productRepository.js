@@ -91,6 +91,16 @@ const attachAdminDetails = (product) => {
   delete product.adminLastname;
   delete product.adminMobile;
 
+  if (typeof product.attributes === "string") {
+    try {
+      product.attributes = JSON.parse(product.attributes);
+    } catch (_) {
+      product.attributes = {};
+    }
+  } else if (!product.attributes || typeof product.attributes !== "object") {
+    product.attributes = {};
+  }
+
   return product;
 };
 
@@ -98,11 +108,11 @@ const create = async (payload) => {
   const { keys, values } = buildAssignments(payload);
   const placeholders = keys.map((_, index) => `$${index + 1}`).join(", ");
   const result = await db.query(
-    `INSERT INTO products (${keys.join(", ")}) VALUES (${placeholders}) RETURNING *`,
+    `INSERT INTO products (${keys.join(", ")}) VALUES (${placeholders}) RETURNING id`,
     values
   );
 
-  return serializeRow(result.rows[0]);
+  return findById(result.rows[0].id);
 };
 
 const findById = async (id) => {
@@ -207,14 +217,14 @@ const updateById = async (id, payload) => {
     return findById(id);
   }
 
-  const result = await db.query(
+  await db.query(
     `UPDATE products SET ${assignments.join(", ")}, updated_at = NOW() WHERE id = $${
       values.length + 1
-    } RETURNING *`,
+    }`,
     [...values, id]
   );
 
-  return serializeRow(result.rows[0]);
+  return findById(id);
 };
 
 const deleteById = async (id) => {

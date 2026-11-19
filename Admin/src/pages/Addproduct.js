@@ -247,12 +247,18 @@ const Addproduct = () => {
               public_id: img.public_id || "",
               secure_url: img.secure_url || img.url || "",
             })),
-          PostedByuserId: user?._id || user?.id || "",
+          PostedByuserId:
+            getProductId !== undefined
+              ? (newProduct.selectedProduct?.postedbyuserid || newProduct.selectedProduct?.PostedByuserId || user?._id || user?.id || "")
+              : (user?._id || user?.id || ""),
         };
 
         if (getProductId !== undefined) {
           await dispatch(updateAProduct({ id: getProductId, productData: payload })).unwrap();
           toast.success("Product updated successfully!");
+          dispatch(invalidateCache(`product-detail:${getProductId}`));
+          dispatch(invalidateCache(`product:${getProductId}`));
+          dispatch(getAProduct(getProductId));
         } else {
           await dispatch(createProducts(payload)).unwrap();
           toast.success("Product published successfully!");
@@ -576,6 +582,11 @@ const Addproduct = () => {
                         className="w-full px-4.5 py-3.5 rounded-xl border border-gray-300 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-opacity-20 bg-white text-gray-900 text-base min-h-[52px]"
                       >
                         <option value="">Select {field.label}</option>
+                        {currentVal && !field.options?.includes(currentVal) && (
+                          <option key={currentVal} value={currentVal}>
+                            {currentVal}
+                          </option>
+                        )}
                         {field.options?.map((opt) => (
                           <option key={opt} value={opt}>
                             {opt}

@@ -249,22 +249,232 @@ const createProduct = asyncHandler(async (req, res) => {
 
 const updateProduct = asyncHandler(async (req, res) => {
   validateMongoDbId(req.params.id);
-  const payload = normalizeProductPayload(req.body);
 
-  if (payload.title) {
-    payload.slug = await resolveUniqueSlug(payload.title, req.params.id);
+  const existingProduct = await productRepository.findById(req.params.id);
+  if (!existingProduct) {
+    return res.status(404).json({
+      status: "fail",
+      message: "Product not found",
+    });
   }
 
+  // 1. Category and Subcategory
+  const category =
+    (req.body.category && String(req.body.category).trim()) ||
+    existingProduct.category ||
+    "General";
+  const subcategory =
+    req.body.subcategory ??
+    req.body.subCategory ??
+    existingProduct.subcategory ??
+    category;
+
+  // 2. Title and Unique Slug
+  const title =
+    (req.body.title && String(req.body.title).trim()) ||
+    existingProduct.title ||
+    "Untitled Product";
+  let slug = existingProduct.slug;
+  if (title && title.toLowerCase() !== (existingProduct.title || "").toLowerCase()) {
+    slug = await resolveUniqueSlug(title, req.params.id);
+  }
+
+  // 3. Description
+  const description =
+    req.body.description !== undefined && String(req.body.description).trim() !== ""
+      ? req.body.description
+      : existingProduct.description || "Quality verified product on Green Africa Farm marketplace";
+
+  // 4. Price & Old Price
+  let price = existingProduct.price;
+  if (req.body.price !== undefined && req.body.price !== null && !isNaN(parseFloat(req.body.price))) {
+    const parsedPrice = parseFloat(req.body.price);
+    if (parsedPrice >= 0) price = parsedPrice;
+  }
+  let old_price = existingProduct.old_price ?? existingProduct.oldPrice ?? 0;
+  const rawOldPrice = req.body.oldPrice ?? req.body.old_price;
+  if (rawOldPrice !== undefined && rawOldPrice !== null && !isNaN(parseFloat(rawOldPrice))) {
+    const parsedOldPrice = parseFloat(rawOldPrice);
+    if (parsedOldPrice >= 0) old_price = parsedOldPrice;
+  }
+
+  // 5. Quantity & Stock
+  let quantity = existingProduct.quantity;
+  if (req.body.quantity !== undefined && req.body.quantity !== null && !isNaN(parseInt(req.body.quantity, 10))) {
+    const parsedQty = parseInt(req.body.quantity, 10);
+    if (parsedQty >= 0) quantity = parsedQty;
+  }
+
+  // 6. Category-specific specifications / attributes across ALL 6 categories
+  const existingAttrs =
+    existingProduct.attributes &&
+    typeof existingProduct.attributes === "object" &&
+    !Array.isArray(existingProduct.attributes)
+      ? { ...existingProduct.attributes }
+      : {};
+
+  const incomingAttrs = parseMaybeJson(req.body.attributes) || {};
+
+  const categorySpecKeys = [
+    // Vehicles
+    "brand",
+    "model",
+    "year",
+    "mileage",
+    "fuelType",
+    "transmission",
+    "engine",
+    "condition",
+    "location",
+    "specs",
+    "specifications",
+    "features",
+    "legalDetails",
+    "ownership",
+    "warranty",
+    // Property
+    "propertyType",
+    "area",
+    "bedrooms",
+    "bathrooms",
+    // Phones & Tablets
+    "storage",
+    "ram",
+    "batteryHealth",
+    // Electronics
+    "techSpecs",
+    // Furniture & Appliances
+    "type",
+    "material",
+    "dimensions",
+    // Fruits & Agriculture
+    "freshness",
+    "harvestDate",
+    "origin",
+    "packaging",
+    "weight",
+    "storageInstructions",
+  ];
+
+  const mergedAttributes = { ...existingAttrs };
+
+  // Apply attributes from incoming attributes object if provided
+  if (typeof incomingAttrs === "object" && !Array.isArray(incomingAttrs)) {
+    Object.entries(incomingAttrs).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && String(v).trim() !== "") {
+        mergedAttributes[k] = typeof v === "string" ? v.trim() : v;
+      }
+    });
+  }
+
+  // Apply any category specification keys passed directly at root of request body
+  categorySpecKeys.forEach((key) => {
+    const val = req.body[key];
+    if (val !== undefined && val !== null && String(val).trim() !== "") {
+      mergedAttributes[key] = typeof val === "string" ? val.trim() : val;
+    }
+  });
+
+  // Cross-compatibility sync for technical specifications
+  if (mergedAttributes.techSpecs && !mergedAttributes.specs) {
+    mergedAttributes.specs = mergedAttributes.techSpecs;
+  } else if (mergedAttributes.specs && !mergedAttributes.techSpecs) {
+    mergedAttributes.techSpecs = mergedAttributes.specs;
+  }
+
+  // Effective Unit
+  const effectiveUnit =
+    (req.body.unit && String(req.body.unit).trim()) ||
+    (mergedAttributes.unit && String(mergedAttributes.unit).trim()) ||
+    existingProduct.unit ||
+    getDefaultUnitForCategory(category);
+  mergedAttributes.unit = effectiveUnit;
+
+  // Effective Brand
+  const effectiveBrand =
+    (req.body.brand && String(req.body.brand).trim()) ||
+    (mergedAttributes.brand && String(mergedAttributes.brand).trim()) ||
+    existingProduct.brand ||
+    "";
+  mergedAttributes.brand = effectiveBrand;
+
+  // 7. Seller ownership (Strictly preserve merchant ownership)
+  const postedbyuserid =
+    existingProduct.postedbyuserid || existingProduct.PostedByuserId;
+
+  // 8. Store UUID resolution
+  let store = existingProduct.store;
+  if (typeof store === "object" && store) {
+    store = store._id || store.id;
+  }
+  if (req.body.store !== undefined) {
+    if (req.body.store === null || req.body.store === "") {
+      store = null;
+    } else if (
+      typeof req.body.store === "object" &&
+      (req.body.store._id || req.body.store.id)
+    ) {
+      store = req.body.store._id || req.body.store.id;
+    } else if (typeof req.body.store === "string" && req.body.store.trim()) {
+      store = req.body.store.trim();
+    }
+  }
+
+  // 9. Images (preserve existing if none or empty provided)
+  let images = existingProduct.images || [];
+  if (req.body.images !== undefined) {
+    const normalized = normalizeImages(req.body);
+    if (Array.isArray(normalized) && normalized.length > 0) {
+      images = normalized;
+    }
+  }
+
+  // 10. Approval & Status
+  const product_approved = normalizeApprovalStatus(
+    req.body.ProductApproved ||
+      req.body.productApproved ||
+      existingProduct.productApproved ||
+      existingProduct.product_approved ||
+      "approved"
+  );
+  const rejection_reason =
+    req.body.rejectionReason !== undefined
+      ? parseMaybeJson(req.body.rejectionReason)
+      : existingProduct.rejectionReason || existingProduct.rejection_reason;
+
+  const updatePayload = {
+    title,
+    slug,
+    description,
+    price,
+    old_price,
+    category,
+    subcategory,
+    brand: effectiveBrand,
+    quantity,
+    postedbyuserid,
+    store,
+    product_approved,
+    rejection_reason,
+    images,
+    unit: effectiveUnit,
+    attributes: mergedAttributes,
+  };
+
   try {
-    const updatedProduct = await productRepository.updateById(req.params.id, payload);
+    const updatedProduct = await productRepository.updateById(req.params.id, updatePayload);
     clearCache("product");
     clearCache("MerchantdashBoard");
     createActivity({
       action: "Update Product",
       resource: "Product",
-      resourceId: updatedProduct._id,
-      user: req.user?._id || req.user?.id || updatedProduct.PostedByuserId,
-      details: { title: updatedProduct.title, price: updatedProduct.price },
+      resourceId: updatedProduct._id || updatedProduct.id,
+      user: req.user?._id || req.user?.id || postedbyuserid,
+      details: {
+        title: updatedProduct.title,
+        price: updatedProduct.price,
+        category: updatedProduct.category,
+      },
     }).catch((err) => console.error("Activity log error:", err.message));
 
     return res.json(updatedProduct);

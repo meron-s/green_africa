@@ -62,11 +62,16 @@ export const deleteAProduct = createAsyncThunk(
 
 export const updateAProduct = createAsyncThunk(
   "product/update-product",
-  async (brand, thunkAPI) => {
+  async (productData, thunkAPI) => {
     try {
-      return await productService.updateProduct(brand);
+      return await productService.updateProduct(productData);
     } catch (error) {
-      return thunkAPI.rejectWithValue(error);
+      const errorMsg =
+        error.response?.data?.message ||
+        error.response?.data?.error ||
+        error.message ||
+        "Failed to update product";
+      return thunkAPI.rejectWithValue(errorMsg);
     }
   }
 );
@@ -382,6 +387,7 @@ export const productSlice = createSlice({
         state.isSuccess = true;
         state.message = "Product Updated Successfully!";
         state.updatedProduct = action.payload;
+        state.selectedProduct = action.payload;
         const updatedId = action.payload?._id || action.payload?.id;
         
         // Update in state.products array

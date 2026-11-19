@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:ecommerce_app_1/core/constants/app_colors.dart';
 import 'package:ecommerce_app_1/core/utils/image_helper.dart';
 import 'package:ecommerce_app_1/features/home/data/models/product_model.dart';
+import 'package:ecommerce_app_1/features/home/data/home_repository.dart';
 import 'package:ecommerce_app_1/features/chat/presentation/providers/new_chat_provider.dart';
 import 'package:ecommerce_app_1/features/chat/presentation/screens/new_chat_room_screen.dart';
 import 'package:ecommerce_app_1/features/home/presentation/providers/home_providers.dart';
@@ -33,6 +34,43 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   final ScrollController _scrollController = ScrollController();
   int _activeImageIndex = 0;
   bool _isStartingChat = false;
+  late Product _currentProduct;
+
+  Product get _product => _currentProduct;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentProduct = widget.product;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _refreshProductDetails();
+    });
+  }
+
+  @override
+  void didUpdateWidget(ProductDetailScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.product.id != widget.product.id) {
+      _currentProduct = widget.product;
+      _refreshProductDetails();
+    } else if (oldWidget.product != widget.product) {
+      _currentProduct = widget.product;
+    }
+  }
+
+  Future<void> _refreshProductDetails() async {
+    try {
+      final repository = ref.read(homeRepositoryProvider);
+      final fresh = await repository.fetchProduct(_product.id);
+      if (mounted) {
+        setState(() {
+          _currentProduct = fresh;
+        });
+      }
+    } catch (_) {
+      // Keep displaying current product if offline
+    }
+  }
 
   @override
   void dispose() {
@@ -42,9 +80,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   }
 
   List<String> get _galleryImages {
-    final list = widget.product.images;
+    final list = _product.images;
     if (list.isNotEmpty) return list;
-    if (widget.product.image.isNotEmpty) return [widget.product.image];
+    if (_product.image.isNotEmpty) return [_product.image];
     return const [];
   }
 
@@ -145,8 +183,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
 
   void _handleShareProduct() async {
     HapticFeedback.lightImpact();
-    final name = widget.product.name;
-    final price = widget.product.formattedPrice;
+    final name = _product.name;
+    final price = _product.formattedPrice;
     final text = "Check out $name ($price ETB) on Green Africa Farm Marketplace!";
     try {
       // ignore: deprecated_member_use
@@ -178,8 +216,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     setState(() => _isStartingChat = true);
 
     try {
-      final targetMerchantId = widget.product.merchantId.isNotEmpty
-          ? widget.product.merchantId
+      final targetMerchantId = _product.merchantId.isNotEmpty
+          ? _product.merchantId
           : '0ed7e4a4-7abe-457b-b840-69008542dae7';
 
       final myUserId = await TokenService.getUserId();
@@ -188,7 +226,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       }
 
       final thread = await ref.read(newChatServiceProvider).startProductChat(
-        productId: widget.product.id,
+        productId: _product.id,
         merchantId: targetMerchantId,
       );
 
@@ -200,7 +238,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           MaterialPageRoute(
             builder: (context) => NewChatRoomScreen(
               threadId: thread.id,
-              productTitle: widget.product.name,
+              productTitle: _product.name,
               merchantName: thread.otherUserName,
             ),
           ),
@@ -343,7 +381,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   }
 
   IconData _getCategoryIcon() {
-    switch (widget.product.categoryType) {
+    switch (_product.categoryType) {
       case ProductCategoryType.vehicle:
         return Icons.directions_car_rounded;
       case ProductCategoryType.property:
@@ -362,7 +400,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   }
 
   IconData _getHighlightIcon() {
-    switch (widget.product.categoryType) {
+    switch (_product.categoryType) {
       case ProductCategoryType.vehicle:
         return Icons.speed_rounded;
       case ProductCategoryType.property:
@@ -381,8 +419,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   }
 
   String _getHighlightTitle() {
-    final attrs = widget.product.attributes;
-    switch (widget.product.categoryType) {
+    final attrs = _product.attributes;
+    switch (_product.categoryType) {
       case ProductCategoryType.vehicle:
         final year = attrs['year']?.toString();
         final transmission = attrs['transmission']?.toString();
@@ -429,10 +467,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       case ProductCategoryType.fruit:
         final packaging = attrs['packaging']?.toString();
         if (packaging != null && packaging.isNotEmpty) return packaging;
-        final nameLower = widget.product.name.toLowerCase();
+        final nameLower = _product.name.toLowerCase();
         if (nameLower.contains('strawberr')) return '10 Punnets';
-        if (widget.product.unit.isNotEmpty && widget.product.unit.toLowerCase() != 'kg') {
-          return '1 ${widget.product.unit.toUpperCase()} Pack';
+        if (_product.unit.isNotEmpty && _product.unit.toLowerCase() != 'kg') {
+          return '1 ${_product.unit.toUpperCase()} Pack';
         }
         return 'Fresh Harvest Pack';
 
@@ -442,8 +480,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   }
 
   String _getHighlightSubtitle() {
-    final attrs = widget.product.attributes;
-    switch (widget.product.categoryType) {
+    final attrs = _product.attributes;
+    switch (_product.categoryType) {
       case ProductCategoryType.vehicle:
         final mileage = attrs['mileage']?.toString();
         final fuel = attrs['fuelType']?.toString();
@@ -488,7 +526,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         if (weight != null && weight.isNotEmpty) {
           return '($weight net weight)';
         }
-        final unit = widget.product.effectiveUnit;
+        final unit = _product.effectiveUnit;
         return '(1 $unit net weight)';
 
       default:
@@ -497,7 +535,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   }
 
   String _getCategorySectionHeading() {
-    switch (widget.product.categoryType) {
+    switch (_product.categoryType) {
       case ProductCategoryType.vehicle:
         return 'Vehicle Details';
       case ProductCategoryType.property:
@@ -516,7 +554,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   }
 
   String _getDefaultDescription() {
-    switch (widget.product.categoryType) {
+    switch (_product.categoryType) {
       case ProductCategoryType.vehicle:
         return "Authentic, inspected vehicle in verified condition. Fully documented, maintained, and ready for immediate ownership transfer.";
       case ProductCategoryType.property:
@@ -528,15 +566,15 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       case ProductCategoryType.furniture:
         return "High-grade furniture crafted for elegance, comfort, and durability to enhance residential or office interiors.";
       case ProductCategoryType.fruit:
-        return "Handpicked sweet and fresh ${widget.product.name.toLowerCase()} packaged under optimal temperature control for peak quality and flavor.";
+        return "Handpicked sweet and fresh ${_product.name.toLowerCase()} packaged under optimal temperature control for peak quality and flavor.";
       default:
         return "Quality marketplace product inspected and verified for authenticity.";
     }
   }
 
   List<_SpecItem> _getCategorySpecifications() {
-    final attrs = widget.product.attributes;
-    final type = widget.product.categoryType;
+    final attrs = _product.attributes;
+    final type = _product.categoryType;
     final List<_SpecItem> specs = [];
 
     void addIfPresent(String label, dynamic value, IconData icon, {bool isFullWidth = false}) {
@@ -561,7 +599,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         addIfPresent('Engine', attrs['engine'], Icons.engineering_rounded);
         addIfPresent('Condition', attrs['condition'], Icons.verified_outlined);
         addIfPresent('Location', attrs['location'], Icons.location_on_outlined, isFullWidth: true);
-        addIfPresent('Specifications', attrs['specs'] ?? attrs['specifications'], Icons.tune_rounded, isFullWidth: true);
+        addIfPresent('Specifications', attrs['techSpecs'] ?? attrs['specs'] ?? attrs['specifications'], Icons.tune_rounded, isFullWidth: true);
         addIfPresent('Features', attrs['features'], Icons.stars_rounded, isFullWidth: true);
         addIfPresent('Legal Details', attrs['legalDetails'] ?? attrs['ownership'], Icons.gavel_rounded, isFullWidth: true);
         addIfPresent('Warranty', attrs['warranty'], Icons.shield_outlined);
@@ -584,7 +622,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         addIfPresent('RAM', attrs['ram'], Icons.memory_rounded);
         addIfPresent('Condition', attrs['condition'], Icons.verified_outlined);
         addIfPresent('Battery Health', attrs['batteryHealth'], Icons.battery_charging_full_rounded);
-        addIfPresent('Specifications', attrs['specs'] ?? attrs['specifications'], Icons.tune_rounded, isFullWidth: true);
+        addIfPresent('Specifications', attrs['techSpecs'] ?? attrs['specs'] ?? attrs['specifications'], Icons.tune_rounded, isFullWidth: true);
         addIfPresent('Features', attrs['features'], Icons.stars_rounded, isFullWidth: true);
         addIfPresent('Warranty', attrs['warranty'], Icons.shield_outlined);
         break;
@@ -594,7 +632,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         addIfPresent('Model', attrs['model'], Icons.devices_rounded);
         addIfPresent('Condition', attrs['condition'], Icons.verified_outlined);
         addIfPresent('Warranty', attrs['warranty'], Icons.shield_outlined);
-        addIfPresent('Specifications', attrs['specs'] ?? attrs['specifications'], Icons.tune_rounded, isFullWidth: true);
+        addIfPresent('Specifications', attrs['techSpecs'] ?? attrs['specs'] ?? attrs['specifications'], Icons.tune_rounded, isFullWidth: true);
         addIfPresent('Features', attrs['features'], Icons.stars_rounded, isFullWidth: true);
         break;
 
@@ -613,7 +651,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         addIfPresent('Harvest Date', attrs['harvestDate'], Icons.calendar_month_outlined);
         addIfPresent('Origin', attrs['origin'] ?? 'Ethiopia', Icons.location_on_outlined);
         addIfPresent('Packaging', attrs['packaging'], Icons.inventory_2_rounded);
-        addIfPresent('Weight / Unit', attrs['weight'] ?? widget.product.effectiveUnit, Icons.scale_rounded);
+        addIfPresent('Weight / Unit', attrs['weight'] ?? _product.effectiveUnit, Icons.scale_rounded);
         addIfPresent('Storage Instructions', attrs['storageInstructions'] ?? attrs['storage'], Icons.inventory_rounded, isFullWidth: true);
         break;
 
@@ -630,7 +668,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     final knownKeys = {
       'brand', 'model', 'year', 'mileage', 'fuelType', 'transmission', 'engine', 'condition', 'location',
       'propertyType', 'area', 'bedrooms', 'bathrooms', 'features', 'ownership', 'legalDetails',
-      'storage', 'ram', 'batteryHealth', 'warranty', 'specs', 'specifications', 'type', 'material', 'dimensions',
+      'storage', 'ram', 'batteryHealth', 'warranty', 'techSpecs', 'specs', 'specifications', 'type', 'material', 'dimensions',
       'freshness', 'harvestDate', 'origin', 'packaging', 'weight', 'storageInstructions'
     };
     attrs.forEach((key, val) {
@@ -650,7 +688,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final savedProducts = ref.watch(savedProductsProvider);
-    final isSaved = savedProducts.any((p) => p.id == widget.product.id);
+    final isSaved = savedProducts.any((p) => p.id == _product.id);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -667,21 +705,27 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         body: MediaQuery.removePadding(
           context: context,
           removeTop: true,
-          child: SingleChildScrollView(
-            controller: _scrollController,
-            primary: false,
-            physics: const BouncingScrollPhysics(),
-            padding: EdgeInsets.zero,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _buildImageHeader(context, isSaved),
-                _buildProductCard(),
-                _buildCategoryDetailsSection(),
-                _buildAdminCard(),
-                _buildMoreFromSellerSection(),
-                const SizedBox(height: 24),
-              ],
+          child: RefreshIndicator(
+            color: const Color(0xFF176B3A),
+            onRefresh: _refreshProductDetails,
+            child: SingleChildScrollView(
+              controller: _scrollController,
+              primary: false,
+              physics: const AlwaysScrollableScrollPhysics(
+                parent: BouncingScrollPhysics(),
+              ),
+              padding: EdgeInsets.zero,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _buildImageHeader(context, isSaved),
+                  _buildProductCard(),
+                  _buildCategoryDetailsSection(),
+                  _buildAdminCard(),
+                  _buildMoreFromSellerSection(),
+                  const SizedBox(height: 24),
+                ],
+              ),
             ),
           ),
         ),
@@ -719,7 +763,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                     return GestureDetector(
                       onTap: () => _showFullScreenImage(context, imgUrl),
                       child: Hero(
-                        tag: index == 0 ? (widget.heroTag ?? widget.product.id) : '${widget.product.id}_$index',
+                        tag: index == 0 ? (widget.heroTag ?? _product.id) : '${_product.id}_$index',
                         child: ImageHelper.buildNetworkImage(
                           imageUrl: imgUrl,
                           fit: BoxFit.cover,
@@ -801,7 +845,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 iconColor: isSaved ? const Color(0xFFEF4444) : Colors.white,
                 onTap: () {
                   HapticFeedback.selectionClick();
-                  ref.read(savedProductsProvider.notifier).toggleWishlist(widget.product);
+                  ref.read(savedProductsProvider.notifier).toggleWishlist(_product);
                 },
               ),
             ],
@@ -872,11 +916,11 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   // 2. MAIN PRODUCT CARD (Category, Title, Price & Key Details)
   // ══════════════════════════════════════════════════════════════════════
   Widget _buildProductCard() {
-    final hasOldPrice = widget.product.oldPrice != null &&
-        widget.product.oldPrice! > widget.product.price;
-    final hasDiscount = widget.product.discountPercentage.isNotEmpty;
-    final isAvailable = widget.product.isAvailable;
-    final stockAvailable = widget.product.stockCount;
+    final hasOldPrice = _product.oldPrice != null &&
+        _product.oldPrice! > _product.price;
+    final hasDiscount = _product.discountPercentage.isNotEmpty;
+    final isAvailable = _product.isAvailable;
+    final stockAvailable = _product.stockCount;
 
     return Container(
       width: double.infinity,
@@ -904,7 +948,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 ),
                 const SizedBox(width: 5),
                 Text(
-                  widget.product.category,
+                  _product.category,
                   style: GoogleFonts.plusJakartaSans(
                     color: const Color(0xFF176B3A),
                     fontWeight: FontWeight.w700,
@@ -918,7 +962,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
 
           // Product Title
           Text(
-            widget.product.name,
+            _product.name,
             style: GoogleFonts.plusJakartaSans(
               fontSize: 24,
               fontWeight: FontWeight.w800,
@@ -935,7 +979,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             runSpacing: 4,
             children: [
               Text(
-                '${widget.product.formattedPrice} ETB',
+                '${_product.formattedPrice} ETB',
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 26,
                   fontWeight: FontWeight.w900,
@@ -944,7 +988,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 ),
               ),
               Text(
-                '/ per ${widget.product.effectiveUnit}',
+                '/ per ${_product.effectiveUnit}',
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w600,
@@ -953,7 +997,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               ),
               if (hasOldPrice)
                 Text(
-                  '${widget.product.formattedOldPrice} ETB',
+                  '${_product.formattedOldPrice} ETB',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 13.5,
                     color: const Color(0xFF9CA3AF),
@@ -969,7 +1013,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
-                    '${widget.product.discountPercentage} OFF',
+                    '${_product.discountPercentage} OFF',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
@@ -1082,7 +1126,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   // 3. CATEGORY DETAILS & SPECIFICATIONS SECTION
   // ══════════════════════════════════════════════════════════════════════
   Widget _buildCategoryDetailsSection() {
-    String cleanDescription = widget.product.description
+    String cleanDescription = _product.description
         .replaceAll(RegExp(r'<[^>]*>'), '')
         .replaceAll('&nbsp;', ' ')
         .replaceAll('&amp;', '&')
@@ -1286,9 +1330,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               borderRadius: BorderRadius.circular(12),
               child: InkWell(
                 onTap: () => _launchWhatsApp(
-                  widget.product.adminWhatsapp,
-                  widget.product.name,
-                  widget.product.id,
+                  _product.adminWhatsapp,
+                  _product.name,
+                  _product.id,
                 ),
                 borderRadius: BorderRadius.circular(12),
                 child: Container(
@@ -1329,9 +1373,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               borderRadius: BorderRadius.circular(12),
               child: InkWell(
                 onTap: () => _launchTelegram(
-                  widget.product.adminTelegram,
-                  widget.product.name,
-                  widget.product.id,
+                  _product.adminTelegram,
+                  _product.name,
+                  _product.id,
                 ),
                 borderRadius: BorderRadius.circular(12),
                 child: Container(
@@ -1387,13 +1431,13 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           data: (allProducts) {
             // Products from same category or fallback to top products
             var related = allProducts
-                .where((p) => p.category.toLowerCase() == widget.product.category.toLowerCase() && p.id != widget.product.id)
+                .where((p) => p.category.toLowerCase() == _product.category.toLowerCase() && p.id != _product.id)
                 .take(8)
                 .toList();
 
             if (related.isEmpty) {
               related = allProducts
-                  .where((p) => p.id != widget.product.id)
+                  .where((p) => p.id != _product.id)
                   .take(6)
                   .toList();
             }
@@ -1621,7 +1665,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           GestureDetector(
             onTap: () {
               HapticFeedback.lightImpact();
-              ref.read(savedProductsProvider.notifier).toggleWishlist(widget.product);
+              ref.read(savedProductsProvider.notifier).toggleWishlist(_product);
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(

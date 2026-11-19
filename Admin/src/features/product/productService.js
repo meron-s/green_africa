@@ -61,6 +61,7 @@ const updateProduct = async (product) => {
       color: pData.color,
       store: (pData.store && typeof pData.store === "object") ? (pData.store._id || pData.store.id) : pData.store,
       images: pData.images,
+      attributes: pData.attributes,
     },
     getConfig()
   );

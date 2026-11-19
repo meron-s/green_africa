@@ -197,6 +197,18 @@ class Product {
       } catch (_) {}
     }
 
+    const specKeys = [
+      'brand', 'model', 'year', 'mileage', 'fuelType', 'transmission', 'engine', 'condition', 'location',
+      'propertyType', 'area', 'bedrooms', 'bathrooms', 'features', 'ownership', 'legalDetails',
+      'storage', 'ram', 'batteryHealth', 'warranty', 'techSpecs', 'specs', 'specifications', 'type', 'material', 'dimensions',
+      'freshness', 'harvestDate', 'origin', 'packaging', 'weight', 'storageInstructions'
+    ];
+    for (final k in specKeys) {
+      if (parsedAttributes[k] == null && json[k] != null && json[k].toString().trim().isNotEmpty) {
+        parsedAttributes[k] = json[k];
+      }
+    }
+
     final cat = (json['category'] ?? 'General').toString();
     final rawUnit = json['unit']?.toString().trim() ?? '';
     final resolvedUnit = rawUnit.isNotEmpty
