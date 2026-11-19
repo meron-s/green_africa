@@ -539,9 +539,14 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     final type = widget.product.categoryType;
     final List<_SpecItem> specs = [];
 
-    void addIfPresent(String label, dynamic value, IconData icon) {
+    void addIfPresent(String label, dynamic value, IconData icon, {bool isFullWidth = false}) {
       if (value != null && value.toString().trim().isNotEmpty) {
-        specs.add(_SpecItem(label: label, value: value.toString().trim(), icon: icon));
+        specs.add(_SpecItem(
+          label: label,
+          value: value.toString().trim(),
+          icon: icon,
+          isFullWidth: isFullWidth,
+        ));
       }
     }
 
@@ -555,17 +560,21 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         addIfPresent('Transmission', attrs['transmission'], Icons.settings_rounded);
         addIfPresent('Engine', attrs['engine'], Icons.engineering_rounded);
         addIfPresent('Condition', attrs['condition'], Icons.verified_outlined);
-        addIfPresent('Location', attrs['location'], Icons.location_on_outlined);
+        addIfPresent('Location', attrs['location'], Icons.location_on_outlined, isFullWidth: true);
+        addIfPresent('Specifications', attrs['specs'] ?? attrs['specifications'], Icons.tune_rounded, isFullWidth: true);
+        addIfPresent('Features', attrs['features'], Icons.stars_rounded, isFullWidth: true);
+        addIfPresent('Legal Details', attrs['legalDetails'] ?? attrs['ownership'], Icons.gavel_rounded, isFullWidth: true);
+        addIfPresent('Warranty', attrs['warranty'], Icons.shield_outlined);
         break;
 
       case ProductCategoryType.property:
         addIfPresent('Property Type', attrs['propertyType'], Icons.apartment_rounded);
-        addIfPresent('Location', attrs['location'], Icons.location_on_outlined);
+        addIfPresent('Location', attrs['location'], Icons.location_on_outlined, isFullWidth: true);
         addIfPresent('Area / Size', attrs['area'], Icons.square_foot_rounded);
         addIfPresent('Bedrooms', attrs['bedrooms'], Icons.bed_rounded);
         addIfPresent('Bathrooms', attrs['bathrooms'], Icons.bathtub_rounded);
-        addIfPresent('Features', attrs['features'], Icons.stars_rounded);
-        addIfPresent('Ownership', attrs['ownership'], Icons.gavel_rounded);
+        addIfPresent('Features', attrs['features'], Icons.stars_rounded, isFullWidth: true);
+        addIfPresent('Legal Details', attrs['legalDetails'] ?? attrs['ownership'], Icons.gavel_rounded, isFullWidth: true);
         break;
 
       case ProductCategoryType.phone:
@@ -575,6 +584,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         addIfPresent('RAM', attrs['ram'], Icons.memory_rounded);
         addIfPresent('Condition', attrs['condition'], Icons.verified_outlined);
         addIfPresent('Battery Health', attrs['batteryHealth'], Icons.battery_charging_full_rounded);
+        addIfPresent('Specifications', attrs['specs'] ?? attrs['specifications'], Icons.tune_rounded, isFullWidth: true);
+        addIfPresent('Features', attrs['features'], Icons.stars_rounded, isFullWidth: true);
+        addIfPresent('Warranty', attrs['warranty'], Icons.shield_outlined);
         break;
 
       case ProductCategoryType.electronics:
@@ -582,16 +594,18 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         addIfPresent('Model', attrs['model'], Icons.devices_rounded);
         addIfPresent('Condition', attrs['condition'], Icons.verified_outlined);
         addIfPresent('Warranty', attrs['warranty'], Icons.shield_outlined);
-        addIfPresent('Specifications', attrs['specs'], Icons.tune_rounded);
+        addIfPresent('Specifications', attrs['specs'] ?? attrs['specifications'], Icons.tune_rounded, isFullWidth: true);
+        addIfPresent('Features', attrs['features'], Icons.stars_rounded, isFullWidth: true);
         break;
 
       case ProductCategoryType.furniture:
         addIfPresent('Type', attrs['type'], Icons.category_rounded);
         addIfPresent('Brand', attrs['brand'], Icons.branding_watermark_rounded);
         addIfPresent('Material', attrs['material'], Icons.texture_rounded);
-        addIfPresent('Dimensions', attrs['dimensions'], Icons.straighten_rounded);
+        addIfPresent('Dimensions', attrs['dimensions'], Icons.straighten_rounded, isFullWidth: true);
         addIfPresent('Condition', attrs['condition'], Icons.verified_outlined);
-        addIfPresent('Features', attrs['features'], Icons.stars_rounded);
+        addIfPresent('Features', attrs['features'], Icons.stars_rounded, isFullWidth: true);
+        addIfPresent('Location', attrs['location'], Icons.location_on_outlined, isFullWidth: true);
         break;
 
       case ProductCategoryType.fruit:
@@ -600,6 +614,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         addIfPresent('Origin', attrs['origin'] ?? 'Ethiopia', Icons.location_on_outlined);
         addIfPresent('Packaging', attrs['packaging'], Icons.inventory_2_rounded);
         addIfPresent('Weight / Unit', attrs['weight'] ?? widget.product.effectiveUnit, Icons.scale_rounded);
+        addIfPresent('Storage Instructions', attrs['storageInstructions'] ?? attrs['storage'], Icons.inventory_rounded, isFullWidth: true);
         break;
 
       default:
@@ -614,14 +629,18 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
 
     final knownKeys = {
       'brand', 'model', 'year', 'mileage', 'fuelType', 'transmission', 'engine', 'condition', 'location',
-      'propertyType', 'area', 'bedrooms', 'bathrooms', 'features', 'ownership',
-      'storage', 'ram', 'batteryHealth', 'warranty', 'specs', 'type', 'material', 'dimensions',
-      'freshness', 'harvestDate', 'origin', 'packaging', 'weight'
+      'propertyType', 'area', 'bedrooms', 'bathrooms', 'features', 'ownership', 'legalDetails',
+      'storage', 'ram', 'batteryHealth', 'warranty', 'specs', 'specifications', 'type', 'material', 'dimensions',
+      'freshness', 'harvestDate', 'origin', 'packaging', 'weight', 'storageInstructions'
     };
     attrs.forEach((key, val) {
       if (!knownKeys.contains(key) && val != null && val.toString().trim().isNotEmpty) {
         final formattedKey = key.replaceAll('_', ' ').split(' ').map((s) => s.isNotEmpty ? '${s[0].toUpperCase()}${s.substring(1)}' : '').join(' ');
-        specs.add(_SpecItem(label: formattedKey, value: val.toString().trim(), icon: Icons.tune_rounded));
+        specs.add(_SpecItem(
+          label: formattedKey,
+          value: val.toString().trim(),
+          icon: Icons.tune_rounded,
+        ));
       }
     });
 
@@ -1118,6 +1137,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           // Description Paragraph
           Text(
             cleanDescription,
+            softWrap: true,
             style: GoogleFonts.plusJakartaSans(
               fontSize: 13.5,
               color: const Color(0xFF374151),
@@ -1126,54 +1146,110 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             ),
           ),
 
-          // Specifications Grid / Wrap
+          // Specifications Grid / Wrap (Fully Responsive across all categories)
           if (specs.isNotEmpty) ...[
             const SizedBox(height: 14),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: specs.map((spec) => Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: const Color(0xFFCCE4CF),
-                    width: 1,
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(spec.icon, size: 16, color: const Color(0xFF176B3A)),
-                    const SizedBox(width: 7),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          spec.label,
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 10,
-                            color: const Color(0xFF6B7280),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        Text(
-                          spec.value,
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w800,
-                            color: const Color(0xFF111827),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              )).toList(),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final availableWidth = constraints.maxWidth;
+                final bool isSingleColumn = availableWidth < 260;
+                const double spacing = 8.0;
+                final double halfWidth = (availableWidth - spacing) / 2;
+
+                return Wrap(
+                  spacing: spacing,
+                  runSpacing: spacing,
+                  crossAxisAlignment: WrapCrossAlignment.start,
+                  children: specs.map((spec) {
+                    final bool isFull = isSingleColumn || spec.shouldSpanFullWidth;
+                    final double cardWidth = isFull ? availableWidth : halfWidth;
+
+                    return _buildSpecificationCard(spec, width: cardWidth);
+                  }).toList(),
+                );
+              },
             ),
           ],
+        ],
+      ),
+    );
+  }
+
+  /// Ensures very long unbroken strings (e.g., long serial numbers, VINs, or URLs)
+  /// can wrap naturally without overflowing card boundaries by inserting zero-width spaces.
+  String _wrapSafeText(String text) {
+    if (text.isEmpty) return text;
+    return text.split(' ').map((word) {
+      if (word.length > 18 && !word.contains('\u200B')) {
+        final buffer = StringBuffer();
+        for (int i = 0; i < word.length; i++) {
+          buffer.write(word[i]);
+          if ((i + 1) % 15 == 0 && i + 1 < word.length) {
+            buffer.write('\u200B');
+          }
+        }
+        return buffer.toString();
+      }
+      return word;
+    }).join(' ');
+  }
+
+  /// Reusable specification card component across ALL categories.
+  /// Dynamically wraps long content onto multiple lines, auto-expands card height,
+  /// and guarantees 0 horizontal overflow or clipping.
+  Widget _buildSpecificationCard(_SpecItem spec, {required double width}) {
+    return Container(
+      width: width,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8.5),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: const Color(0xFFCCE4CF),
+          width: 1,
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 1.5),
+            child: Icon(
+              spec.icon,
+              size: 16,
+              color: const Color(0xFF176B3A),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  spec.label,
+                  softWrap: true,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 10,
+                    color: const Color(0xFF6B7280),
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.1,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  _wrapSafeText(spec.value),
+                  softWrap: true,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                    color: const Color(0xFF111827),
+                    height: 1.35,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -1225,13 +1301,17 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         size: 16,
                         color: Colors.white,
                       ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'WhatsApp',
-                        style: GoogleFonts.plusJakartaSans(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 13,
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          'WhatsApp',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.plusJakartaSans(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                          ),
                         ),
                       ),
                     ],
@@ -1240,7 +1320,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
 
           // Telegram Button
           Expanded(
@@ -1255,7 +1335,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 ),
                 borderRadius: BorderRadius.circular(12),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 11),
+                  padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 6),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -1264,13 +1344,17 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         size: 16,
                         color: Colors.white,
                       ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Telegram',
-                        style: GoogleFonts.plusJakartaSans(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 13,
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          'Telegram',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.plusJakartaSans(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                          ),
                         ),
                       ),
                     ],
@@ -1642,10 +1726,33 @@ class _SpecItem {
   final String label;
   final String value;
   final IconData icon;
+  final bool isFullWidth;
 
   const _SpecItem({
     required this.label,
     required this.value,
     required this.icon,
+    this.isFullWidth = false,
   });
+
+  /// Dynamically determines if this specification should take the full container width
+  /// to provide ample room for multi-line details without horizontal truncation or overflow.
+  bool get shouldSpanFullWidth {
+    if (isFullWidth) return true;
+    if (value.length > 22) return true;
+    if (value.contains('\n') || value.contains(',')) return true;
+    final l = label.toLowerCase();
+    if (l.contains('feature') ||
+        l.contains('legal') ||
+        l.contains('location') ||
+        l.contains('spec') ||
+        l.contains('dimension') ||
+        l.contains('description') ||
+        l.contains('instruction') ||
+        l.contains('warranty') ||
+        l.contains('address')) {
+      return true;
+    }
+    return false;
+  }
 }
