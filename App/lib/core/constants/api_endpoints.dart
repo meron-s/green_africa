@@ -6,7 +6,12 @@ class ApiEndpoints {
   ApiEndpoints._();
 
   static String get base {
-    String url = dotenv.env['BASE_URL'] ?? 'https://api-green-africa-farmi.diredawarashotel.com/';
+    String url = 'https://api-green-africa-farmi.diredawarashotel.com/';
+    try {
+      if (dotenv.isInitialized && dotenv.env['BASE_URL'] != null && dotenv.env['BASE_URL']!.isNotEmpty) {
+        url = dotenv.env['BASE_URL']!;
+      }
+    } catch (_) {}
     url = url.trim();
     if (!kIsWeb && Platform.isAndroid && (url.contains('localhost') || url.contains('127.0.0.1'))) {
       url = url.replaceAll('localhost', '10.0.2.2').replaceAll('127.0.0.1', '10.0.2.2');
@@ -32,6 +37,9 @@ class ApiEndpoints {
   static String get products => '${base}api/product/';
   static String get recentProducts => '${base}api/product/recent/';
   static String product(String id) => '${base}api/product/$id/';
+  static String get search => '${base}api/product/search';
+  static String get searchSuggestions => '${base}api/product/search/suggestions';
+  static String get searchFilters => '${base}api/product/search/filters';
 
   static String get categories => '${base}api/category';
   static String get subcategories => '${base}api/subcategory';

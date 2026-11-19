@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:ecommerce_app_1/core/constants/app_colors.dart';
 import 'package:ecommerce_app_1/features/home/presentation/providers/home_providers.dart';
+import 'package:ecommerce_app_1/features/search/presentation/screens/search_screen.dart';
 import 'package:ecommerce_app_1/l10n/app_localizations.dart';
 
 /// Search field — filters the current page via [searchQueryProvider] as you type.
@@ -61,51 +62,63 @@ class _MarketplaceSearchFieldState extends ConsumerState<MarketplaceSearchField>
             width: 1,
           ),
         ),
-        child: TextField(
-          controller: _controller,
-          onChanged: _pushQuery,
-          textInputAction: TextInputAction.search,
-          textAlignVertical: TextAlignVertical.center,
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 13.5,
-            color: const Color(0xFF1F2937),
-            fontWeight: FontWeight.w600,
-          ),
-          decoration: InputDecoration(
-            isDense: true,
-            hintText: AppLocalizations.of(context)?.searchHint ??
-                'Search fresh produce, seeds, tools...',
-            hintStyle: GoogleFonts.plusJakartaSans(
-              fontSize: 13,
-              color: const Color(0xFF9CA3AF),
-              fontWeight: FontWeight.w500,
-            ),
-            prefixIcon: const Padding(
-              padding: EdgeInsets.only(left: 4),
-              child: Icon(
-                Icons.search_rounded,
-                size: 20,
-                color: Color(0xFF6B7280),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => SearchScreen(initialQuery: _controller.text),
               ),
-            ),
-            suffixIcon: query.trim().isNotEmpty
-                ? IconButton(
-                    icon: const Icon(
-                      Icons.close_rounded,
-                      size: 18,
-                      color: Color(0xFF9CA3AF),
-                    ),
-                    onPressed: () {
-                      _controller.clear();
-                      _pushQuery('');
-                    },
-                    tooltip: 'Clear',
-                  )
-                : null,
-            border: InputBorder.none,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 10,
+            );
+          },
+          child: AbsorbPointer(
+            child: TextField(
+              controller: _controller,
+              textInputAction: TextInputAction.search,
+              textAlignVertical: TextAlignVertical.center,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 13.5,
+                color: const Color(0xFF1F2937),
+                fontWeight: FontWeight.w600,
+              ),
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: AppLocalizations.of(context)?.searchHint ??
+                    'Search fresh produce, seeds, tools...',
+                hintStyle: GoogleFonts.plusJakartaSans(
+                  fontSize: 13,
+                  color: const Color(0xFF9CA3AF),
+                  fontWeight: FontWeight.w500,
+                ),
+                prefixIcon: const Padding(
+                  padding: EdgeInsets.only(left: 4),
+                  child: Icon(
+                    Icons.search_rounded,
+                    size: 20,
+                    color: Color(0xFF6B7280),
+                  ),
+                ),
+                suffixIcon: query.trim().isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(
+                          Icons.close_rounded,
+                          size: 18,
+                          color: Color(0xFF9CA3AF),
+                        ),
+                        onPressed: () {
+                          _controller.clear();
+                          _pushQuery('');
+                        },
+                        tooltip: 'Clear',
+                      )
+                    : null,
+                border: InputBorder.none,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
+              ),
             ),
           ),
         ),

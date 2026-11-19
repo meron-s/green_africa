@@ -18,6 +18,9 @@ const {
     RejectedProducts,
     AllMerchantProducts,
     getProductStats,
+    searchProducts,
+    searchSuggestions,
+    getSearchFilters,
 } = require("../controllers/productController");
 const { isAdmin, authMiddleware, isAdminSuperAdminOrMerchant } = require("../middlewares/authMiddleware");
 const { cacheMiddleware } = require("../middlewares/cacheMiddleware");
@@ -37,6 +40,11 @@ router.get('/NotApproved', cacheMiddleware(60), NotApprovedProducts);
 router.get('/Rejected', cacheMiddleware(60), RejectedProducts);
 
 
+
+// Search endpoints (must precede /:id)
+router.get("/search/suggestions", searchSuggestions);
+router.get("/search/filters", cacheMiddleware(300), getSearchFilters);
+router.get("/search", searchProducts);
 
 // Protected Admin endpoints for centralized product management
 router.post("/", authMiddleware, isAdmin, createProduct);

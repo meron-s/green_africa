@@ -23,6 +23,7 @@ import 'package:ecommerce_app_1/features/home/presentation/providers/price_range
 import 'package:ecommerce_app_1/features/home/presentation/widgets/product_card.dart';
 import 'package:ecommerce_app_1/features/home/presentation/widgets/product_skeleton.dart';
 import 'package:ecommerce_app_1/features/home/presentation/widgets/product_detail.dart';
+import 'package:ecommerce_app_1/features/search/presentation/screens/search_screen.dart';
 import 'package:ecommerce_app_1/core/widgets/sliding_marketplace_bottom_nav.dart';
 import 'package:ecommerce_app_1/l10n/app_localizations.dart';
 
@@ -509,29 +510,38 @@ class _HomePageState extends ConsumerState<HomePage> {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: TextField(
-              controller: _searchController,
-              focusNode: _searchFocusNode,
-              cursorColor: const Color(0xFF176B3A),
-              onChanged: (val) {
-                ref.read(searchQueryProvider.notifier).set(val);
-                setState(() {});
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => SearchScreen(initialQuery: _searchController.text),
+                  ),
+                );
               },
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w500,
-                color: const Color(0xFF111827),
-              ),
-              decoration: InputDecoration(
-                hintText: 'Search products, brands or categories...',
-                hintStyle: GoogleFonts.plusJakartaSans(
-                  color: const Color(0xFF9CA3AF),
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w400,
+              child: AbsorbPointer(
+                child: TextField(
+                  controller: _searchController,
+                  focusNode: _searchFocusNode,
+                  cursorColor: const Color(0xFF176B3A),
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w500,
+                    color: const Color(0xFF111827),
+                  ),
+                  decoration: InputDecoration(
+                    hintText: 'Search products, brands or categories...',
+                    hintStyle: GoogleFonts.plusJakartaSans(
+                      color: const Color(0xFF9CA3AF),
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w400,
+                    ),
+                    border: InputBorder.none,
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                  ),
                 ),
-                border: InputBorder.none,
-                isDense: true,
-                contentPadding: const EdgeInsets.symmetric(vertical: 12),
               ),
             ),
           ),

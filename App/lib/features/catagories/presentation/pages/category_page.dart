@@ -19,6 +19,7 @@ import 'package:ecommerce_app_1/l10n/app_localizations.dart';
 
 import '../widgets/category_product_card.dart';
 import '../widgets/category_product_skeleton.dart';
+import 'package:ecommerce_app_1/features/search/presentation/screens/search_screen.dart';
 
 class _ApprovedCategoryTile {
   final String title;
@@ -588,29 +589,44 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: TextField(
-              controller: _searchController,
-              focusNode: _searchFocusNode,
-              cursorColor: const Color(0xFF176B3A),
-              onChanged: (val) {
-                ref.read(searchQueryProvider.notifier).set(val);
-                setState(() {});
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                final selectedIndex = ref.read(selectedSidebarIndexProvider);
+                final safeIndex = selectedIndex.clamp(0, _approvedCategoryTiles.length - 1);
+                final currentCat = _approvedCategoryTiles[safeIndex].title;
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => SearchScreen(
+                      initialQuery: _searchController.text,
+                      initialCategory: currentCat,
+                    ),
+                  ),
+                );
               },
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w500,
-                color: const Color(0xFF111827),
-              ),
-              decoration: InputDecoration(
-                hintText: 'Search products, brands or categories...',
-                hintStyle: GoogleFonts.plusJakartaSans(
-                  color: const Color(0xFF9CA3AF),
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w400,
+              child: AbsorbPointer(
+                child: TextField(
+                  controller: _searchController,
+                  focusNode: _searchFocusNode,
+                  cursorColor: const Color(0xFF176B3A),
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w500,
+                    color: const Color(0xFF111827),
+                  ),
+                  decoration: InputDecoration(
+                    hintText: 'Search products, brands or categories...',
+                    hintStyle: GoogleFonts.plusJakartaSans(
+                      color: const Color(0xFF9CA3AF),
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w400,
+                    ),
+                    border: InputBorder.none,
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                  ),
                 ),
-                border: InputBorder.none,
-                isDense: true,
-                contentPadding: const EdgeInsets.symmetric(vertical: 12),
               ),
             ),
           ),

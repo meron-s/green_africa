@@ -699,6 +699,59 @@ const getProductStats = async (req, res) => {
   }
 };
 
+const searchProducts = asyncHandler(async (req, res) => {
+  try {
+    const results = await productRepository.searchProducts(req.query);
+    res.status(200).json({
+      success: true,
+      ...results,
+    });
+  } catch (error) {
+    console.error("searchProducts error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to perform product search",
+      error: error.message,
+    });
+  }
+});
+
+const searchSuggestions = asyncHandler(async (req, res) => {
+  try {
+    const { q, limit } = req.query;
+    const results = await productRepository.getSearchSuggestions(q, limit ? parseInt(limit, 10) : 8);
+    res.status(200).json({
+      success: true,
+      ...results,
+    });
+  } catch (error) {
+    console.error("searchSuggestions error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to retrieve search suggestions",
+      error: error.message,
+    });
+  }
+});
+
+const getSearchFilters = asyncHandler(async (req, res) => {
+  try {
+    const { category } = req.query;
+    const filters = await productRepository.getSearchFilterOptions(category);
+    res.status(200).json({
+      success: true,
+      filters,
+    });
+  } catch (error) {
+    console.error("getSearchFilters error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to retrieve search filters",
+      error: error.message,
+    });
+  }
+});
+
 module.exports = {
   createProduct,
   getaProduct,
@@ -718,4 +771,7 @@ module.exports = {
   NotApprovedProducts,
   RejectedProducts,
   getProductStats,
+  searchProducts,
+  searchSuggestions,
+  getSearchFilters,
 };
