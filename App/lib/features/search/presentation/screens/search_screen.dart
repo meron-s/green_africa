@@ -55,6 +55,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     _searchController = TextEditingController(text: widget.initialQuery);
     _searchFocusNode = FocusNode();
 
+    _searchFocusNode.addListener(() {
+      if (mounted) setState(() {});
+    });
+
     _scrollController.addListener(_onScroll);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -79,6 +83,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   void _onScroll() {
+    if (_searchFocusNode.hasFocus) {
+      _searchFocusNode.unfocus();
+    }
     if (!_scrollController.hasClients) return;
     final maxScroll = _scrollController.position.maxScrollExtent;
     final currentScroll = _scrollController.position.pixels;
@@ -94,6 +101,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   void _openFilterBottomSheet() {
+    _searchFocusNode.unfocus();
     final state = ref.read(searchNotifierProvider);
     SearchFilterBottomSheet.show(
       context,
@@ -264,25 +272,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   Widget _buildBody(SearchState state, SearchNotifier notifier) {
-    // 1. Live suggestions dropdown while typing
-    if (state.suggestions.isNotEmpty && !state.isSubmitted && _searchController.text.trim().isNotEmpty) {
-      return ListView.separated(
-        itemCount: state.suggestions.length,
-        separatorBuilder: (_, __) => const Divider(height: 1, color: Color(0xFFF3F4F6)),
-        itemBuilder: (context, index) {
-          final item = state.suggestions[index];
-          return SearchSuggestionTile(
-            suggestion: item,
-            onTap: () {
-              _submitSearch(item.text);
-            },
-          );
-        },
-      );
-    }
-
-    // 2. Zero-state: empty query and not submitted
-    if (!state.isSubmitted && state.query.trim().isEmpty) {
+    // 1. Zero-state: empty query and not submitted
+    if (state.query.trim().isEmpty && !state.isSubmitted) {
       return SearchHistoryChips(
         recentSearches: state.recentSearches,
         popularSearches: state.popularSearches,
@@ -296,7 +287,65 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       );
     }
 
-    // 3. Loading Initial Search
+    final showDropdown = _searchFocusNode.hasFocus &&
+        state.suggestions.isNotEmpty &&
+        !state.isSubmitted &&
+        _searchController.text.trim().isNotEmpty;
+
+    return Stack(
+      children: [
+        // Background: Real-time search results or empty state
+        Positioned.fill(
+          child: _buildResultsView(state, notifier),
+        ),
+
+        // Floating Smart Suggestions Dropdown
+        if (showDropdown)
+          Positioned(
+            top: 4,
+            left: 12,
+            right: 12,
+            child: _buildSuggestionsDropdown(state, notifier),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildSuggestionsDropdown(SearchState state, SearchNotifier notifier) {
+    return Material(
+      elevation: 8,
+      shadowColor: Colors.black.withOpacity(0.18),
+      borderRadius: BorderRadius.circular(14),
+      color: Colors.white,
+      child: Container(
+        constraints: const BoxConstraints(maxHeight: 280),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0xFFE5E7EB)),
+        ),
+        child: ListView.separated(
+          shrinkWrap: true,
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          itemCount: state.suggestions.length,
+          separatorBuilder: (_, __) => const Divider(height: 1, color: Color(0xFFF3F4F6)),
+          itemBuilder: (context, index) {
+            final item = state.suggestions[index];
+            return SearchSuggestionTile(
+              suggestion: item,
+              query: state.query,
+              onTap: () {
+                _submitSearch(item.text);
+              },
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildResultsView(SearchState state, SearchNotifier notifier) {
+    // Loading State
     if (state.isLoading) {
       return Column(
         children: [
@@ -315,54 +364,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       );
     }
 
-    // 4. Error State
-    if (state.errorMessage != null && state.results.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.wifi_off_rounded, size: 54, color: Color(0xFF9CA3AF)),
-              const SizedBox(height: 16),
-              Text(
-                'Connection Error',
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: const Color(0xFF111827),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                state.errorMessage!,
-                textAlign: TextAlign.center,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 13,
-                  color: const Color(0xFF6B7280),
-                ),
-              ),
-              const SizedBox(height: 20),
-              ElevatedButton.icon(
-                onPressed: () => notifier.refresh(),
-                icon: const Icon(Icons.refresh_rounded, size: 16),
-                label: const Text('Try Again'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF176B3A),
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    // 5. Empty State
+    // Empty State (No matches found)
     if (state.results.isEmpty) {
       return Column(
         children: [
@@ -385,7 +387,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       );
     }
 
-    // 6. Results Found
+    // Results Found
     return Column(
       children: [
         // Category Pills

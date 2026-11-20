@@ -1,8 +1,11 @@
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ecommerce_app_1/features/home/data/home_repository.dart';
 import 'package:ecommerce_app_1/features/home/data/models/product_model.dart';
+import 'package:ecommerce_app_1/features/home/presentation/providers/home_providers.dart';
 import '../../data/models/search_models.dart';
 import '../../data/services/search_api_service.dart';
+import '../../domain/services/search_matching_engine.dart';
 
 class SearchState {
   final String query;
@@ -87,6 +90,7 @@ final searchNotifierProvider =
 class SearchNotifier extends Notifier<SearchState> {
   Timer? _debounceTimer;
   late SearchApiService _api;
+  List<Product> _allProducts = [];
 
   @override
   SearchState build() {
@@ -100,12 +104,35 @@ class SearchNotifier extends Notifier<SearchState> {
       try {
         final recent = await _api.getRecentSearches();
         final filterOptions = await _api.getFilterOptions();
+
+        // Preload products from repository / state
+        await _ensureProductsLoaded();
+
         state = state.copyWith(
           recentSearches: recent,
           filterOptions: filterOptions,
         );
       } catch (_) {}
     });
+  }
+
+  Future<List<Product>> _ensureProductsLoaded() async {
+    if (_allProducts.isNotEmpty) return _allProducts;
+
+    final cachedInState = ref.read(productsProvider).value;
+    if (cachedInState != null && cachedInState.isNotEmpty) {
+      _allProducts = cachedInState;
+      return _allProducts;
+    }
+
+    try {
+      final fetched = await ref.read(homeRepositoryProvider).fetchProducts();
+      if (fetched.isNotEmpty) {
+        _allProducts = fetched;
+      }
+    } catch (_) {}
+
+    return _allProducts;
   }
 
   void initWithQuery(String query, {String? category}) {
@@ -133,18 +160,42 @@ class SearchNotifier extends Notifier<SearchState> {
     _debounceTimer?.cancel();
 
     final trimmed = val.trim();
-    if (trimmed.length < 2) {
-      state = state.copyWith(suggestions: [], isFetchingSuggestions: false);
+    if (trimmed.isEmpty) {
+      state = state.copyWith(
+        suggestions: [],
+        results: [],
+        total: 0,
+        isFetchingSuggestions: false,
+      );
       return;
     }
 
     state = state.copyWith(isFetchingSuggestions: true);
-    _debounceTimer = Timer(const Duration(milliseconds: 320), () async {
-      final suggestions = await _api.getSuggestions(trimmed);
+
+    _debounceTimer = Timer(const Duration(milliseconds: 220), () async {
+      final products = await _ensureProductsLoaded();
+
+      // Real-time client matching
+      final realTimeResults = SearchMatchingEngine.filterAndSort(
+        products: products,
+        query: trimmed,
+        filters: state.filters,
+      );
+
+      final suggestions = SearchMatchingEngine.generateSuggestions(
+        products,
+        trimmed,
+        limit: 8,
+      );
+
       if (state.query.trim() == trimmed) {
         state = state.copyWith(
+          results: realTimeResults,
+          total: realTimeResults.length,
           suggestions: suggestions,
           isFetchingSuggestions: false,
+          page: 1,
+          hasMore: false,
         );
       }
     });
@@ -169,27 +220,44 @@ class SearchNotifier extends Notifier<SearchState> {
       state = state.copyWith(recentSearches: recent);
     }
 
+    final products = await _ensureProductsLoaded();
+
+    // 1. Compute instant client search from database products
+    final localMatches = SearchMatchingEngine.filterAndSort(
+      products: products,
+      query: effectiveQuery,
+      filters: state.filters,
+    );
+
+    state = state.copyWith(
+      results: localMatches,
+      total: localMatches.length,
+      page: 1,
+      totalPages: 1,
+      hasMore: false,
+      isLoading: false,
+    );
+
+    // 2. Asynchronously try API search endpoint if server is available
     try {
-      final resultPage = await _api.search(
+      final apiResult = await _api.search(
         query: effectiveQuery,
         filters: state.filters,
         page: 1,
         limit: 20,
       );
 
-      state = state.copyWith(
-        results: resultPage.products,
-        total: resultPage.total,
-        page: resultPage.page,
-        totalPages: resultPage.totalPages,
-        hasMore: resultPage.hasMore,
-        isLoading: false,
-      );
-    } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        errorMessage: 'Unable to connect to search service. Please check your network.',
-      );
+      if (apiResult.products.isNotEmpty) {
+        state = state.copyWith(
+          results: apiResult.products,
+          total: apiResult.total,
+          page: apiResult.page,
+          totalPages: apiResult.totalPages,
+          hasMore: apiResult.hasMore,
+        );
+      }
+    } catch (_) {
+      // Fallback already populated with localMatches, so user seamlessly gets results
     }
   }
 
@@ -262,6 +330,8 @@ class SearchNotifier extends Notifier<SearchState> {
   }
 
   Future<void> refresh() async {
+    _allProducts.clear();
+    await _ensureProductsLoaded();
     await submitSearch();
   }
 }

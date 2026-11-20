@@ -33,14 +33,15 @@ class SearchApiService {
     int page = 1,
     int limit = 20,
   }) async {
-    try {
-      final queryParams = filters.toQueryParams();
-      if (query.trim().isNotEmpty) {
-        queryParams['q'] = query.trim();
-      }
-      queryParams['page'] = page;
-      queryParams['limit'] = limit;
+    final queryParams = filters.toQueryParams();
+    if (query.trim().isNotEmpty) {
+      queryParams['q'] = query.trim();
+    }
+    queryParams['page'] = page;
+    queryParams['limit'] = limit;
 
+    // 1. Try specialized search endpoint
+    try {
       final response = await _dio.get(
         ApiEndpoints.search,
         queryParameters: queryParams,
@@ -67,12 +68,49 @@ class SearchApiService {
           hasMore: hasMore,
         );
       }
-
-      return SearchResultPage.empty();
     } catch (e) {
-      debugPrint('SearchApiService.search error: $e');
-      rethrow;
+      debugPrint('Search endpoint failed, attempting fallback query to products: $e');
     }
+
+    // 2. Fallback to /api/product with search query params
+    try {
+      final response = await _dio.get(
+        ApiEndpoints.products,
+        queryParameters: queryParams,
+      );
+
+      final data = response.data;
+      List<dynamic> rawList = [];
+      if (data is List) {
+        rawList = data;
+      } else if (data is Map<String, dynamic>) {
+        if (data['products'] is List) {
+          rawList = data['products'] as List<dynamic>;
+        } else if (data['data'] is List) {
+          rawList = data['data'] as List<dynamic>;
+        }
+      }
+
+      if (rawList.isNotEmpty) {
+        final products = rawList
+            .whereType<Map<String, dynamic>>()
+            .map((item) => Product.fromJson(item))
+            .toList();
+
+        return SearchResultPage(
+          products: products,
+          total: products.length,
+          page: page,
+          limit: limit,
+          totalPages: 1,
+          hasMore: false,
+        );
+      }
+    } catch (fallbackError) {
+      debugPrint('Fallback search query also failed: $fallbackError');
+    }
+
+    return SearchResultPage.empty();
   }
 
   Future<List<SearchSuggestion>> getSuggestions(String query, {int limit = 8}) async {
@@ -115,11 +153,47 @@ class SearchApiService {
       if (data is Map<String, dynamic> && data['filters'] is Map<String, dynamic>) {
         return SearchFilterOptions.fromJson(data['filters'] as Map<String, dynamic>);
       }
-      return const SearchFilterOptions();
     } catch (e) {
-      debugPrint('SearchApiService.getFilterOptions error: $e');
-      return const SearchFilterOptions();
+      debugPrint('SearchApiService.getFilterOptions fallback: $e');
     }
+
+    return const SearchFilterOptions(
+      categories: [
+        'Vehicles',
+        'Property',
+        'Phones & Tablets',
+        'Electronics',
+        'Home, Furniture & Appliances',
+        'Fruits',
+      ],
+      brands: [
+        'Toyota',
+        'Apple',
+        'Samsung',
+        'Sony',
+        'Hisense',
+        'Oraimo',
+        'Anker',
+        'Habesha Craft',
+      ],
+      locations: [
+        'Addis Ababa',
+        'Bole',
+        'Kazanchis',
+        'Ayat',
+        'CMC',
+        'Arba Minch',
+      ],
+      minPrice: 0,
+      maxPrice: 10000000,
+      conditions: [
+        'Brand New',
+        'Brand New Sealed',
+        'Used (Like New)',
+        'Foreign Used (Clean)',
+        'Refurbished',
+      ],
+    );
   }
 
   // --- Search History ---

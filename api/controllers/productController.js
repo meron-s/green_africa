@@ -576,7 +576,23 @@ const deleteProduct = asyncHandler(async (req, res) => {
 });
 
 const getaProduct = asyncHandler(async (req, res) => {
-  const product = await productRepository.findById(req.params.id);
+  const { id } = req.params;
+  if (id === "search") {
+    return searchProducts(req, res);
+  }
+  if (id === "suggestions") {
+    return searchSuggestions(req, res);
+  }
+  if (id === "filters") {
+    return getSearchFilters(req, res);
+  }
+
+  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (!uuidRegex.test(id)) {
+    return res.status(404).json({ message: "Invalid product ID format" });
+  }
+
+  const product = await productRepository.findById(id);
   if (!product) return res.status(404).json({ message: "Product not found" });
   res.json(product);
 });
@@ -593,6 +609,12 @@ const buildProductFilters = (query = {}, fallbackApproval = null) => {
 };
 
 const getAllProduct = asyncHandler(async (req, res) => {
+  // If search query is provided to /api/product, delegate to searchProducts
+  if (req.query.q || req.query.search || req.query.keyword) {
+    req.query.q = req.query.q || req.query.search || req.query.keyword;
+    return searchProducts(req, res);
+  }
+
   const page = Number(req.query.page || 1);
   const limit = Number(req.query.limit || 0);
   const products = await productRepository.findAll({

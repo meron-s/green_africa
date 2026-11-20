@@ -287,6 +287,8 @@ class Product {
       };
 
   String get title => name;
+  String get brand => attributes['brand']?.toString().trim() ?? '';
+  String get effectiveBrand => attributes['brand']?.toString().trim() ?? '';
   List<String> get images => galleryImages.isNotEmpty ? galleryImages : (image.isNotEmpty ? [image] : []);
   String get status => rawStatus ?? (isAvailable ? 'active' : 'inactive');
   int get quantity => stockCount;

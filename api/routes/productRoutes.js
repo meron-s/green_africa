@@ -48,9 +48,11 @@ router.get("/search", searchProducts);
 
 // Protected Admin endpoints for centralized product management
 router.post("/", authMiddleware, isAdmin, createProduct);
-router.put("/:id", authMiddleware, isAdmin, updateProduct);
-router.delete("/:id", authMiddleware, isAdmin, deleteProduct);
+router.put("/:id([0-9a-fA-F-]{36})", authMiddleware, isAdmin, updateProduct);
+router.delete("/:id([0-9a-fA-F-]{36})", authMiddleware, isAdmin, deleteProduct);
 
+// Explicit UUID regex pattern to avoid collisions with named subpaths
+router.get("/:id([0-9a-fA-F-]{36})", cacheMiddleware(300), getaProduct);
 router.get("/:id", cacheMiddleware(300), getaProduct);
 router.put("/wishlist", authMiddleware, addToWishlist);
 router.put("/rating", authMiddleware, rating);
