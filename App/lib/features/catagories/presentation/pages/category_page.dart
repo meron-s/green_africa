@@ -529,13 +529,14 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
           // Notification Bell
           GestureDetector(
             onTap: () {
+              final l10n = AppLocalizations.of(context);
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('No new notifications'),
-                  duration: Duration(seconds: 1),
+                SnackBar(
+                  content: Text(l10n?.noNewNotifications ?? 'No new notifications'),
+                  duration: const Duration(seconds: 1),
                   behavior: SnackBarBehavior.floating,
-                  backgroundColor: Color(0xFF176B3A),
-                  margin: EdgeInsets.all(20),
+                  backgroundColor: const Color(0xFF176B3A),
+                  margin: const EdgeInsets.all(20),
                 ),
               );
             },
@@ -616,7 +617,8 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
                     color: const Color(0xFF111827),
                   ),
                   decoration: InputDecoration(
-                    hintText: 'Search products, brands or categories...',
+                    hintText: AppLocalizations.of(context)?.searchProductsCategoriesHint ??
+                        'Search products, brands or categories...',
                     hintStyle: GoogleFonts.plusJakartaSans(
                       color: const Color(0xFF9CA3AF),
                       fontSize: 13.5,
@@ -743,7 +745,7 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'See All',
+                      AppLocalizations.of(context)?.seeAll ?? 'See All',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
@@ -934,7 +936,7 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'See All',
+                      AppLocalizations.of(context)?.seeAll ?? 'See All',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
@@ -996,7 +998,9 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
                     ],
                   ),
                   child: Text(
-                    isAll ? 'All' : context.trCategory(chipTitle),
+                    isAll
+                        ? (AppLocalizations.of(context)?.all ?? 'All')
+                        : context.trCategory(chipTitle),
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 12,
                       fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
@@ -1016,6 +1020,8 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
   // 4. PRODUCT INFORMATION BAR & SORTING
   // ═══════════════════════════════════════════════════════════
   Widget _buildProductInfoBar(int totalCount, String activeFilter) {
+    final l10n = AppLocalizations.of(context);
+    final localizedFilter = context.trCategory(activeFilter);
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 10),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -1050,7 +1056,7 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
-                    '$totalCount Products Available',
+                    l10n?.nProductsAvailable(totalCount) ?? '$totalCount Products Available',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w800,
@@ -1089,7 +1095,7 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'Sort: $activeFilter',
+                    l10n?.sortPrefix(localizedFilter) ?? 'Sort: $localizedFilter',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
@@ -1117,7 +1123,7 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
                         const SizedBox(width: 16),
                       const SizedBox(width: 6),
                       Text(
-                        opt,
+                        context.trCategory(opt),
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 13,
                           fontWeight: activeFilter == opt ? FontWeight.w800 : FontWeight.w600,
@@ -1164,7 +1170,7 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
             child: Padding(
               padding: const EdgeInsets.all(24),
               child: Text(
-                'Error loading products: $e',
+                '${AppLocalizations.of(context)?.errorLoadingProducts ?? 'Error loading products'}: $e',
                 style: const TextStyle(color: Colors.grey),
                 textAlign: TextAlign.center,
               ),
@@ -1239,8 +1245,11 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
                       const SizedBox(height: 16),
                       Text(
                         searchQuery.isNotEmpty
-                            ? 'No products match your search'
-                            : 'No products found in $activeCategoryTitle',
+                            ? (AppLocalizations.of(context)?.noProductsMatchSearch ??
+                                'No products match your search')
+                            : (AppLocalizations.of(context)?.noProductsFoundInCategory(
+                                    context.trCategory(activeCategoryTitle)) ??
+                                'No products found in $activeCategoryTitle'),
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -1250,7 +1259,8 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Try choosing another subcategory or filter.',
+                        AppLocalizations.of(context)?.tryAnotherSubcategoryOrFilter ??
+                            'Try choosing another subcategory or filter.',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 12.5,
                           color: const Color(0xFF6B7280),
@@ -1274,7 +1284,7 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
                           ),
                         ),
                         child: Text(
-                          'Reset Filters',
+                          AppLocalizations.of(context)?.resetFilters ?? 'Reset Filters',
                           style: GoogleFonts.plusJakartaSans(
                             fontWeight: FontWeight.w700,
                             fontSize: 13,
@@ -1344,7 +1354,11 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              'Showing ${visibleProducts.length} of ${products.length} • Scroll for more',
+                              AppLocalizations.of(context)?.showingOfScrollMore(
+                                    visibleProducts.length,
+                                    products.length,
+                                  ) ??
+                                  'Showing ${visibleProducts.length} of ${products.length} • Scroll for more',
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,

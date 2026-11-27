@@ -337,7 +337,8 @@ class CartScreen extends ConsumerWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 32),
                     child: Text(
-                      'Explore our farm-fresh agricultural produce and marketplace items.',
+                      l10n?.emptyCartExploreDesc ??
+                          'Explore our farm-fresh agricultural produce and marketplace items.',
                       textAlign: TextAlign.center,
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 14.5,

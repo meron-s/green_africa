@@ -10,6 +10,7 @@ import 'package:ecommerce_app_1/features/auth/presentation/providers/auth_provid
 import 'package:ecommerce_app_1/features/auth/presentation/screens/login_screen.dart';
 import 'package:ecommerce_app_1/features/saved/presentation/providers/wishlist_provider.dart';
 import 'package:ecommerce_app_1/features/home/presentation/widgets/product_detail.dart';
+import 'package:ecommerce_app_1/l10n/app_localizations.dart';
 import '../widgets/product_skeleton.dart';
 
 class FreshHarvestPage extends ConsumerStatefulWidget {
@@ -26,6 +27,7 @@ class _FreshHarvestPageState extends ConsumerState<FreshHarvestPage>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final productsAsync = ref.watch(productsProvider);
     final savedProducts = ref.watch(savedProductsProvider);
 
@@ -39,7 +41,7 @@ class _FreshHarvestPageState extends ConsumerState<FreshHarvestPage>
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          'Fresh Harvest',
+          l10n?.freshHarvest ?? 'Fresh Harvest',
           style: GoogleFonts.plusJakartaSans(
             color: Colors.green.shade900,
             fontWeight: FontWeight.w900,
@@ -63,7 +65,7 @@ class _FreshHarvestPageState extends ConsumerState<FreshHarvestPage>
           ),
           error: (error, stackTrace) => Center(
             child: Text(
-              'Error loading products',
+              l10n?.errorLoadingProducts ?? 'Error loading products',
               style: GoogleFonts.plusJakartaSans(color: Colors.grey),
             ),
           ),
@@ -83,7 +85,7 @@ class _FreshHarvestPageState extends ConsumerState<FreshHarvestPage>
             if (displayProducts.isEmpty) {
               return Center(
                 child: Text(
-                  'No products available',
+                  l10n?.noProductsAvailable ?? 'No products available',
                   style: GoogleFonts.plusJakartaSans(color: Colors.grey),
                 ),
               );
@@ -102,7 +104,7 @@ class _FreshHarvestPageState extends ConsumerState<FreshHarvestPage>
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Filters',
+                        l10n?.filtersLabel ?? 'Filters',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
@@ -141,7 +143,7 @@ class _FreshHarvestPageState extends ConsumerState<FreshHarvestPage>
                       child: Row(
                         children: [
                           Text(
-                            'Sort by: ',
+                            l10n?.sortByPrefix ?? 'Sort by: ',
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
@@ -174,7 +176,7 @@ class _FreshHarvestPageState extends ConsumerState<FreshHarvestPage>
                                   ),
                                   const SizedBox(width: 6),
                                   Text(
-                                    'A-Z',
+                                    l10n?.filterAZ ?? 'A-Z',
                                     style: GoogleFonts.plusJakartaSans(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
@@ -214,7 +216,7 @@ class _FreshHarvestPageState extends ConsumerState<FreshHarvestPage>
                                   ),
                                   const SizedBox(width: 6),
                                   Text(
-                                    'Low-High',
+                                    l10n?.lowHigh ?? 'Low-High',
                                     style: GoogleFonts.plusJakartaSans(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
@@ -254,7 +256,7 @@ class _FreshHarvestPageState extends ConsumerState<FreshHarvestPage>
                                   ),
                                   const SizedBox(width: 6),
                                   Text(
-                                    'High-Low',
+                                    l10n?.highLow ?? 'High-Low',
                                     style: GoogleFonts.plusJakartaSans(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
@@ -470,11 +472,12 @@ class _FreshHarvestPageState extends ConsumerState<FreshHarvestPage>
                                             ScaffoldMessenger.of(
                                               context,
                                             ).showSnackBar(
-                                              const SnackBar(
+                                              SnackBar(
                                                 content: Text(
-                                                  'Chat not available for this item',
+                                                  l10n?.chatNotAvailable ??
+                                                      'Chat not available for this item',
                                                 ),
-                                                duration: Duration(seconds: 2),
+                                                duration: const Duration(seconds: 2),
                                                 behavior:
                                                     SnackBarBehavior.floating,
                                               ),
@@ -522,7 +525,10 @@ class _FreshHarvestPageState extends ConsumerState<FreshHarvestPage>
                                                 context,
                                               ).showSnackBar(
                                                 SnackBar(
-                                                  content: Text('Error: $e'),
+                                                  content: Text(
+                                                    l10n?.errorWithMessage(e.toString()) ??
+                                                        'Error: $e',
+                                                  ),
                                                   backgroundColor:
                                                       Colors.red.shade700,
                                                 ),
@@ -536,7 +542,7 @@ class _FreshHarvestPageState extends ConsumerState<FreshHarvestPage>
                                           color: Colors.white,
                                         ),
                                         label: Text(
-                                          'Chat',
+                                          l10n?.chatLabel ?? 'Chat',
                                           style: GoogleFonts.plusJakartaSans(
                                             fontSize: 11,
                                             fontWeight: FontWeight.w700,

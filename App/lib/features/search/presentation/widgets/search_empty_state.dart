@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:ecommerce_app_1/l10n/app_localizations.dart';
 
 class SearchEmptyState extends StatelessWidget {
   final String query;
@@ -17,6 +18,7 @@ class SearchEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 40),
@@ -38,7 +40,7 @@ class SearchEmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             Text(
-              'No Products Found',
+              l10n?.noProductsFoundTitle ?? 'No Products Found',
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
@@ -48,7 +50,7 @@ class SearchEmptyState extends StatelessWidget {
             const SizedBox(height: 8),
             if (query.isNotEmpty)
               Text(
-                'We couldn\'t find any match for "$query"',
+                l10n?.noMatchForQuery(query) ?? 'We couldn\'t find any match for "$query"',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 13.5,
@@ -57,7 +59,7 @@ class SearchEmptyState extends StatelessWidget {
               )
             else
               Text(
-                'No products match your selected filters',
+                l10n?.noProductsMatchFilters ?? 'No products match your selected filters',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 13.5,
@@ -76,7 +78,7 @@ class SearchEmptyState extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Suggestions:',
+                    l10n?.suggestionsLabel ?? 'Suggestions:',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
@@ -84,10 +86,11 @@ class SearchEmptyState extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  _buildTip('Check the spelling of your keywords'),
-                  _buildTip('Try more general keywords (e.g. "Toyota", "Samsung", "Mango")'),
-                  _buildTip('Search by category, model or specification'),
-                  if (hasActiveFilters) _buildTip('Remove some filters to expand your search'),
+                  _buildTip(l10n?.tipCheckSpelling ?? 'Check the spelling of your keywords'),
+                  _buildTip(l10n?.tipGeneralKeywords ?? 'Try more general keywords (e.g. "Toyota", "Samsung", "Mango")'),
+                  _buildTip(l10n?.tipSearchSpecs ?? 'Search by category, model or specification'),
+                  if (hasActiveFilters)
+                    _buildTip(l10n?.tipRemoveFilters ?? 'Remove some filters to expand your search'),
                 ],
               ),
             ),
@@ -99,7 +102,7 @@ class SearchEmptyState extends StatelessWidget {
                   ElevatedButton.icon(
                     onPressed: onClearFilters,
                     icon: const Icon(Icons.filter_alt_off_rounded, size: 16),
-                    label: const Text('Clear Filters'),
+                    label: Text(l10n?.clearFilters ?? 'Clear Filters'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF176B3A),
                       foregroundColor: Colors.white,
@@ -118,7 +121,7 @@ class SearchEmptyState extends StatelessWidget {
                   OutlinedButton.icon(
                     onPressed: onClearSearch,
                     icon: const Icon(Icons.refresh_rounded, size: 16),
-                    label: const Text('Reset Search'),
+                    label: Text(l10n?.resetSearch ?? 'Reset Search'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: const Color(0xFF374151),
                       side: const BorderSide(color: Color(0xFFD1D5DB)),

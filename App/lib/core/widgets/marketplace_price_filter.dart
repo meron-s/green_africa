@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:ecommerce_app_1/core/constants/app_colors.dart';
 import 'package:ecommerce_app_1/features/home/presentation/providers/price_range_filter_provider.dart';
+import 'package:ecommerce_app_1/l10n/app_localizations.dart';
 
 /// Chip beside marketplace search — opens ETB price tier list (live filter).
 class MarketplacePriceFilterChip extends ConsumerWidget {
@@ -22,7 +23,10 @@ class MarketplacePriceFilterChip extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selection = ref.watch(priceRangeFilterProvider);
-    final label = formatPriceRangeChipLabel(selection);
+    final l10n = AppLocalizations.of(context);
+    final label = selection.isActive
+        ? (selection.bucket?.shortLabel ?? (l10n?.priceLabel ?? 'Price'))
+        : (l10n?.priceLabel ?? formatPriceRangeChipLabel(selection));
     final highlighted = selection.isActive;
 
     return Material(
@@ -45,7 +49,7 @@ class MarketplacePriceFilterChip extends ConsumerWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
+              const Icon(
                 Icons.payments_outlined,
                 size: 18,
                 color: AppColors.primaryGreen,
@@ -77,9 +81,32 @@ class MarketplacePriceFilterChip extends ConsumerWidget {
 class _PriceBucketSheet extends ConsumerWidget {
   const _PriceBucketSheet();
 
+  String _localizedBucketLabel(
+    AppLocalizations? l10n,
+    MarketplacePriceBucket bucket,
+  ) {
+    switch (bucket.id) {
+      case '0-500':
+        return l10n?.priceBucket0To500 ?? bucket.label;
+      case '500-1000':
+        return l10n?.priceBucket500To1K ?? bucket.label;
+      case '1000-5000':
+        return l10n?.priceBucket1KTo5K ?? bucket.label;
+      case '5000-10000':
+        return l10n?.priceBucket5KTo10K ?? bucket.label;
+      case '10000-50000':
+        return l10n?.priceBucket10KTo50K ?? bucket.label;
+      case '50000-plus':
+        return l10n?.priceBucket50KPlus ?? bucket.label;
+      default:
+        return bucket.label;
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selection = ref.watch(priceRangeFilterProvider);
+    final l10n = AppLocalizations.of(context);
 
     return Padding(
       padding: EdgeInsets.only(
@@ -115,7 +142,7 @@ class _PriceBucketSheet extends ConsumerWidget {
               ),
             ),
             Text(
-              'Price range',
+              l10n?.priceRange ?? 'Price range',
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 17,
                 fontWeight: FontWeight.w800,
@@ -124,7 +151,8 @@ class _PriceBucketSheet extends ConsumerWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'Choose a range (ETB). Products update instantly.',
+              l10n?.choosePriceRangeDesc ??
+                  'Choose a range (ETB). Products update instantly.',
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
@@ -133,8 +161,8 @@ class _PriceBucketSheet extends ConsumerWidget {
             ),
             const SizedBox(height: 14),
             _BucketTile(
-              label: 'All prices',
-              subtitle: 'No price filter',
+              label: l10n?.allPrices ?? 'All prices',
+              subtitle: l10n?.noPriceFilter ?? 'No price filter',
               isSelected: !selection.isActive,
               onTap: () {
                 HapticFeedback.selectionClick();
@@ -146,7 +174,7 @@ class _PriceBucketSheet extends ConsumerWidget {
               (bucket) => Padding(
                 padding: const EdgeInsets.only(bottom: 6),
                 child: _BucketTile(
-                  label: bucket.label,
+                  label: _localizedBucketLabel(l10n, bucket),
                   isSelected: selection.bucketId == bucket.id,
                   onTap: () {
                     HapticFeedback.selectionClick();
@@ -168,7 +196,7 @@ class _PriceBucketSheet extends ConsumerWidget {
                 ),
               ),
               child: Text(
-                'Done',
+                l10n?.done ?? 'Done',
                 style: GoogleFonts.plusJakartaSans(
                   fontWeight: FontWeight.w700,
                   color: Colors.white,

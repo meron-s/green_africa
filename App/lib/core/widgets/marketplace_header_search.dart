@@ -110,7 +110,7 @@ class _MarketplaceSearchFieldState extends ConsumerState<MarketplaceSearchField>
                           _controller.clear();
                           _pushQuery('');
                         },
-                        tooltip: 'Clear',
+                        tooltip: AppLocalizations.of(context)?.clear ?? 'Clear',
                       )
                     : null,
                 border: InputBorder.none,

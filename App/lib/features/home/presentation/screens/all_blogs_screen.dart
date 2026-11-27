@@ -5,12 +5,14 @@ import 'package:ecommerce_app_1/features/home/data/models/blog_model.dart';
 import 'package:ecommerce_app_1/features/home/presentation/providers/home_providers.dart';
 import 'package:ecommerce_app_1/features/home/presentation/screens/blog_detail_screen.dart';
 import 'package:ecommerce_app_1/core/services/navigation_service.dart';
+import 'package:ecommerce_app_1/l10n/app_localizations.dart';
 
 class AllBlogsScreen extends ConsumerWidget {
   const AllBlogsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final blogsAsync = ref.watch(blogsProvider);
 
     return Scaffold(
@@ -23,7 +25,7 @@ class AllBlogsScreen extends ConsumerWidget {
           child: Icon(Icons.arrow_back_ios_rounded, color: Colors.green.shade700),
         ),
         title: Text(
-          'Ads',
+          l10n?.adsTitle ?? 'Ads',
           style: GoogleFonts.plusJakartaSans(
             color: Colors.green.shade900,
             fontWeight: FontWeight.w900,
@@ -38,7 +40,7 @@ class AllBlogsScreen extends ConsumerWidget {
         ),
         error: (_, __) => Center(
           child: Text(
-            'Error loading ads',
+            l10n?.errorLoadingAds ?? 'Error loading ads',
             style: GoogleFonts.plusJakartaSans(color: Colors.grey.shade600),
           ),
         ),
@@ -46,7 +48,7 @@ class AllBlogsScreen extends ConsumerWidget {
           if (blogs.isEmpty) {
             return Center(
               child: Text(
-                'No ads available',
+                l10n?.noAdsAvailable ?? 'No ads available',
                 style: GoogleFonts.plusJakartaSans(color: Colors.grey.shade600),
               ),
             );

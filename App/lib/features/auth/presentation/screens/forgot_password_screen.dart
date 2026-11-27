@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:ecommerce_app_1/features/auth/presentation/providers/auth_provider.dart';
+import 'package:ecommerce_app_1/l10n/app_localizations.dart';
 
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
   final bool isMerchant;
@@ -64,9 +65,10 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
   // --- Step 1: Request OTP ---
   Future<void> _handleSendOtp() async {
+    final l10n = AppLocalizations.of(context);
     final email = _emailController.text.trim();
     if (email.isEmpty || !email.contains('@')) {
-      setState(() => _errorMessage = 'Please enter a valid email address.');
+      setState(() => _errorMessage = l10n?.enterValidEmail ?? 'Please enter a valid email address.');
       return;
     }
 
@@ -87,7 +89,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Verification code sent to $email'),
+            content: Text(l10n?.verificationCodeSentTo(email) ?? 'Verification code sent to $email'),
             backgroundColor: activeColor,
             behavior: SnackBarBehavior.floating,
           ),
@@ -103,9 +105,10 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
   // --- Step 2: Verify OTP ---
   Future<void> _handleVerifyOtp() async {
+    final l10n = AppLocalizations.of(context);
     final otp = _otpController.text.trim();
     if (otp.length != 6) {
-      setState(() => _errorMessage = 'Please enter the full 6-digit code.');
+      setState(() => _errorMessage = l10n?.enterSixDigitCode ?? 'Please enter the full 6-digit code.');
       return;
     }
 
@@ -127,7 +130,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('Code verified successfully! Set your new password.'),
+            content: Text(l10n?.codeVerifiedSetPassword ?? 'Code verified successfully! Set your new password.'),
             backgroundColor: activeColor,
             behavior: SnackBarBehavior.floating,
           ),
@@ -143,16 +146,17 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
   // --- Step 3: Reset Password ---
   Future<void> _handleResetPassword() async {
+    final l10n = AppLocalizations.of(context);
     final newPass = _newPasswordController.text;
     final confirmPass = _confirmPasswordController.text;
 
     if (newPass.length < 4) {
-      setState(() => _errorMessage = 'Password or PIN must be at least 4 characters/digits.');
+      setState(() => _errorMessage = l10n?.passwordMinLength ?? 'Password or PIN must be at least 4 characters/digits.');
       return;
     }
 
     if (newPass != confirmPass) {
-      setState(() => _errorMessage = 'Passwords do not match. Please re-enter.');
+      setState(() => _errorMessage = l10n?.passwordsDoNotMatch ?? 'Passwords do not match. Please re-enter.');
       return;
     }
 
@@ -205,7 +209,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             ),
             const SizedBox(height: 20),
             Text(
-              'Password Updated!',
+              AppLocalizations.of(context)?.passwordUpdated ?? 'Password Updated!',
               style: GoogleFonts.plusJakartaSans(
                 fontWeight: FontWeight.w800,
                 fontSize: 20,
@@ -214,7 +218,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             ),
             const SizedBox(height: 10),
             Text(
-              'Your password has been reset successfully. You can now log in with your new credentials.',
+              AppLocalizations.of(context)?.passwordUpdatedDesc ??
+                  'Your password has been reset successfully. You can now log in with your new credentials.',
               textAlign: TextAlign.center,
               style: GoogleFonts.plusJakartaSans(
                 color: Colors.grey.shade600,
@@ -237,7 +242,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   elevation: 0,
                 ),
                 child: Text(
-                  'Back to Login',
+                  AppLocalizations.of(context)?.backToLogin ?? 'Back to Login',
                   style: GoogleFonts.plusJakartaSans(
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
@@ -273,7 +278,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           },
         ),
         title: Text(
-          'Account Recovery',
+          AppLocalizations.of(context)?.accountRecovery ?? 'Account Recovery',
           style: GoogleFonts.plusJakartaSans(
             color: Colors.black87,
             fontSize: 16,
@@ -306,7 +311,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      'SECURE VERIFICATION',
+                      (AppLocalizations.of(context)?.secureVerification ?? 'SECURE VERIFICATION').toUpperCase(),
                       style: GoogleFonts.plusJakartaSans(
                         fontWeight: FontWeight.w800,
                         fontSize: 11,
@@ -367,9 +372,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                     text: TextSpan(
                       style: GoogleFonts.plusJakartaSans(fontSize: 14, color: Colors.grey.shade600),
                       children: [
-                        const TextSpan(text: 'Remember your password? '),
+                        TextSpan(text: AppLocalizations.of(context)?.rememberPassword ?? 'Remember your password? '),
                         TextSpan(
-                          text: 'Log In',
+                          text: AppLocalizations.of(context)?.login ?? 'Log In',
                           style: TextStyle(color: activeColor, fontWeight: FontWeight.bold),
                         ),
                       ],
@@ -385,13 +390,14 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   }
 
   Widget _buildStepIndicator() {
+    final l10n = AppLocalizations.of(context);
     return Row(
       children: [
-        _buildStepDot(1, 'Email'),
+        _buildStepDot(1, l10n?.stepEmail ?? 'Email'),
         _buildStepConnector(1),
-        _buildStepDot(2, 'Code (OTP)'),
+        _buildStepDot(2, l10n?.stepCodeOtp ?? 'Code (OTP)'),
         _buildStepConnector(2),
-        _buildStepDot(3, 'New Password'),
+        _buildStepDot(3, l10n?.stepNewPassword ?? 'New Password'),
       ],
     );
   }
@@ -453,11 +459,12 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
   // --- Step 1: Input Email ---
   Widget _buildStep1Email() {
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Forgot Password 🔑',
+          l10n?.forgotPasswordTitle ?? 'Forgot Password 🔑',
           style: GoogleFonts.plusJakartaSans(
             fontSize: 24,
             fontWeight: FontWeight.w900,
@@ -466,7 +473,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         ),
         const SizedBox(height: 8),
         Text(
-          'Enter your registered customer email to receive a 6-digit security code.',
+          l10n?.forgotPasswordDesc ??
+              'Enter your registered customer email to receive a 6-digit security code.',
           style: GoogleFonts.plusJakartaSans(
             color: Colors.grey.shade600,
             fontSize: 14,
@@ -475,7 +483,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         ),
         const SizedBox(height: 28),
         Text(
-          'Email Address',
+          l10n?.email ?? 'Email Address',
           style: GoogleFonts.plusJakartaSans(
             fontWeight: FontWeight.bold,
             fontSize: 13.5,
@@ -528,7 +536,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        'Send 6-Digit Code',
+                        l10n?.sendSixDigitCode ?? 'Send 6-Digit Code',
                         style: GoogleFonts.plusJakartaSans(
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
@@ -547,13 +555,14 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
   // --- Step 2: Input OTP ---
   Widget _buildStep2Otp() {
+    final l10n = AppLocalizations.of(context);
     final email = _emailController.text.trim();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Enter Verification Code 📩',
+          l10n?.enterVerificationCode ?? 'Enter Verification Code 📩',
           style: GoogleFonts.plusJakartaSans(
             fontSize: 24,
             fontWeight: FontWeight.w900,
@@ -565,15 +574,15 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           text: TextSpan(
             style: GoogleFonts.plusJakartaSans(color: Colors.grey.shade600, fontSize: 14, height: 1.5),
             children: [
-              const TextSpan(text: 'We sent a 6-digit verification code to '),
+              TextSpan(text: l10n?.otpSentDetailsBefore ?? 'We sent a 6-digit verification code to '),
               TextSpan(text: email, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.black87)),
-              const TextSpan(text: '. Enter it below:'),
+              TextSpan(text: l10n?.otpSentDetailsAfter ?? '. Enter it below:'),
             ],
           ),
         ),
         const SizedBox(height: 28),
         Text(
-          '6-Digit Security Code',
+          l10n?.sixDigitSecurityCode ?? '6-Digit Security Code',
           style: GoogleFonts.plusJakartaSans(
             fontWeight: FontWeight.bold,
             fontSize: 13.5,
@@ -627,12 +636,12 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 });
               },
               icon: const Icon(Icons.edit_outlined, size: 16),
-              label: const Text('Change Email'),
+              label: Text(l10n?.changeEmail ?? 'Change Email'),
               style: TextButton.styleFrom(foregroundColor: Colors.grey.shade700),
             ),
             _resendCountdown > 0
                 ? Text(
-                    'Resend in ${_resendCountdown}s',
+                    l10n?.resendInSeconds(_resendCountdown) ?? 'Resend in ${_resendCountdown}s',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -642,7 +651,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 : TextButton(
                     onPressed: _isLoading ? null : _handleSendOtp,
                     child: Text(
-                      'Resend Code',
+                      l10n?.resendCode ?? 'Resend Code',
                       style: GoogleFonts.plusJakartaSans(
                         fontWeight: FontWeight.bold,
                         color: activeColor,
@@ -674,7 +683,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        'Verify Code',
+                        l10n?.verifyCode ?? 'Verify Code',
                         style: GoogleFonts.plusJakartaSans(
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
@@ -693,11 +702,12 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
   // --- Step 3: Input New Password ---
   Widget _buildStep3NewPassword() {
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Create New Password 🔒',
+          l10n?.createNewPassword ?? 'Create New Password 🔒',
           style: GoogleFonts.plusJakartaSans(
             fontSize: 24,
             fontWeight: FontWeight.w900,
@@ -706,7 +716,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         ),
         const SizedBox(height: 8),
         Text(
-          'Please enter your new secure password or PIN. It must be at least 4 characters long.',
+          l10n?.createNewPasswordDesc ??
+              'Please enter your new secure password or PIN. It must be at least 4 characters long.',
           style: GoogleFonts.plusJakartaSans(
             color: Colors.grey.shade600,
             fontSize: 14,
@@ -717,7 +728,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
         // New Password field
         Text(
-          'New Password / PIN',
+          l10n?.newPasswordPin ?? 'New Password / PIN',
           style: GoogleFonts.plusJakartaSans(
             fontWeight: FontWeight.bold,
             fontSize: 13.5,
@@ -730,7 +741,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           obscureText: _obscurePassword,
           style: GoogleFonts.plusJakartaSans(fontSize: 15),
           decoration: InputDecoration(
-            hintText: 'Enter new password',
+            hintText: l10n?.enterNewPassword ?? 'Enter new password',
             hintStyle: TextStyle(color: Colors.grey.shade400),
             prefixIcon: Icon(Icons.lock_outline_rounded, color: activeColor),
             suffixIcon: IconButton(
@@ -760,7 +771,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
         // Confirm Password field
         Text(
-          'Confirm New Password',
+          l10n?.confirmNewPassword ?? 'Confirm New Password',
           style: GoogleFonts.plusJakartaSans(
             fontWeight: FontWeight.bold,
             fontSize: 13.5,
@@ -773,7 +784,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           obscureText: _obscureConfirmPassword,
           style: GoogleFonts.plusJakartaSans(fontSize: 15),
           decoration: InputDecoration(
-            hintText: 'Re-enter new password',
+            hintText: l10n?.reEnterNewPassword ?? 'Re-enter new password',
             hintStyle: TextStyle(color: Colors.grey.shade400),
             prefixIcon: Icon(Icons.lock_reset_rounded, color: activeColor),
             suffixIcon: IconButton(
@@ -818,7 +829,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                     child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
                   )
                 : Text(
-                    'Set New Password',
+                    l10n?.resetPassword ?? 'Set New Password',
                     style: GoogleFonts.plusJakartaSans(
                       fontWeight: FontWeight.bold,
                       color: Colors.white,

@@ -222,6 +222,7 @@ class _ErrorBoundaryState extends State<ErrorBoundary> {
   @override
   Widget build(BuildContext context) {
     if (_hasError) {
+      final l10n = AppLocalizations.of(context);
       return Scaffold(
         body: Center(
           child: Column(
@@ -229,7 +230,7 @@ class _ErrorBoundaryState extends State<ErrorBoundary> {
             children: [
               const Icon(Icons.error_outline, size: 80, color: Colors.red),
               const SizedBox(height: 16),
-              Text('Something went wrong'),
+              Text(l10n?.somethingWentWrong ?? 'Something went wrong'),
               const SizedBox(height: 8),
               Text(_errorMessage, textAlign: TextAlign.center),
               const SizedBox(height: 24),
@@ -241,7 +242,7 @@ class _ErrorBoundaryState extends State<ErrorBoundary> {
                     _scheduled = false;
                   });
                 },
-                child: const Text('Retry'),
+                child: Text(l10n?.retry ?? 'Retry'),
               ),
             ],
           ),

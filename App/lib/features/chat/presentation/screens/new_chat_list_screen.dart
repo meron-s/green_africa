@@ -8,6 +8,7 @@ import 'package:ecommerce_app_1/features/chat/presentation/screens/product_threa
 import 'package:ecommerce_app_1/features/chat/presentation/widgets/messages_header_decorations.dart';
 import 'package:ecommerce_app_1/features/home/presentation/providers/bottom_nav_visibility_provider.dart';
 import 'package:ecommerce_app_1/features/home/presentation/providers/home_providers.dart';
+import 'package:ecommerce_app_1/l10n/app_localizations.dart';
 
 class NewChatListScreen extends ConsumerWidget {
   const NewChatListScreen({super.key});
@@ -62,7 +63,7 @@ class NewChatListScreen extends ConsumerWidget {
                       // Centered Title
                       Center(
                         child: Text(
-                          "Messages",
+                          AppLocalizations.of(context)?.messages ?? "Messages",
                           style: GoogleFonts.plusJakartaSans(
                             fontWeight: FontWeight.w800,
                             fontSize: 24,
@@ -163,7 +164,7 @@ class NewChatListScreen extends ConsumerWidget {
                             ),
                             const SizedBox(height: 16),
                             Text(
-                              "Unable to load messages",
+                              AppLocalizations.of(context)?.unableToLoadMessages ?? "Unable to load messages",
                               style: GoogleFonts.plusJakartaSans(
                                 fontWeight: FontWeight.w700,
                                 fontSize: 17,
@@ -172,7 +173,7 @@ class NewChatListScreen extends ConsumerWidget {
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              "Please check your network connection and try again.",
+                              AppLocalizations.of(context)?.checkNetworkTryAgain ?? "Please check your network connection and try again.",
                               textAlign: TextAlign.center,
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 13.5,
@@ -183,7 +184,7 @@ class NewChatListScreen extends ConsumerWidget {
                             ElevatedButton.icon(
                               onPressed: () => ref.read(chatContactsProvider.notifier).refresh(),
                               icon: const Icon(Icons.refresh_rounded, size: 18),
-                              label: const Text("Retry"),
+                              label: Text(AppLocalizations.of(context)?.retry ?? "Retry"),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: primaryGreen,
                                 foregroundColor: Colors.white,
@@ -225,7 +226,7 @@ class NewChatListScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 28),
             Text(
-              "No Conversations Yet",
+              AppLocalizations.of(context)?.noConversationsYet ?? "No Conversations Yet",
               textAlign: TextAlign.center,
               style: GoogleFonts.plusJakartaSans(
                 fontWeight: FontWeight.w800,
@@ -236,7 +237,8 @@ class NewChatListScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              "Browse verified agricultural suppliers and start a conversation from any product page to discuss pricing and orders.",
+              AppLocalizations.of(context)?.noConversationsDesc ??
+                  "Browse verified agricultural suppliers and start a conversation from any product page to discuss pricing and orders.",
               textAlign: TextAlign.center,
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 14,
@@ -280,7 +282,7 @@ class NewChatListScreen extends ConsumerWidget {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          "Explore Marketplace",
+                          AppLocalizations.of(context)?.exploreMarketplace ?? "Explore Marketplace",
                           style: GoogleFonts.plusJakartaSans(
                             color: Colors.white,
                             fontWeight: FontWeight.w700,
@@ -471,7 +473,8 @@ class NewChatListScreen extends ConsumerWidget {
                         Expanded(
                           child: Text(
                             contact.lastMessageText ??
-                                "${contact.threadCount} products discussed",
+                                (AppLocalizations.of(context)?.nProductsDiscussed(contact.threadCount) ??
+                                    "${contact.threadCount} products discussed"),
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 13,
                               color: hasUnread

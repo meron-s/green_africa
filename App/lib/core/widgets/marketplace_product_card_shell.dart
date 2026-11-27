@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:ecommerce_app_1/core/utils/product_grid_metrics.dart';
+import 'package:ecommerce_app_1/core/localization/category_localizer.dart';
 
 /// Soft grey category label (no location icon) for marketplace product cards.
 class MarketplaceProductCategoryTag extends StatelessWidget {
@@ -21,7 +22,8 @@ class MarketplaceProductCategoryTag extends StatelessWidget {
       expand;
       return true;
     }());
-    final label = category.trim().isEmpty ? 'General' : category.trim();
+    final rawLabel = category.trim().isEmpty ? 'General' : category.trim();
+    final label = context.trCategory(rawLabel);
     final textStyle = GoogleFonts.plusJakartaSans(
       fontSize: 10,
       fontWeight: FontWeight.w600,

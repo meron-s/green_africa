@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:ecommerce_app_1/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_app_1/core/services/token_service.dart';
+import 'package:ecommerce_app_1/l10n/app_localizations.dart';
 
 class ChangePinScreen extends ConsumerStatefulWidget {
   const ChangePinScreen({super.key});
@@ -97,7 +98,10 @@ class _ChangePinScreenState extends ConsumerState<ChangePinScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Verification code sent to $_userEmail'),
+            content: Text(
+              AppLocalizations.of(context)?.verificationCodeSentTo(_userEmail) ??
+                  'Verification code sent to $_userEmail',
+            ),
             backgroundColor: activeColor,
             behavior: SnackBarBehavior.floating,
           ),
@@ -112,27 +116,28 @@ class _ChangePinScreenState extends ConsumerState<ChangePinScreen> {
   }
 
   Future<void> _submitChangePin() async {
+    final l10n = AppLocalizations.of(context);
     final otp = _otpController.text.trim();
     final newPin = _newPinController.text.trim();
     final confirmPin = _confirmPinController.text.trim();
 
     if (!_otpSent) {
-      setState(() => _errorMessage = 'Please request a verification code first.');
+      setState(() => _errorMessage = l10n?.requestCodeFirst ?? 'Please request a verification code first.');
       return;
     }
 
     if (otp.length != 6) {
-      setState(() => _errorMessage = 'Please enter the 6-digit verification code.');
+      setState(() => _errorMessage = l10n?.enterSixDigitCode ?? 'Please enter the 6-digit verification code.');
       return;
     }
 
     if (newPin.length < 4) {
-      setState(() => _errorMessage = 'PIN / Password must be at least 4 digits or characters.');
+      setState(() => _errorMessage = l10n?.pinMinLength ?? 'PIN / Password must be at least 4 digits or characters.');
       return;
     }
 
     if (newPin != confirmPin) {
-      setState(() => _errorMessage = 'New PINs do not match. Please re-enter.');
+      setState(() => _errorMessage = l10n?.pinsDoNotMatch ?? 'New PINs do not match. Please re-enter.');
       return;
     }
 
@@ -180,7 +185,7 @@ class _ChangePinScreenState extends ConsumerState<ChangePinScreen> {
             ),
             const SizedBox(height: 20),
             Text(
-              'Security PIN Updated!',
+              AppLocalizations.of(context)?.securityPinUpdated ?? 'Security PIN Updated!',
               style: GoogleFonts.plusJakartaSans(
                 fontWeight: FontWeight.w800,
                 fontSize: 20,
@@ -189,7 +194,8 @@ class _ChangePinScreenState extends ConsumerState<ChangePinScreen> {
             ),
             const SizedBox(height: 10),
             Text(
-              'Your security PIN / Password has been updated successfully via Brevo verification.',
+              AppLocalizations.of(context)?.securityPinUpdatedDesc ??
+                  'Your security PIN / Password has been updated successfully via Brevo verification.',
               textAlign: TextAlign.center,
               style: GoogleFonts.plusJakartaSans(
                 color: Colors.grey.shade600,
@@ -212,7 +218,7 @@ class _ChangePinScreenState extends ConsumerState<ChangePinScreen> {
                   elevation: 0,
                 ),
                 child: Text(
-                  'Done',
+                  AppLocalizations.of(context)?.done ?? 'Done',
                   style: GoogleFonts.plusJakartaSans(
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
@@ -229,6 +235,7 @@ class _ChangePinScreenState extends ConsumerState<ChangePinScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -239,7 +246,7 @@ class _ChangePinScreenState extends ConsumerState<ChangePinScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          'Change PIN & Password',
+          l10n?.changePinPassword ?? 'Change PIN & Password',
           style: GoogleFonts.plusJakartaSans(
             color: Colors.black87,
             fontSize: 17,
@@ -279,7 +286,7 @@ class _ChangePinScreenState extends ConsumerState<ChangePinScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Customer Account Security',
+                            l10n?.customerAccountSecurity ?? 'Customer Account Security',
                             style: GoogleFonts.plusJakartaSans(
                               fontWeight: FontWeight.bold,
                               fontSize: 14,
@@ -288,7 +295,9 @@ class _ChangePinScreenState extends ConsumerState<ChangePinScreen> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            _userEmail.isNotEmpty ? 'Account: $_userEmail' : 'Secure OTP verification via Brevo',
+                            _userEmail.isNotEmpty
+                                ? (l10n?.accountLabel(_userEmail) ?? 'Account: $_userEmail')
+                                : (l10n?.secureOtpViaBrevo ?? 'Secure OTP verification via Brevo'),
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 12.5,
                               color: Colors.grey.shade600,
@@ -304,7 +313,7 @@ class _ChangePinScreenState extends ConsumerState<ChangePinScreen> {
 
               // Step 1: Send OTP
               Text(
-                '1. Verification Code (Brevo OTP)',
+                l10n?.stepVerificationCode ?? '1. Verification Code (Brevo OTP)',
                 style: GoogleFonts.plusJakartaSans(
                   fontWeight: FontWeight.bold,
                   fontSize: 14,
@@ -366,7 +375,11 @@ class _ChangePinScreenState extends ConsumerState<ChangePinScreen> {
                               child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
                             )
                           : Text(
-                              _resendCountdown > 0 ? '${_resendCountdown}s' : (_otpSent ? 'Resend' : 'Send Code'),
+                              _resendCountdown > 0
+                                  ? '${_resendCountdown}s'
+                                  : (_otpSent
+                                      ? (l10n?.resend ?? 'Resend')
+                                      : (l10n?.sendCode ?? 'Send Code')),
                               style: GoogleFonts.plusJakartaSans(
                                 fontWeight: FontWeight.bold,
                                 color: Colors.white,
@@ -380,7 +393,8 @@ class _ChangePinScreenState extends ConsumerState<ChangePinScreen> {
               if (_otpSent) ...[
                 const SizedBox(height: 6),
                 Text(
-                  'A 6-digit code has been sent to your email. Check your inbox or spam folder.',
+                  l10n?.otpSentCheckInbox ??
+                      'A 6-digit code has been sent to your email. Check your inbox or spam folder.',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 12,
                     color: Colors.grey.shade600,
@@ -391,7 +405,7 @@ class _ChangePinScreenState extends ConsumerState<ChangePinScreen> {
 
               // Step 2: New PIN / Password
               Text(
-                '2. New PIN / Password',
+                l10n?.stepNewPinPassword ?? '2. New PIN / Password',
                 style: GoogleFonts.plusJakartaSans(
                   fontWeight: FontWeight.bold,
                   fontSize: 14,
@@ -404,7 +418,7 @@ class _ChangePinScreenState extends ConsumerState<ChangePinScreen> {
                 obscureText: _obscureNew,
                 style: GoogleFonts.plusJakartaSans(fontSize: 15),
                 decoration: InputDecoration(
-                  hintText: 'Enter new PIN or password (min 4 chars)',
+                  hintText: l10n?.enterNewPinHint ?? 'Enter new PIN or password (min 4 chars)',
                   hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
                   prefixIcon: Icon(Icons.pin_outlined, color: activeColor),
                   suffixIcon: IconButton(
@@ -434,7 +448,7 @@ class _ChangePinScreenState extends ConsumerState<ChangePinScreen> {
 
               // Step 3: Confirm PIN / Password
               Text(
-                '3. Confirm New PIN / Password',
+                l10n?.stepConfirmNewPinPassword ?? '3. Confirm New PIN / Password',
                 style: GoogleFonts.plusJakartaSans(
                   fontWeight: FontWeight.bold,
                   fontSize: 14,
@@ -447,7 +461,7 @@ class _ChangePinScreenState extends ConsumerState<ChangePinScreen> {
                 obscureText: _obscureConfirm,
                 style: GoogleFonts.plusJakartaSans(fontSize: 15),
                 decoration: InputDecoration(
-                  hintText: 'Re-enter new PIN or password',
+                  hintText: l10n?.reEnterNewPinHint ?? 'Re-enter new PIN or password',
                   hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
                   prefixIcon: Icon(Icons.lock_reset_rounded, color: activeColor),
                   suffixIcon: IconButton(
@@ -523,7 +537,7 @@ class _ChangePinScreenState extends ConsumerState<ChangePinScreen> {
                           child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
                         )
                       : Text(
-                          'Update PIN / Password',
+                          l10n?.updatePinPassword ?? 'Update PIN / Password',
                           style: GoogleFonts.plusJakartaSans(
                             fontWeight: FontWeight.bold,
                             color: Colors.white,

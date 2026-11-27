@@ -307,7 +307,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'No products found in this category',
+                      AppLocalizations.of(context)?.noProductsInCategory ??
+                          'No products found in this category',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
@@ -330,7 +331,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                         ),
                       ),
                       child: Text(
-                        'View All Products',
+                        AppLocalizations.of(context)?.viewAllProducts ??
+                            'View All Products',
                         style: GoogleFonts.plusJakartaSans(
                           color: const Color(0xFF176B3A),
                           fontWeight: FontWeight.w700,
@@ -491,13 +493,14 @@ class _HomePageState extends ConsumerState<HomePage> {
           // Notification Bell Icon
           GestureDetector(
             onTap: () {
+              final l10n = AppLocalizations.of(context);
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('No new notifications'),
-                  duration: Duration(seconds: 1),
+                SnackBar(
+                  content: Text(l10n?.noNewNotifications ?? 'No new notifications'),
+                  duration: const Duration(seconds: 1),
                   behavior: SnackBarBehavior.floating,
-                  backgroundColor: Color(0xFF176B3A),
-                  margin: EdgeInsets.all(20),
+                  backgroundColor: const Color(0xFF176B3A),
+                  margin: const EdgeInsets.all(20),
                 ),
               );
             },
@@ -572,7 +575,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                     color: const Color(0xFF111827),
                   ),
                   decoration: InputDecoration(
-                    hintText: 'Search products, brands or categories...',
+                    hintText: AppLocalizations.of(context)?.searchProductsCategoriesHint ??
+                        'Search products, brands or categories...',
                     hintStyle: GoogleFonts.plusJakartaSans(
                       color: const Color(0xFF9CA3AF),
                       fontSize: 13.5,
@@ -780,7 +784,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                     children: [
                     // Headline: Bold Forest Green (#176B3A), refined typography & line spacing
                     Text(
-                      item.title,
+                      _localizedSlideTitle(context, item),
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: isDesktop ? 22.0 : 18.0,
                         fontWeight: FontWeight.w800,
@@ -805,7 +809,7 @@ class _HomePageState extends ConsumerState<HomePage> {
 
                     // Subtitle: Clean dark-gray (#202B25) typography
                     Text(
-                      item.subtitle,
+                      _localizedSlideSubtitle(context, item),
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: isDesktop ? 12.0 : 11.0,
                         fontWeight: FontWeight.w700,
@@ -907,7 +911,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    'Harvest Categories',
+                    AppLocalizations.of(context)?.harvestCategories ?? 'Harvest Categories',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
@@ -921,7 +925,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 child: Row(
                   children: [
                     Text(
-                      'See All',
+                      AppLocalizations.of(context)?.seeAll ?? 'See All',
                       style: GoogleFonts.plusJakartaSans(
                         color: const Color(0xFF176B3A),
                         fontWeight: FontWeight.w700,
@@ -996,7 +1000,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 4),
                             child: Text(
-                              cat.title,
+                              context.trCategory(cat.title),
                               textAlign: TextAlign.center,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
@@ -1059,7 +1063,7 @@ class _HomePageState extends ConsumerState<HomePage> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Popular Products',
+                  AppLocalizations.of(context)?.popularProducts ?? 'Popular Products',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.plusJakartaSans(
@@ -1263,13 +1267,14 @@ class _HomePageState extends ConsumerState<HomePage> {
                       GestureDetector(
                         onTap: () {
                           ref.read(cartProvider.notifier).addToCart(product, 1);
+                          final l10n = AppLocalizations.of(context);
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Added to cart'),
-                              duration: Duration(seconds: 1),
-                              backgroundColor: Color(0xFF176B3A),
+                            SnackBar(
+                              content: Text(l10n?.addedToCart ?? 'Added to cart'),
+                              duration: const Duration(seconds: 1),
+                              backgroundColor: const Color(0xFF176B3A),
                               behavior: SnackBarBehavior.floating,
-                              margin: EdgeInsets.all(20),
+                              margin: const EdgeInsets.all(20),
                             ),
                           );
                         },
@@ -1322,7 +1327,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(
-                    'More to Explore',
+                    AppLocalizations.of(context)?.moreToExplore ?? 'More to Explore',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.plusJakartaSans(
@@ -1343,7 +1348,7 @@ class _HomePageState extends ConsumerState<HomePage> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'See All',
+                  AppLocalizations.of(context)?.seeAll ?? 'See All',
                   style: GoogleFonts.plusJakartaSans(
                     color: const Color(0xFF176B3A),
                     fontWeight: FontWeight.w700,
@@ -1442,7 +1447,9 @@ class _HomePageState extends ConsumerState<HomePage> {
                     const SizedBox(width: 6),
                   ],
                   Text(
-                    catName == 'All' ? 'All' : context.trCategory(catName),
+                    catName == 'All'
+                        ? (AppLocalizations.of(context)?.all ?? 'All')
+                        : context.trCategory(catName),
                     style: GoogleFonts.plusJakartaSans(
                       color: isSelected ? Colors.white : const Color(0xFF374151),
                       fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
@@ -1497,6 +1504,42 @@ class _HomePageState extends ConsumerState<HomePage> {
     if (width >= 900) return 0.74;
     if (width >= 600) return 0.72;
     return 0.70;
+  }
+
+  String _localizedSlideTitle(BuildContext context, _HeroBannerSlideData item) {
+    final l10n = AppLocalizations.of(context);
+    switch (item.position) {
+      case 1:
+        return l10n?.heroSlide1Title ?? item.title;
+      case 2:
+        return l10n?.heroSlide2Title ?? item.title;
+      case 3:
+        return l10n?.heroSlide3Title ?? item.title;
+      case 4:
+        return l10n?.heroSlide4Title ?? item.title;
+      case 5:
+        return l10n?.heroSlide5Title ?? item.title;
+      default:
+        return item.title;
+    }
+  }
+
+  String _localizedSlideSubtitle(BuildContext context, _HeroBannerSlideData item) {
+    final l10n = AppLocalizations.of(context);
+    switch (item.position) {
+      case 1:
+        return l10n?.heroSlide1Subtitle ?? item.subtitle;
+      case 2:
+        return l10n?.heroSlide2Subtitle ?? item.subtitle;
+      case 3:
+        return l10n?.heroSlide3Subtitle ?? item.subtitle;
+      case 4:
+        return l10n?.heroSlide4Subtitle ?? item.subtitle;
+      case 5:
+        return l10n?.heroSlide5Subtitle ?? item.subtitle;
+      default:
+        return item.subtitle;
+    }
   }
 }
 
@@ -1627,7 +1670,7 @@ class _HeroCtaButtonState extends State<_HeroCtaButton> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'Shop Now',
+                AppLocalizations.of(context)?.shopNow ?? 'Shop Now',
                 style: GoogleFonts.plusJakartaSans(
                   color: Colors.white,
                   fontSize: 11.5,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:ecommerce_app_1/features/auth/presentation/providers/auth_provider.dart';
+import 'package:ecommerce_app_1/l10n/app_localizations.dart';
 import 'login_screen.dart';
 
 class VerifyEmailScreen extends ConsumerStatefulWidget {
@@ -24,10 +25,11 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
   }
 
   Future<void> _verify() async {
+    final l10n = AppLocalizations.of(context);
     final otp = _otpController.text.trim();
     if (otp.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter the OTP')),
+        SnackBar(content: Text(l10n?.pleaseEnterOtp ?? 'Please enter the OTP')),
       );
       return;
     }
@@ -39,7 +41,10 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
       data: (_) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Email verified! Please login.'), backgroundColor: Colors.green),
+            SnackBar(
+              content: Text(l10n?.emailVerifiedLogin ?? 'Email verified! Please login.'),
+              backgroundColor: Colors.green,
+            ),
           );
           Navigator.pushAndRemoveUntil(
             context,
@@ -59,6 +64,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final isLoading = ref.watch(authProvider).isLoading;
 
     return Scaffold(
@@ -79,7 +85,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
             children: [
               const SizedBox(height: 40),
               Text(
-                'Verify Email',
+                l10n?.verifyEmail ?? 'Verify Email',
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 28,
                   fontWeight: FontWeight.w900,
@@ -88,7 +94,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
               ),
               const SizedBox(height: 10),
               Text(
-                'Enter the OTP sent to ${widget.email}',
+                l10n?.otpSentTo(widget.email) ?? 'Enter the OTP sent to ${widget.email}',
                 style: GoogleFonts.plusJakartaSans(color: Colors.grey.shade600),
               ),
               const SizedBox(height: 40),
@@ -126,7 +132,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
                   child: isLoading
                       ? const CircularProgressIndicator(color: Colors.white, strokeWidth: 2)
                       : Text(
-                          'VERIFY',
+                          (l10n?.verify ?? 'VERIFY').toUpperCase(),
                           style: GoogleFonts.plusJakartaSans(
                             fontWeight: FontWeight.bold,
                             color: Colors.white,

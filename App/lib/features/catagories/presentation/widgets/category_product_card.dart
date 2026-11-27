@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:ecommerce_app_1/core/localization/category_localizer.dart';
 import 'package:ecommerce_app_1/core/utils/image_helper.dart';
 import 'package:ecommerce_app_1/features/saved/presentation/providers/wishlist_provider.dart';
 import 'package:ecommerce_app_1/features/cart/presentation/providers/cart_provider.dart';
@@ -211,7 +212,9 @@ class CategoryProductCard extends ConsumerWidget {
                                       ),
                                     ),
                                     child: Text(
-                                      product.category.isNotEmpty ? product.category : 'General',
+                                      context.trCategory(
+                                        product.category.isNotEmpty ? product.category : 'General',
+                                      ),
                                       style: GoogleFonts.plusJakartaSans(
                                         fontSize: 10,
                                         fontWeight: FontWeight.w600,
@@ -265,13 +268,14 @@ class CategoryProductCard extends ConsumerWidget {
                                 onTap: () {
                                   HapticFeedback.mediumImpact();
                                   ref.read(cartProvider.notifier).addToCart(product, 1);
+                                  final l10n = AppLocalizations.of(context);
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text('Added to cart'),
-                                      duration: Duration(seconds: 1),
-                                      backgroundColor: Color(0xFF176B3A),
+                                    SnackBar(
+                                      content: Text(l10n?.addedToCart ?? 'Added to cart'),
+                                      duration: const Duration(seconds: 1),
+                                      backgroundColor: const Color(0xFF176B3A),
                                       behavior: SnackBarBehavior.floating,
-                                      margin: EdgeInsets.all(20),
+                                      margin: const EdgeInsets.all(20),
                                     ),
                                   );
                                 },

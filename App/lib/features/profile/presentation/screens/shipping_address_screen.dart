@@ -127,7 +127,7 @@ class _ShippingAddressScreenState extends ConsumerState<ShippingAddressScreen> {
                     _buildReadOnly(l10n.phone, user.mobile),
                     const SizedBox(height: 20),
                   ],
-                  _buildTextField('${l10n.address} *', _addressController, hint: 'Street address, apartment, suite, etc.'),
+                  _buildTextField('${l10n.address} *', _addressController, hint: l10n.addressHint),
                   const SizedBox(height: 20),
                   Row(
                     children: [

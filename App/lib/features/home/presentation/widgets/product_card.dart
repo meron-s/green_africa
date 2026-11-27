@@ -199,13 +199,14 @@ class ProductCard extends ConsumerWidget {
                         GestureDetector(
                           onTap: () {
                             ref.read(cartProvider.notifier).addToCart(product, 1);
+                            final l10n = AppLocalizations.of(context);
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Added to cart'),
-                                duration: Duration(seconds: 1),
-                                backgroundColor: Color(0xFF176B3A),
+                              SnackBar(
+                                content: Text(l10n?.addedToCart ?? 'Added to cart'),
+                                duration: const Duration(seconds: 1),
+                                backgroundColor: const Color(0xFF176B3A),
                                 behavior: SnackBarBehavior.floating,
-                                margin: EdgeInsets.all(20),
+                                margin: const EdgeInsets.all(20),
                               ),
                             );
                           },

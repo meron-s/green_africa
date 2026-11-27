@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:ecommerce_app_1/core/constants/app_colors.dart';
 import 'package:ecommerce_app_1/core/widgets/marketplace_header_search.dart';
 import 'package:ecommerce_app_1/core/widgets/marketplace_price_filter.dart';
+import 'package:ecommerce_app_1/l10n/app_localizations.dart';
 
 /// Scrolls away with content (below logo bar).
 class HomeDiscoverHeadline extends StatelessWidget {
@@ -18,7 +19,8 @@ class HomeDiscoverHeadline extends StatelessWidget {
       color: AppColors.logoHeaderBackground,
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
       child: Text(
-        'What are you looking for?',
+        AppLocalizations.of(context)?.whatAreYouLookingFor ??
+            'What are you looking for?',
         textAlign: TextAlign.center,
         style: GoogleFonts.plusJakartaSans(
           fontSize: 15,

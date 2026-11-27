@@ -152,7 +152,7 @@ class _GuestProfileView extends ConsumerWidget {
 
                     // 2. BRANDING: Title and Tagline
                     Text(
-                      'Green Africa Farm',
+                      AppLocalizations.of(context)?.appName ?? 'Green Africa Farm',
                       textAlign: TextAlign.center,
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: isCompact ? 22 : 25,
@@ -176,7 +176,7 @@ class _GuestProfileView extends ConsumerWidget {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          'Connect • Order • Grow',
+                          AppLocalizations.of(context)?.connectOrderGrow ?? 'Connect • Order • Grow',
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: isCompact ? 12 : 13,
                             fontWeight: FontWeight.w700,

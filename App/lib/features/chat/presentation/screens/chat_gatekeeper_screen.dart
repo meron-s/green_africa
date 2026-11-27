@@ -6,6 +6,7 @@ import 'package:ecommerce_app_1/features/auth/presentation/providers/auth_provid
 import 'package:ecommerce_app_1/features/home/presentation/providers/bottom_nav_visibility_provider.dart';
 import 'package:ecommerce_app_1/features/chat/presentation/providers/new_chat_provider.dart';
 import 'package:ecommerce_app_1/features/chat/presentation/widgets/messages_header_decorations.dart';
+import 'package:ecommerce_app_1/l10n/app_localizations.dart';
 import 'new_chat_list_screen.dart';
 
 class ChatGatekeeperScreen extends ConsumerStatefulWidget {
@@ -115,7 +116,7 @@ class _GuestMessagesView extends ConsumerWidget {
                             padding: const EdgeInsets.only(top: 14, bottom: 24),
                             child: Center(
                               child: Text(
-                                "Messages",
+                                AppLocalizations.of(context)?.messages ?? "Messages",
                                 style: GoogleFonts.plusJakartaSans(
                                   fontWeight: FontWeight.w800,
                                   fontSize: 24,
@@ -142,7 +143,7 @@ class _GuestMessagesView extends ConsumerWidget {
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 24),
                             child: Text(
-                              "Chat with Merchants",
+                              AppLocalizations.of(context)?.chatWithMerchants ?? "Chat with Merchants",
                               textAlign: TextAlign.center,
                               style: GoogleFonts.plusJakartaSans(
                                 fontWeight: FontWeight.w800,
@@ -159,7 +160,8 @@ class _GuestMessagesView extends ConsumerWidget {
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 36),
                             child: Text(
-                              "Sign in to send inquiries, ask questions about agricultural inputs, and negotiate directly with verified suppliers.",
+                              AppLocalizations.of(context)?.chatGatekeeperDesc ??
+                                  "Sign in to send inquiries, ask questions about agricultural inputs, and negotiate directly with verified suppliers.",
                               textAlign: TextAlign.center,
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 14.5,
@@ -221,7 +223,8 @@ class _GuestMessagesView extends ConsumerWidget {
                                         ),
                                         const SizedBox(width: 10),
                                         Text(
-                                          "Login to Start Chatting",
+                                          AppLocalizations.of(context)?.loginToStartChatting ??
+                                              "Login to Start Chatting",
                                           style: GoogleFonts.plusJakartaSans(
                                             color: Colors.white,
                                             fontWeight: FontWeight.w700,

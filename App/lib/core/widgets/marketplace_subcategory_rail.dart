@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:ecommerce_app_1/core/constants/app_colors.dart';
 import 'package:ecommerce_app_1/core/localization/category_localizer.dart';
+import 'package:ecommerce_app_1/l10n/app_localizations.dart';
 
 class MarketplaceSubcategoryRail extends StatelessWidget {
   const MarketplaceSubcategoryRail({
@@ -98,7 +99,9 @@ class MarketplaceSubcategorySection extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(left: 2),
             child: Text(
-              title,
+              title == 'Subcategories'
+                  ? (AppLocalizations.of(context)?.subcategories ?? title)
+                  : title,
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,

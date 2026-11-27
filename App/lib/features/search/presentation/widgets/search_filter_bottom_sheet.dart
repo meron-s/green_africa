@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:ecommerce_app_1/core/localization/category_localizer.dart';
+import 'package:ecommerce_app_1/l10n/app_localizations.dart';
 import '../../data/models/search_models.dart';
 
 class SearchFilterBottomSheet extends StatefulWidget {
@@ -122,6 +124,7 @@ class _SearchFilterBottomSheetState extends State<SearchFilterBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final availableCategories = widget.filterOptions.categories.isNotEmpty
         ? ['All', ...widget.filterOptions.categories]
         : defaultCategories;
@@ -163,7 +166,7 @@ class _SearchFilterBottomSheetState extends State<SearchFilterBottomSheet> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Filter Products',
+                      l10n?.filterProducts ?? 'Filter Products',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
@@ -177,7 +180,7 @@ class _SearchFilterBottomSheetState extends State<SearchFilterBottomSheet> {
                         foregroundColor: const Color(0xFF176B3A),
                       ),
                       child: Text(
-                        'Reset All',
+                        l10n?.resetAll ?? 'Reset All',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w700,
@@ -196,7 +199,7 @@ class _SearchFilterBottomSheetState extends State<SearchFilterBottomSheet> {
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
               children: [
                 // 1. Categories
-                _buildSectionTitle('Category'),
+                _buildSectionTitle(l10n?.categoryLabel ?? 'Category'),
                 const SizedBox(height: 10),
                 Wrap(
                   spacing: 8,
@@ -204,7 +207,7 @@ class _SearchFilterBottomSheetState extends State<SearchFilterBottomSheet> {
                   children: availableCategories.map((cat) {
                     final isSelected = (_selectedCategory ?? 'All').toLowerCase() == cat.toLowerCase();
                     return ChoiceChip(
-                      label: Text(cat),
+                      label: Text(cat == 'All' ? (l10n?.all ?? 'All') : context.trCategory(cat)),
                       selected: isSelected,
                       onSelected: (selected) {
                         setState(() {
@@ -232,14 +235,14 @@ class _SearchFilterBottomSheetState extends State<SearchFilterBottomSheet> {
                 const SizedBox(height: 24),
 
                 // 2. Price Range
-                _buildSectionTitle('Price Range (ETB)'),
+                _buildSectionTitle(l10n?.priceRangeEtb ?? 'Price Range (ETB)'),
                 const SizedBox(height: 10),
                 Row(
                   children: [
                     Expanded(
                       child: _buildPriceInput(
                         controller: _minPriceController,
-                        hint: 'Min Price',
+                        hint: l10n?.minPrice ?? 'Min Price',
                       ),
                     ),
                     const Padding(
@@ -252,7 +255,7 @@ class _SearchFilterBottomSheetState extends State<SearchFilterBottomSheet> {
                     Expanded(
                       child: _buildPriceInput(
                         controller: _maxPriceController,
-                        hint: 'Max Price',
+                        hint: l10n?.maxPrice ?? 'Max Price',
                       ),
                     ),
                   ],
@@ -263,10 +266,10 @@ class _SearchFilterBottomSheetState extends State<SearchFilterBottomSheet> {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    _buildQuickPriceChip('Under 5K', null, 5000),
-                    _buildQuickPriceChip('5K - 50K', 5000, 50000),
-                    _buildQuickPriceChip('50K - 500K', 50000, 500000),
-                    _buildQuickPriceChip('500K+', 500000, null),
+                    _buildQuickPriceChip(l10n?.under5k ?? 'Under 5K', null, 5000),
+                    _buildQuickPriceChip(l10n?.range5kTo50k ?? '5K - 50K', 5000, 50000),
+                    _buildQuickPriceChip(l10n?.range50kTo500k ?? '50K - 500K', 50000, 500000),
+                    _buildQuickPriceChip(l10n?.above500k ?? '500K+', 500000, null),
                   ],
                 ),
 
@@ -274,7 +277,7 @@ class _SearchFilterBottomSheetState extends State<SearchFilterBottomSheet> {
 
                 // 3. Brand
                 if (availableBrands.isNotEmpty) ...[
-                  _buildSectionTitle('Brand'),
+                  _buildSectionTitle(l10n?.specBrand ?? 'Brand'),
                   const SizedBox(height: 10),
                   Wrap(
                     spacing: 8,
@@ -311,7 +314,7 @@ class _SearchFilterBottomSheetState extends State<SearchFilterBottomSheet> {
 
                 // 4. Condition
                 if (availableConditions.isNotEmpty) ...[
-                  _buildSectionTitle('Condition'),
+                  _buildSectionTitle(l10n?.specCondition ?? 'Condition'),
                   const SizedBox(height: 10),
                   Wrap(
                     spacing: 8,
@@ -319,7 +322,7 @@ class _SearchFilterBottomSheetState extends State<SearchFilterBottomSheet> {
                     children: availableConditions.map((cond) {
                       final isSelected = _selectedCondition?.toLowerCase() == cond.toLowerCase();
                       return FilterChip(
-                        label: Text(cond),
+                        label: Text(context.trCategory(cond)),
                         selected: isSelected,
                         onSelected: (selected) {
                           setState(() {
@@ -348,7 +351,7 @@ class _SearchFilterBottomSheetState extends State<SearchFilterBottomSheet> {
 
                 // 5. Location
                 if (availableLocations.isNotEmpty) ...[
-                  _buildSectionTitle('Location'),
+                  _buildSectionTitle(l10n?.specLocation ?? 'Location'),
                   const SizedBox(height: 10),
                   Wrap(
                     spacing: 8,
@@ -394,25 +397,28 @@ class _SearchFilterBottomSheetState extends State<SearchFilterBottomSheet> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'In Stock Only',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFF111827),
+                      Flexible(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n?.inStockOnly ?? 'In Stock Only',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: const Color(0xFF111827),
+                              ),
                             ),
-                          ),
-                          Text(
-                            'Show only products ready for immediate dispatch',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 12,
-                              color: const Color(0xFF6B7280),
+                            Text(
+                              l10n?.inStockOnlyDesc ??
+                                  'Show only products ready for immediate dispatch',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 12,
+                                color: const Color(0xFF6B7280),
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                       Switch.adaptive(
                         value: _inStockOnly,
@@ -449,7 +455,7 @@ class _SearchFilterBottomSheetState extends State<SearchFilterBottomSheet> {
                   ),
                 ),
                 child: Text(
-                  'Apply Filters',
+                  l10n?.applyFilters ?? 'Apply Filters',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,

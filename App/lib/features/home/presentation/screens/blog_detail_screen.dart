@@ -5,6 +5,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:ecommerce_app_1/features/home/data/models/blog_model.dart';
 import 'package:ecommerce_app_1/features/home/presentation/providers/home_providers.dart';
 import 'package:ecommerce_app_1/features/home/presentation/widgets/product_detail.dart';
+import 'package:ecommerce_app_1/l10n/app_localizations.dart';
 
 class BlogDetailScreen extends ConsumerWidget {
   final BlogModel blog;
@@ -67,6 +68,7 @@ class BlogDetailScreen extends ConsumerWidget {
   }
 
   Widget _buildBlogDetail(BuildContext context, AsyncValue<List<BlogModel>> blogsAsync) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: const Color(0xFFF7FAF7),
       appBar: AppBar(
@@ -77,7 +79,7 @@ class BlogDetailScreen extends ConsumerWidget {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          'Ad Details',
+          l10n?.adDetails ?? 'Ad Details',
           style: GoogleFonts.plusJakartaSans(
             color: Colors.green.shade900,
             fontWeight: FontWeight.w900,
@@ -91,8 +93,8 @@ class BlogDetailScreen extends ConsumerWidget {
           children: [
             _buildAdCard(context),
             _buildActionButtons(context),
-            _buildDescription(),
-            _buildGallery(),
+            _buildDescription(context),
+            _buildGallery(context),
             _buildRelatedAds(context, blogsAsync),
             const SizedBox(height: 40),
           ],
@@ -183,6 +185,7 @@ class BlogDetailScreen extends ConsumerWidget {
   }
 
   Widget _buildActionButtons(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
@@ -193,7 +196,7 @@ class BlogDetailScreen extends ConsumerWidget {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(
-                      '${blog.title} added to cart',
+                      l10n?.addedToCartTitle(blog.title) ?? '${blog.title} added to cart',
                       style: GoogleFonts.plusJakartaSans(fontSize: 12),
                     ),
                     duration: const Duration(seconds: 1),
@@ -209,7 +212,7 @@ class BlogDetailScreen extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(vertical: 12),
               ),
               child: Text(
-                'Add to Cart',
+                l10n?.addToCart ?? 'Add to Cart',
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
@@ -265,14 +268,15 @@ class BlogDetailScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildDescription() {
+  Widget _buildDescription(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Description',
+            l10n?.description ?? 'Description',
             style: GoogleFonts.plusJakartaSans(
               fontWeight: FontWeight.w900,
               fontSize: 16,
@@ -307,8 +311,9 @@ class BlogDetailScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildGallery() {
+  Widget _buildGallery(BuildContext context) {
     if (blog.images.length <= 1) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
 
     return Padding(
       padding: const EdgeInsets.all(16),
@@ -316,7 +321,7 @@ class BlogDetailScreen extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Gallery',
+            l10n?.gallery ?? 'Gallery',
             style: GoogleFonts.plusJakartaSans(
               fontWeight: FontWeight.w900,
               fontSize: 16,
@@ -368,7 +373,7 @@ class BlogDetailScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Related Ads',
+                AppLocalizations.of(context)?.relatedAds ?? 'Related Ads',
                 style: GoogleFonts.plusJakartaSans(
                   fontWeight: FontWeight.w900,
                   fontSize: 16,

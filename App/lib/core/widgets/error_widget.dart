@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:ecommerce_app_1/core/utils/error_handler.dart';
+import 'package:ecommerce_app_1/l10n/app_localizations.dart';
 
 class ErrorBox extends StatelessWidget {
   final dynamic error;
@@ -55,7 +56,8 @@ class ErrorBox extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Oops! Something went wrong',
+                  AppLocalizations.of(context)?.somethingWentWrong ??
+                      'Oops! Something went wrong',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
@@ -78,7 +80,7 @@ class ErrorBox extends StatelessWidget {
                     onPressed: onRetry,
                     icon: const Icon(Icons.refresh_rounded, size: 18),
                     label: Text(
-                      'Try Again',
+                      AppLocalizations.of(context)?.tryAgain ?? 'Try Again',
                       style: GoogleFonts.plusJakartaSans(
                         fontWeight: FontWeight.w700,
                       ),

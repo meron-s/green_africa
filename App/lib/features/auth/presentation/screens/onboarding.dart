@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:ecommerce_app_1/core/services/token_service.dart';
 import 'package:ecommerce_app_1/features/home/presentation/pages/home_page.dart';
+import 'package:ecommerce_app_1/l10n/app_localizations.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -51,7 +52,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final bool isLastPage = _currentPage == _onboardingData.length - 1;
+    final l10n = AppLocalizations.of(context);
+    final List<Map<String, String>> slides = [
+      {
+        "title": l10n?.onboarding1Title ?? "Highland\nFreshness",
+        "subtitle": l10n?.onboarding1Subtitle ?? "ETHIOPIAN ORGANICS",
+        "desc": l10n?.onboarding1Desc ??
+            "Directly from the highlands to your kitchen. Fresh, organic, and chemical-free produce.",
+      },
+      {
+        "title": l10n?.onboarding2Title ?? "24h Rapid\nSupply",
+        "subtitle": l10n?.onboarding2Subtitle ?? "FARM TO TABLE",
+        "desc": l10n?.onboarding2Desc ??
+            "Our efficient supply chain ensures your produce arrives within 24 hours of harvest.",
+      },
+    ];
+    final bool isLastPage = _currentPage == slides.length - 1;
     final size = MediaQuery.of(context).size;
     final topPadding = MediaQuery.paddingOf(context).top;
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
@@ -115,7 +131,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ],
                 ),
                 child: Text(
-                  "SKIP",
+                  (l10n?.skip ?? "SKIP").toUpperCase(),
                   style: GoogleFonts.plusJakartaSans(
                     color: primaryGreen,
                     fontWeight: FontWeight.w800,
@@ -142,9 +158,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   _currentPage = index;
                 });
               },
-              itemCount: _onboardingData.length,
+              itemCount: slides.length,
               itemBuilder: (context, index) {
-                final data = _onboardingData[index];
+                final data = slides[index];
 
                 return Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 26.0),
@@ -279,7 +295,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              isLastPage ? "GET STARTED" : "NEXT",
+                              isLastPage
+                                  ? (l10n?.getStarted ?? "GET STARTED").toUpperCase()
+                                  : (l10n?.next ?? "NEXT").toUpperCase(),
                               style: GoogleFonts.plusJakartaSans(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w800,

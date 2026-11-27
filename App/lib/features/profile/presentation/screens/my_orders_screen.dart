@@ -80,7 +80,7 @@ class MyOrdersScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 24),
             Text(
-              'No Orders Yet',
+              l10n.noOrdersYet,
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 22,
                 fontWeight: FontWeight.w900,
@@ -89,7 +89,7 @@ class MyOrdersScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'You haven\'t placed any orders yet. Start shopping to get fresh, organic produce delivered to your door.',
+              l10n.noOrdersDesc,
               textAlign: TextAlign.center,
               style: GoogleFonts.plusJakartaSans(
                 color: Colors.grey.shade600,
@@ -109,7 +109,7 @@ class MyOrdersScreen extends ConsumerWidget {
                   elevation: 0,
                 ),
                 child: Text(
-                  'CONTINUE SHOPPING',
+                  l10n.continueShopping.toUpperCase(),
                   style: GoogleFonts.plusJakartaSans(
                     fontWeight: FontWeight.w800,
                     color: Colors.white,

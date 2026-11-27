@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:ecommerce_app_1/core/constants/app_colors.dart';
+import 'package:ecommerce_app_1/core/localization/category_localizer.dart';
 import 'package:ecommerce_app_1/core/utils/image_helper.dart';
 import 'package:ecommerce_app_1/features/home/data/models/product_model.dart';
 import 'package:ecommerce_app_1/features/home/data/home_repository.dart';
@@ -192,11 +193,12 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     } catch (_) {
       await Clipboard.setData(ClipboardData(text: text));
       if (mounted) {
+        final l10n = AppLocalizations.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Product link copied to clipboard!'),
-            backgroundColor: Color(0xFF176B3A),
-            duration: Duration(seconds: 2),
+          SnackBar(
+            content: Text(l10n?.linkCopied ?? 'Product link copied to clipboard!'),
+            backgroundColor: const Color(0xFF176B3A),
+            duration: const Duration(seconds: 2),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -205,6 +207,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   }
 
   void _handleMessageMerchant(WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
     final isLoggedIn = await TokenService.hasToken();
 
     if (!mounted) return;
@@ -222,7 +225,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
 
       final myUserId = await TokenService.getUserId();
       if (myUserId != null && myUserId == targetMerchantId) {
-        throw Exception('You are managing this product');
+        throw Exception(l10n?.managingThisProduct ?? 'You are managing this product');
       }
 
       final thread = await ref.read(newChatServiceProvider).startProductChat(
@@ -246,7 +249,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text("Could not initiate chat with Marketplace Admin"),
+            content: Text(l10n?.couldNotStartChat ?? 'Could not initiate chat with Marketplace Admin'),
             backgroundColor: Colors.red.shade700,
           ),
         );
@@ -256,7 +259,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       setState(() => _isStartingChat = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text("Error: $e"),
+          content: Text(l10n?.errorWithMessage(e.toString()) ?? 'Error: $e'),
           backgroundColor: Colors.red.shade700,
         ),
       );
@@ -264,7 +267,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   }
 
   void _showLoginRequiredDialog(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -286,7 +289,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             ),
             const SizedBox(height: 20),
             Text(
-              l10n.signIn,
+              l10n?.signIn ?? 'Sign In',
               style: GoogleFonts.plusJakartaSans(
                 fontWeight: FontWeight.w900,
                 fontSize: 22,
@@ -295,7 +298,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             ),
             const SizedBox(height: 10),
             Text(
-              l10n.signInToAccess,
+              l10n?.signInToAccess ??
+                  'Sign in to access your account, orders, and addresses.',
               textAlign: TextAlign.center,
               style: GoogleFonts.plusJakartaSans(
                 color: Colors.grey.shade600,
@@ -319,7 +323,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                   elevation: 0,
                 ),
                 child: Text(
-                  l10n.login.toUpperCase(),
+                  (l10n?.login ?? 'Login').toUpperCase(),
                   style: GoogleFonts.plusJakartaSans(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
@@ -332,7 +336,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             TextButton(
               onPressed: () => Navigator.pop(context),
               child: Text(
-                l10n.cancel,
+                l10n?.cancel ?? 'Cancel',
                 style: GoogleFonts.plusJakartaSans(
                   color: Colors.grey.shade700,
                   fontWeight: FontWeight.bold,
@@ -418,7 +422,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     }
   }
 
-  String _getHighlightTitle() {
+  String _getHighlightTitle(AppLocalizations? l10n) {
     final attrs = _product.attributes;
     switch (_product.categoryType) {
       case ProductCategoryType.vehicle:
@@ -428,14 +432,14 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           return '$year • $transmission';
         }
         if (transmission != null && transmission.isNotEmpty) return transmission;
-        if (year != null && year.isNotEmpty) return '$year Model';
-        return attrs['condition']?.toString() ?? 'Verified Vehicle';
+        if (year != null && year.isNotEmpty) return l10n?.yearModel(year) ?? '$year Model';
+        return attrs['condition']?.toString() ?? (l10n?.verifiedVehicle ?? 'Verified Vehicle');
 
       case ProductCategoryType.property:
-        final propType = attrs['propertyType']?.toString() ?? 'Real Estate';
+        final propType = attrs['propertyType']?.toString() ?? (l10n?.realEstate ?? 'Real Estate');
         final bedrooms = attrs['bedrooms']?.toString();
         if (bedrooms != null && bedrooms.isNotEmpty) {
-          return '$propType • $bedrooms Beds';
+          return '$propType • ${l10n?.bedsCount(bedrooms) ?? '$bedrooms Beds'}';
         }
         return propType;
 
@@ -446,7 +450,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           return '$storage / $ram RAM';
         }
         if (storage != null && storage.isNotEmpty) return storage;
-        return attrs['brand']?.toString() ?? 'Mobile Device';
+        return attrs['brand']?.toString() ?? (l10n?.mobileDevice ?? 'Mobile Device');
 
       case ProductCategoryType.electronics:
         final brand = attrs['brand']?.toString();
@@ -455,14 +459,14 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           return '$brand $model';
         }
         if (brand != null && brand.isNotEmpty) return brand;
-        return 'Electronics & Tech';
+        return l10n?.electronicsTech ?? 'Electronics & Tech';
 
       case ProductCategoryType.furniture:
         final material = attrs['material']?.toString();
         final type = attrs['type']?.toString();
         if (material != null && material.isNotEmpty) return material;
         if (type != null && type.isNotEmpty) return type;
-        return 'Furniture & Living';
+        return l10n?.furnitureLiving ?? 'Furniture & Living';
 
       case ProductCategoryType.fruit:
         final packaging = attrs['packaging']?.toString();
@@ -472,14 +476,14 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         if (_product.unit.isNotEmpty && _product.unit.toLowerCase() != 'kg') {
           return '1 ${_product.unit.toUpperCase()} Pack';
         }
-        return 'Fresh Harvest Pack';
+        return l10n?.freshHarvestPack ?? 'Fresh Harvest Pack';
 
       default:
-        return 'Verified Listing';
+        return l10n?.verifiedListing ?? 'Verified Listing';
     }
   }
 
-  String _getHighlightSubtitle() {
+  String _getHighlightSubtitle(AppLocalizations? l10n) {
     final attrs = _product.attributes;
     switch (_product.categoryType) {
       case ProductCategoryType.vehicle:
@@ -490,22 +494,23 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         }
         if (mileage != null && mileage.isNotEmpty) return mileage;
         if (fuel != null && fuel.isNotEmpty) return fuel;
-        return attrs['condition']?.toString() ?? 'Inspected & Ready';
+        return attrs['condition']?.toString() ?? (l10n?.inspectedReady ?? 'Inspected & Ready');
 
       case ProductCategoryType.property:
         final area = attrs['area']?.toString();
         final loc = attrs['location']?.toString();
         if (area != null && area.isNotEmpty) return area;
         if (loc != null && loc.isNotEmpty) return loc;
-        return 'Prime Location';
+        return l10n?.primeLocation ?? 'Prime Location';
 
       case ProductCategoryType.phone:
         final cond = attrs['condition']?.toString();
         final battery = attrs['batteryHealth']?.toString();
         if (battery != null && battery.isNotEmpty) {
-          return cond != null ? '$cond • Battery $battery' : 'Battery $battery';
+          final battLabel = l10n?.batteryLabel(battery) ?? 'Battery $battery';
+          return cond != null ? '$cond • $battLabel' : battLabel;
         }
-        return cond ?? 'Original Tested';
+        return cond ?? (l10n?.originalTested ?? 'Original Tested');
 
       case ProductCategoryType.electronics:
         final warranty = attrs['warranty']?.toString();
@@ -513,66 +518,73 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         if (warranty != null && warranty.isNotEmpty) {
           return cond != null ? '$cond • $warranty' : warranty;
         }
-        return cond ?? 'Quality Tested';
+        return cond ?? (l10n?.qualityTested ?? 'Quality Tested');
 
       case ProductCategoryType.furniture:
         final dims = attrs['dimensions']?.toString();
         final cond = attrs['condition']?.toString();
         if (dims != null && dims.isNotEmpty) return dims;
-        return cond ?? 'Quality Craftsmanship';
+        return cond ?? (l10n?.qualityCraftsmanship ?? 'Quality Craftsmanship');
 
       case ProductCategoryType.fruit:
         final weight = attrs['weight']?.toString();
         if (weight != null && weight.isNotEmpty) {
-          return '($weight net weight)';
+          return l10n?.netWeightBracket(weight) ?? '($weight net weight)';
         }
         final unit = _product.effectiveUnit;
-        return '(1 $unit net weight)';
+        return l10n?.oneUnitNetWeight(unit) ?? '(1 $unit net weight)';
 
       default:
-        return 'Ready for delivery';
+        return l10n?.readyForDelivery ?? 'Ready for delivery';
     }
   }
 
-  String _getCategorySectionHeading() {
+  String _getCategorySectionHeading(AppLocalizations? l10n) {
     switch (_product.categoryType) {
       case ProductCategoryType.vehicle:
-        return 'Vehicle Details';
+        return l10n?.vehicleDetails ?? 'Vehicle Details';
       case ProductCategoryType.property:
-        return 'Property Details';
+        return l10n?.propertyDetails ?? 'Property Details';
       case ProductCategoryType.phone:
-        return 'Device Specifications';
+        return l10n?.deviceSpecifications ?? 'Device Specifications';
       case ProductCategoryType.electronics:
-        return 'Technical Specifications';
+        return l10n?.technicalSpecifications ?? 'Technical Specifications';
       case ProductCategoryType.furniture:
-        return 'Furniture & Appliance Details';
+        return l10n?.furnitureApplianceDetails ?? 'Furniture & Appliance Details';
       case ProductCategoryType.fruit:
-        return 'About this Fruit';
+        return l10n?.aboutThisFruit ?? 'About this Fruit';
       default:
-        return 'Product Details';
+        return l10n?.productDetails ?? 'Product Details';
     }
   }
 
-  String _getDefaultDescription() {
+  String _getDefaultDescription(AppLocalizations? l10n) {
     switch (_product.categoryType) {
       case ProductCategoryType.vehicle:
-        return "Authentic, inspected vehicle in verified condition. Fully documented, maintained, and ready for immediate ownership transfer.";
+        return l10n?.defaultVehicleDesc ??
+            "Authentic, inspected vehicle in verified condition. Fully documented, maintained, and ready for immediate ownership transfer.";
       case ProductCategoryType.property:
-        return "Prime property listing verified on Green Africa Farm marketplace. Inquire directly for scheduled viewings and deed documentation.";
+        return l10n?.defaultPropertyDesc ??
+            "Prime property listing verified on Green Africa Farm marketplace. Inquire directly for scheduled viewings and deed documentation.";
       case ProductCategoryType.phone:
-        return "Authentic and thoroughly inspected mobile device. Unlocked, verified hardware components, and backed by seller warranty.";
+        return l10n?.defaultPhoneDesc ??
+            "Authentic and thoroughly inspected mobile device. Unlocked, verified hardware components, and backed by seller warranty.";
       case ProductCategoryType.electronics:
-        return "Tested electronic equipment in optimal working order, supplied with standard components and verified condition.";
+        return l10n?.defaultElectronicsDesc ??
+            "Tested electronic equipment in optimal working order, supplied with standard components and verified condition.";
       case ProductCategoryType.furniture:
-        return "High-grade furniture crafted for elegance, comfort, and durability to enhance residential or office interiors.";
+        return l10n?.defaultFurnitureDesc ??
+            "High-grade furniture crafted for elegance, comfort, and durability to enhance residential or office interiors.";
       case ProductCategoryType.fruit:
-        return "Handpicked sweet and fresh ${_product.name.toLowerCase()} packaged under optimal temperature control for peak quality and flavor.";
+        return l10n?.defaultFruitDesc(_product.name.toLowerCase()) ??
+            "Handpicked sweet and fresh ${_product.name.toLowerCase()} packaged under optimal temperature control for peak quality and flavor.";
       default:
-        return "Quality marketplace product inspected and verified for authenticity.";
+        return l10n?.defaultProductDesc ??
+            "Quality marketplace product inspected and verified for authenticity.";
     }
   }
 
-  List<_SpecItem> _getCategorySpecifications() {
+  List<_SpecItem> _getCategorySpecifications(AppLocalizations? l10n) {
     final attrs = _product.attributes;
     final type = _product.categoryType;
     final List<_SpecItem> specs = [];
@@ -590,69 +602,69 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
 
     switch (type) {
       case ProductCategoryType.vehicle:
-        addIfPresent('Brand', attrs['brand'], Icons.branding_watermark_rounded);
-        addIfPresent('Model', attrs['model'], Icons.directions_car_rounded);
-        addIfPresent('Year', attrs['year'], Icons.calendar_today_rounded);
-        addIfPresent('Mileage', attrs['mileage'], Icons.speed_rounded);
-        addIfPresent('Fuel Type', attrs['fuelType'], Icons.local_gas_station_rounded);
-        addIfPresent('Transmission', attrs['transmission'], Icons.settings_rounded);
-        addIfPresent('Engine', attrs['engine'], Icons.engineering_rounded);
-        addIfPresent('Condition', attrs['condition'], Icons.verified_outlined);
-        addIfPresent('Location', attrs['location'], Icons.location_on_outlined, isFullWidth: true);
-        addIfPresent('Specifications', attrs['techSpecs'] ?? attrs['specs'] ?? attrs['specifications'], Icons.tune_rounded, isFullWidth: true);
-        addIfPresent('Features', attrs['features'], Icons.stars_rounded, isFullWidth: true);
-        addIfPresent('Legal Details', attrs['legalDetails'] ?? attrs['ownership'], Icons.gavel_rounded, isFullWidth: true);
-        addIfPresent('Warranty', attrs['warranty'], Icons.shield_outlined);
+        addIfPresent(l10n?.specBrand ?? 'Brand', attrs['brand'], Icons.branding_watermark_rounded);
+        addIfPresent(l10n?.specModel ?? 'Model', attrs['model'], Icons.directions_car_rounded);
+        addIfPresent(l10n?.specYear ?? 'Year', attrs['year'], Icons.calendar_today_rounded);
+        addIfPresent(l10n?.specMileage ?? 'Mileage', attrs['mileage'], Icons.speed_rounded);
+        addIfPresent(l10n?.specFuelType ?? 'Fuel Type', attrs['fuelType'], Icons.local_gas_station_rounded);
+        addIfPresent(l10n?.specTransmission ?? 'Transmission', attrs['transmission'], Icons.settings_rounded);
+        addIfPresent(l10n?.specEngine ?? 'Engine', attrs['engine'], Icons.engineering_rounded);
+        addIfPresent(l10n?.specCondition ?? 'Condition', attrs['condition'], Icons.verified_outlined);
+        addIfPresent(l10n?.specLocation ?? 'Location', attrs['location'], Icons.location_on_outlined, isFullWidth: true);
+        addIfPresent(l10n?.specifications ?? 'Specifications', attrs['techSpecs'] ?? attrs['specs'] ?? attrs['specifications'], Icons.tune_rounded, isFullWidth: true);
+        addIfPresent(l10n?.specFeatures ?? 'Features', attrs['features'], Icons.stars_rounded, isFullWidth: true);
+        addIfPresent(l10n?.specLegalDetails ?? 'Legal Details', attrs['legalDetails'] ?? attrs['ownership'], Icons.gavel_rounded, isFullWidth: true);
+        addIfPresent(l10n?.specWarranty ?? 'Warranty', attrs['warranty'], Icons.shield_outlined);
         break;
 
       case ProductCategoryType.property:
-        addIfPresent('Property Type', attrs['propertyType'], Icons.apartment_rounded);
-        addIfPresent('Location', attrs['location'], Icons.location_on_outlined, isFullWidth: true);
-        addIfPresent('Area / Size', attrs['area'], Icons.square_foot_rounded);
-        addIfPresent('Bedrooms', attrs['bedrooms'], Icons.bed_rounded);
-        addIfPresent('Bathrooms', attrs['bathrooms'], Icons.bathtub_rounded);
-        addIfPresent('Features', attrs['features'], Icons.stars_rounded, isFullWidth: true);
-        addIfPresent('Legal Details', attrs['legalDetails'] ?? attrs['ownership'], Icons.gavel_rounded, isFullWidth: true);
+        addIfPresent(l10n?.specPropertyType ?? 'Property Type', attrs['propertyType'], Icons.apartment_rounded);
+        addIfPresent(l10n?.specLocation ?? 'Location', attrs['location'], Icons.location_on_outlined, isFullWidth: true);
+        addIfPresent(l10n?.specAreaSize ?? 'Area / Size', attrs['area'], Icons.square_foot_rounded);
+        addIfPresent(l10n?.specBedrooms ?? 'Bedrooms', attrs['bedrooms'], Icons.bed_rounded);
+        addIfPresent(l10n?.specBathrooms ?? 'Bathrooms', attrs['bathrooms'], Icons.bathtub_rounded);
+        addIfPresent(l10n?.specFeatures ?? 'Features', attrs['features'], Icons.stars_rounded, isFullWidth: true);
+        addIfPresent(l10n?.specLegalDetails ?? 'Legal Details', attrs['legalDetails'] ?? attrs['ownership'], Icons.gavel_rounded, isFullWidth: true);
         break;
 
       case ProductCategoryType.phone:
-        addIfPresent('Brand', attrs['brand'], Icons.branding_watermark_rounded);
-        addIfPresent('Model', attrs['model'], Icons.smartphone_rounded);
-        addIfPresent('Storage', attrs['storage'], Icons.sd_storage_rounded);
-        addIfPresent('RAM', attrs['ram'], Icons.memory_rounded);
-        addIfPresent('Condition', attrs['condition'], Icons.verified_outlined);
-        addIfPresent('Battery Health', attrs['batteryHealth'], Icons.battery_charging_full_rounded);
-        addIfPresent('Specifications', attrs['techSpecs'] ?? attrs['specs'] ?? attrs['specifications'], Icons.tune_rounded, isFullWidth: true);
-        addIfPresent('Features', attrs['features'], Icons.stars_rounded, isFullWidth: true);
-        addIfPresent('Warranty', attrs['warranty'], Icons.shield_outlined);
+        addIfPresent(l10n?.specBrand ?? 'Brand', attrs['brand'], Icons.branding_watermark_rounded);
+        addIfPresent(l10n?.specModel ?? 'Model', attrs['model'], Icons.smartphone_rounded);
+        addIfPresent(l10n?.specStorage ?? 'Storage', attrs['storage'], Icons.sd_storage_rounded);
+        addIfPresent(l10n?.specRam ?? 'RAM', attrs['ram'], Icons.memory_rounded);
+        addIfPresent(l10n?.specCondition ?? 'Condition', attrs['condition'], Icons.verified_outlined);
+        addIfPresent(l10n?.specBatteryHealth ?? 'Battery Health', attrs['batteryHealth'], Icons.battery_charging_full_rounded);
+        addIfPresent(l10n?.specifications ?? 'Specifications', attrs['techSpecs'] ?? attrs['specs'] ?? attrs['specifications'], Icons.tune_rounded, isFullWidth: true);
+        addIfPresent(l10n?.specFeatures ?? 'Features', attrs['features'], Icons.stars_rounded, isFullWidth: true);
+        addIfPresent(l10n?.specWarranty ?? 'Warranty', attrs['warranty'], Icons.shield_outlined);
         break;
 
       case ProductCategoryType.electronics:
-        addIfPresent('Brand', attrs['brand'], Icons.branding_watermark_rounded);
-        addIfPresent('Model', attrs['model'], Icons.devices_rounded);
-        addIfPresent('Condition', attrs['condition'], Icons.verified_outlined);
-        addIfPresent('Warranty', attrs['warranty'], Icons.shield_outlined);
-        addIfPresent('Specifications', attrs['techSpecs'] ?? attrs['specs'] ?? attrs['specifications'], Icons.tune_rounded, isFullWidth: true);
-        addIfPresent('Features', attrs['features'], Icons.stars_rounded, isFullWidth: true);
+        addIfPresent(l10n?.specBrand ?? 'Brand', attrs['brand'], Icons.branding_watermark_rounded);
+        addIfPresent(l10n?.specModel ?? 'Model', attrs['model'], Icons.devices_rounded);
+        addIfPresent(l10n?.specCondition ?? 'Condition', attrs['condition'], Icons.verified_outlined);
+        addIfPresent(l10n?.specWarranty ?? 'Warranty', attrs['warranty'], Icons.shield_outlined);
+        addIfPresent(l10n?.specifications ?? 'Specifications', attrs['techSpecs'] ?? attrs['specs'] ?? attrs['specifications'], Icons.tune_rounded, isFullWidth: true);
+        addIfPresent(l10n?.specFeatures ?? 'Features', attrs['features'], Icons.stars_rounded, isFullWidth: true);
         break;
 
       case ProductCategoryType.furniture:
-        addIfPresent('Type', attrs['type'], Icons.category_rounded);
-        addIfPresent('Brand', attrs['brand'], Icons.branding_watermark_rounded);
-        addIfPresent('Material', attrs['material'], Icons.texture_rounded);
-        addIfPresent('Dimensions', attrs['dimensions'], Icons.straighten_rounded, isFullWidth: true);
-        addIfPresent('Condition', attrs['condition'], Icons.verified_outlined);
-        addIfPresent('Features', attrs['features'], Icons.stars_rounded, isFullWidth: true);
-        addIfPresent('Location', attrs['location'], Icons.location_on_outlined, isFullWidth: true);
+        addIfPresent(l10n?.specType ?? 'Type', attrs['type'], Icons.category_rounded);
+        addIfPresent(l10n?.specBrand ?? 'Brand', attrs['brand'], Icons.branding_watermark_rounded);
+        addIfPresent(l10n?.specMaterial ?? 'Material', attrs['material'], Icons.texture_rounded);
+        addIfPresent(l10n?.specDimensions ?? 'Dimensions', attrs['dimensions'], Icons.straighten_rounded, isFullWidth: true);
+        addIfPresent(l10n?.specCondition ?? 'Condition', attrs['condition'], Icons.verified_outlined);
+        addIfPresent(l10n?.specFeatures ?? 'Features', attrs['features'], Icons.stars_rounded, isFullWidth: true);
+        addIfPresent(l10n?.specLocation ?? 'Location', attrs['location'], Icons.location_on_outlined, isFullWidth: true);
         break;
 
       case ProductCategoryType.fruit:
-        addIfPresent('Freshness', attrs['freshness'] ?? 'Fresh Harvest', Icons.eco_rounded);
-        addIfPresent('Harvest Date', attrs['harvestDate'], Icons.calendar_month_outlined);
-        addIfPresent('Origin', attrs['origin'] ?? 'Ethiopia', Icons.location_on_outlined);
-        addIfPresent('Packaging', attrs['packaging'], Icons.inventory_2_rounded);
-        addIfPresent('Weight / Unit', attrs['weight'] ?? _product.effectiveUnit, Icons.scale_rounded);
-        addIfPresent('Storage Instructions', attrs['storageInstructions'] ?? attrs['storage'], Icons.inventory_rounded, isFullWidth: true);
+        addIfPresent(l10n?.specFreshness ?? 'Freshness', attrs['freshness'] ?? (l10n?.freshHarvest ?? 'Fresh Harvest'), Icons.eco_rounded);
+        addIfPresent(l10n?.specHarvestDate ?? 'Harvest Date', attrs['harvestDate'], Icons.calendar_month_outlined);
+        addIfPresent(l10n?.specOrigin ?? 'Origin', attrs['origin'] ?? 'Ethiopia', Icons.location_on_outlined);
+        addIfPresent(l10n?.specPackaging ?? 'Packaging', attrs['packaging'], Icons.inventory_2_rounded);
+        addIfPresent(l10n?.specWeightUnit ?? 'Weight / Unit', attrs['weight'] ?? _product.effectiveUnit, Icons.scale_rounded);
+        addIfPresent(l10n?.specStorageInstructions ?? 'Storage Instructions', attrs['storageInstructions'] ?? attrs['storage'], Icons.inventory_rounded, isFullWidth: true);
         break;
 
       default:
@@ -916,6 +928,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   // 2. MAIN PRODUCT CARD (Category, Title, Price & Key Details)
   // ══════════════════════════════════════════════════════════════════════
   Widget _buildProductCard() {
+    final l10n = AppLocalizations.of(context);
     final hasOldPrice = _product.oldPrice != null &&
         _product.oldPrice! > _product.price;
     final hasDiscount = _product.discountPercentage.isNotEmpty;
@@ -948,7 +961,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 ),
                 const SizedBox(width: 5),
                 Text(
-                  _product.category,
+                  context.trCategory(_product.category),
                   style: GoogleFonts.plusJakartaSans(
                     color: const Color(0xFF176B3A),
                     fontWeight: FontWeight.w700,
@@ -988,7 +1001,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 ),
               ),
               Text(
-                '/ per ${_product.effectiveUnit}',
+                l10n?.perUnit(_product.effectiveUnit) ?? '/ per ${_product.effectiveUnit}',
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w600,
@@ -1013,7 +1026,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
-                    '${_product.discountPercentage} OFF',
+                    l10n?.discountOff(_product.discountPercentage) ??
+                        '${_product.discountPercentage} OFF',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
@@ -1043,7 +1057,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            _getHighlightTitle(),
+                            _getHighlightTitle(l10n),
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 13,
                               fontWeight: FontWeight.w800,
@@ -1053,7 +1067,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                             overflow: TextOverflow.ellipsis,
                           ),
                           Text(
-                            _getHighlightSubtitle(),
+                            _getHighlightSubtitle(l10n),
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 11.5,
                               color: const Color(0xFF6B7280),
@@ -1092,7 +1106,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            isAvailable ? 'In Stock' : 'Out of Stock',
+                            isAvailable
+                                ? (l10n?.inStock ?? 'In Stock')
+                                : (l10n?.outOfStock ?? 'Out of Stock'),
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 13,
                               fontWeight: FontWeight.w800,
@@ -1101,8 +1117,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                           ),
                           Text(
                             stockAvailable > 0
-                                ? '• $stockAvailable available'
-                                : (isAvailable ? '• Available to order' : '• Unavailable'),
+                                ? (l10n?.nAvailable(stockAvailable) ?? '• $stockAvailable available')
+                                : (isAvailable
+                                    ? (l10n?.availableToOrder ?? '• Available to order')
+                                    : (l10n?.unavailable ?? '• Unavailable')),
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 11.5,
                               color: const Color(0xFF6B7280),
@@ -1126,6 +1144,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   // 3. CATEGORY DETAILS & SPECIFICATIONS SECTION
   // ══════════════════════════════════════════════════════════════════════
   Widget _buildCategoryDetailsSection() {
+    final l10n = AppLocalizations.of(context);
     String cleanDescription = _product.description
         .replaceAll(RegExp(r'<[^>]*>'), '')
         .replaceAll('&nbsp;', ' ')
@@ -1136,10 +1155,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         .trim();
 
     if (cleanDescription.isEmpty) {
-      cleanDescription = _getDefaultDescription();
+      cleanDescription = _getDefaultDescription(l10n);
     }
 
-    final specs = _getCategorySpecifications();
+    final specs = _getCategorySpecifications(l10n);
 
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 10),
@@ -1166,7 +1185,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  _getCategorySectionHeading(),
+                  _getCategorySectionHeading(l10n),
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 15.5,
                     fontWeight: FontWeight.w800,
@@ -1455,7 +1474,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                     children: [
                       Expanded(
                         child: Text(
-                          'More from this Seller',
+                          AppLocalizations.of(context)?.moreFromThisSeller ??
+                              'More from this Seller',
                           style: GoogleFonts.plusJakartaSans(
                             fontWeight: FontWeight.w800,
                             fontSize: 17,
@@ -1467,7 +1487,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                       GestureDetector(
                         onTap: () => Navigator.pop(context),
                         child: Text(
-                          'See all →',
+                          '${AppLocalizations.of(context)?.seeAll ?? 'See all'} →',
                           style: GoogleFonts.plusJakartaSans(
                             fontWeight: FontWeight.w700,
                             fontSize: 13.5,
@@ -1666,10 +1686,13 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             onTap: () {
               HapticFeedback.lightImpact();
               ref.read(savedProductsProvider.notifier).toggleWishlist(_product);
+              final l10n = AppLocalizations.of(context);
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(
-                    isSaved ? 'Removed from saved' : 'Added to saved items',
+                    isSaved
+                        ? (l10n?.removedFromSaved ?? 'Removed from saved')
+                        : (l10n?.addedToSaved ?? 'Added to saved items'),
                   ),
                   duration: const Duration(seconds: 1),
                   backgroundColor: const Color(0xFF176B3A),
@@ -1742,7 +1765,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         size: 19,
                       ),
                 label: Text(
-                  _isStartingChat ? 'Connecting...' : 'Contact Seller',
+                  _isStartingChat
+                      ? (AppLocalizations.of(context)?.connecting ?? 'Connecting...')
+                      : (AppLocalizations.of(context)?.contactSeller ?? 'Contact Seller'),
                   style: GoogleFonts.plusJakartaSans(
                     fontWeight: FontWeight.w800,
                     color: Colors.white,

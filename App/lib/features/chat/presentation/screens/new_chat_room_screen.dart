@@ -10,6 +10,7 @@ import 'package:ecommerce_app_1/features/chat/data/services/chat_socket_service.
 import 'package:ecommerce_app_1/features/chat/presentation/providers/new_chat_provider.dart';
 import 'package:ecommerce_app_1/core/services/token_service.dart';
 import 'package:ecommerce_app_1/features/auth/presentation/providers/auth_provider.dart';
+import 'package:ecommerce_app_1/l10n/app_localizations.dart';
 
 class NewChatRoomScreen extends ConsumerStatefulWidget {
   final String threadId;
@@ -329,7 +330,7 @@ class _NewChatRoomScreenState extends ConsumerState<NewChatRoomScreen> {
                       border: Border.all(color: AppColors.emerald200.withValues(alpha: 0.8)),
                     ),
                     child: Text(
-                      'MoA Verified',
+                      AppLocalizations.of(context)?.moaVerified ?? 'MoA Verified',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 9,
                         fontWeight: FontWeight.w800,
@@ -347,7 +348,7 @@ class _NewChatRoomScreenState extends ConsumerState<NewChatRoomScreen> {
                       border: Border.all(color: AppColors.blue200),
                     ),
                     child: Text(
-                      'Customer',
+                      AppLocalizations.of(context)?.customerRole ?? 'Customer',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 9,
                         fontWeight: FontWeight.w800,
@@ -390,7 +391,7 @@ class _NewChatRoomScreenState extends ConsumerState<NewChatRoomScreen> {
                       const Icon(Icons.remove_red_eye_outlined, size: 14, color: AppColors.blue600),
                       const SizedBox(width: 4),
                       Text(
-                        'Monitor',
+                        AppLocalizations.of(context)?.monitorMode ?? 'Monitor',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
@@ -423,11 +424,13 @@ class _NewChatRoomScreenState extends ConsumerState<NewChatRoomScreen> {
                       children: [
                         Icon(Icons.error_outline, size: 48, color: Colors.red.shade400),
                         const SizedBox(height: 12),
-                        Text('Error: $_error'),
+                        Text(
+                          AppLocalizations.of(context)?.errorWithMessage(_error!) ?? 'Error: $_error',
+                        ),
                         const SizedBox(height: 12),
                         ElevatedButton(
                           onPressed: _loadInitialMessages,
-                          child: const Text('Retry'),
+                          child: Text(AppLocalizations.of(context)?.retry ?? 'Retry'),
                         ),
                       ],
                     ),
@@ -442,7 +445,7 @@ class _NewChatRoomScreenState extends ConsumerState<NewChatRoomScreen> {
                         Icon(Icons.chat_bubble_outline, size: 64, color: Colors.grey.shade300),
                         const SizedBox(height: 16),
                         Text(
-                          "No messages yet",
+                          AppLocalizations.of(context)?.noMessagesYet ?? "No messages yet",
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 16,
                             color: Colors.grey.shade600,
@@ -450,7 +453,7 @@ class _NewChatRoomScreenState extends ConsumerState<NewChatRoomScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          "Start the conversation!",
+                          AppLocalizations.of(context)?.startConversation ?? "Start the conversation!",
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 14,
                             color: Colors.grey.shade500,
@@ -474,7 +477,7 @@ class _NewChatRoomScreenState extends ConsumerState<NewChatRoomScreen> {
 
                     final String? tagLabel = _isMonitor
                         ? (isCustomer
-                            ? 'Customer • ${message.senderFirstname ?? "Customer"}'
+                            ? '${AppLocalizations.of(context)?.customerRole ?? 'Customer'} • ${message.senderFirstname ?? (AppLocalizations.of(context)?.customerRole ?? 'Customer')}'
                             : 'Merchant • ${message.senderFirstname ?? widget.merchantName}')
                         : null;
 
@@ -626,7 +629,8 @@ class _NewChatRoomScreenState extends ConsumerState<NewChatRoomScreen> {
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
-                        'SuperAdmin Read-Only Monitoring Mode • Customer (Right) • Merchant (Left)',
+                        AppLocalizations.of(context)?.superAdminMonitorBanner ??
+                            'SuperAdmin Read-Only Monitoring Mode • Customer (Right) • Merchant (Left)',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
@@ -660,7 +664,7 @@ class _NewChatRoomScreenState extends ConsumerState<NewChatRoomScreen> {
                     child: TextField(
                       controller: _textController,
                       decoration: InputDecoration(
-                        hintText: 'Type a message...',
+                        hintText: AppLocalizations.of(context)?.typeMessageHint ?? 'Type a message...',
                         hintStyle: GoogleFonts.plusJakartaSans(
                           color: Colors.grey.shade500,
                         ),

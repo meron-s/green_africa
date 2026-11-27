@@ -6,6 +6,7 @@ import 'package:ecommerce_app_1/core/utils/image_helper.dart';
 import 'package:ecommerce_app_1/features/chat/domain/models/chat_thread_model.dart';
 import 'package:ecommerce_app_1/features/chat/presentation/providers/new_chat_provider.dart';
 import 'package:ecommerce_app_1/features/chat/presentation/screens/new_chat_room_screen.dart';
+import 'package:ecommerce_app_1/l10n/app_localizations.dart';
 
 class ProductThreadsScreen extends ConsumerWidget {
   final String merchantId;
@@ -67,7 +68,7 @@ class ProductThreadsScreen extends ConsumerWidget {
                     Icon(Icons.shopping_bag_outlined, size: 64, color: Colors.grey.shade400),
                     const SizedBox(height: 16),
                     Text(
-                      "No Products Discussed",
+                      AppLocalizations.of(context)?.noProductsDiscussed ?? "No Products Discussed",
                       style: GoogleFonts.plusJakartaSans(
                         fontWeight: FontWeight.bold,
                         fontSize: 18,
@@ -101,7 +102,7 @@ class ProductThreadsScreen extends ConsumerWidget {
                 Icon(Icons.error_outline_rounded, size: 48, color: Colors.red.shade400),
                 const SizedBox(height: 12),
                 Text(
-                  "Failed to load product threads",
+                  AppLocalizations.of(context)?.failedToLoadThreads ?? "Failed to load product threads",
                   style: GoogleFonts.plusJakartaSans(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
@@ -110,7 +111,7 @@ class ProductThreadsScreen extends ConsumerWidget {
                 const SizedBox(height: 8),
                 ElevatedButton(
                   onPressed: () => ref.invalidate(productThreadsProvider(merchantId)),
-                  child: const Text('Retry'),
+                  child: Text(AppLocalizations.of(context)?.retry ?? 'Retry'),
                 ),
               ],
             ),
@@ -130,7 +131,7 @@ class ProductThreadsScreen extends ConsumerWidget {
           MaterialPageRoute(
             builder: (context) => NewChatRoomScreen(
               threadId: thread.id,
-              productTitle: thread.productTitle ?? 'Product',
+              productTitle: thread.productTitle ?? (AppLocalizations.of(context)?.productFallback ?? 'Product'),
               merchantName: merchantName,
             ),
           ),
@@ -196,7 +197,7 @@ class ProductThreadsScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    thread.productTitle ?? 'Product',
+                    thread.productTitle ?? (AppLocalizations.of(context)?.productFallback ?? 'Product'),
                     style: GoogleFonts.plusJakartaSans(
                       fontWeight: FontWeight.w700,
                       fontSize: 14,
@@ -207,7 +208,7 @@ class ProductThreadsScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    thread.lastMessageText ?? 'Start conversation...',
+                    thread.lastMessageText ?? (AppLocalizations.of(context)?.startConversationHint ?? 'Start conversation...'),
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 12,
                       color: thread.unreadCount > 0

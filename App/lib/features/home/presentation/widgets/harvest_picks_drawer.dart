@@ -40,7 +40,11 @@ class HarvestPicksDrawer extends ConsumerWidget {
                   )
                 : surprisePicks.isEmpty
                     ? Center(
-                        child: Text('No surprise picks available', style: GoogleFonts.plusJakartaSans(color: Colors.grey)),
+                        child: Text(
+                          AppLocalizations.of(context)?.noSurprisePicks ??
+                              'No surprise picks available',
+                          style: GoogleFonts.plusJakartaSans(color: Colors.grey),
+                        ),
                       )
                     : RefreshIndicator(
                         onRefresh: () async {
@@ -100,11 +104,11 @@ class HarvestPicksDrawer extends ConsumerWidget {
             text: TextSpan(
               children: [
                 TextSpan(
-                  text: 'Surprise\n',
+                  text: AppLocalizations.of(context)?.surprisePicksLine1 ?? 'Surprise\n',
                   style: GoogleFonts.plusJakartaSans(color: Colors.white, fontSize: 36, fontWeight: FontWeight.w800, height: 1),
                 ),
                 TextSpan(
-                  text: 'Picks!',
+                  text: AppLocalizations.of(context)?.surprisePicksLine2 ?? 'Picks!',
                   style: GoogleFonts.plusJakartaSans(color: AppColors.accentLime, fontSize: 36, fontWeight: FontWeight.w800),
                 ),
               ],
@@ -112,7 +116,8 @@ class HarvestPicksDrawer extends ConsumerWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            'A curated set of products tagged as Surprise-pick.',
+            AppLocalizations.of(context)?.surprisePicksDrawerDesc ??
+                'A curated set of products tagged as Surprise-pick.',
             style: GoogleFonts.plusJakartaSans(color: Colors.white.withOpacity(0.5), fontSize: 14, fontWeight: FontWeight.w400),
           ),
         ],

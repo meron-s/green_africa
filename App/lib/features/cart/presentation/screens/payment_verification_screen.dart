@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:ecommerce_app_1/l10n/app_localizations.dart';
 import '../providers/payment_provider.dart';
 
 class PaymentVerificationScreen extends ConsumerStatefulWidget {
@@ -134,7 +135,7 @@ class _PaymentVerificationScreenState
         ),
         const SizedBox(height: 32),
         Text(
-          'Waiting for Payment',
+          AppLocalizations.of(context)?.waitingForPayment ?? 'Waiting for Payment',
           style: GoogleFonts.plusJakartaSans(
             fontSize: 24,
             fontWeight: FontWeight.w900,
@@ -143,7 +144,8 @@ class _PaymentVerificationScreenState
         ),
         const SizedBox(height: 12),
         Text(
-          'Please complete the payment in your browser. We are waiting for confirmation...',
+          AppLocalizations.of(context)?.waitingForPaymentDesc ??
+              'Please complete the payment in your browser. We are waiting for confirmation...',
           textAlign: TextAlign.center,
           style: GoogleFonts.plusJakartaSans(
             fontSize: 14,
@@ -172,7 +174,7 @@ class _PaymentVerificationScreenState
         ),
         const SizedBox(height: 32),
         Text(
-          'Payment Successful!',
+          AppLocalizations.of(context)?.paymentSuccessful ?? 'Payment Successful!',
           style: GoogleFonts.plusJakartaSans(
             fontSize: 24,
             fontWeight: FontWeight.w900,
@@ -181,7 +183,8 @@ class _PaymentVerificationScreenState
         ),
         const SizedBox(height: 12),
         Text(
-          'Your payment has been verified successfully. Your order has been placed.',
+          AppLocalizations.of(context)?.paymentSuccessDesc ??
+              'Your payment has been verified successfully. Your order has been placed.',
           textAlign: TextAlign.center,
           style: GoogleFonts.plusJakartaSans(
             fontSize: 14,
@@ -191,7 +194,7 @@ class _PaymentVerificationScreenState
         ),
         const SizedBox(height: 8),
         Text(
-          'Ref: ${widget.txRef}',
+          AppLocalizations.of(context)?.refLabel(widget.txRef) ?? 'Ref: ${widget.txRef}',
           style: GoogleFonts.plusJakartaSans(
             fontSize: 12,
             color: Colors.grey.shade400,
@@ -213,7 +216,7 @@ class _PaymentVerificationScreenState
               elevation: 0,
             ),
             child: Text(
-              'BACK TO HOME',
+              (AppLocalizations.of(context)?.backToHome ?? 'BACK TO HOME').toUpperCase(),
               style: GoogleFonts.plusJakartaSans(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
@@ -243,7 +246,7 @@ class _PaymentVerificationScreenState
         ),
         const SizedBox(height: 32),
         Text(
-          'Payment Failed',
+          AppLocalizations.of(context)?.paymentFailed ?? 'Payment Failed',
           style: GoogleFonts.plusJakartaSans(
             fontSize: 24,
             fontWeight: FontWeight.w900,
@@ -252,7 +255,8 @@ class _PaymentVerificationScreenState
         ),
         const SizedBox(height: 12),
         Text(
-          'We could not verify your payment. Have you completed it in the browser?',
+          AppLocalizations.of(context)?.paymentFailedDesc ??
+              'We could not verify your payment. Have you completed it in the browser?',
           textAlign: TextAlign.center,
           style: GoogleFonts.plusJakartaSans(
             fontSize: 14,
@@ -274,7 +278,7 @@ class _PaymentVerificationScreenState
               elevation: 0,
             ),
             child: Text(
-              'CHECK AGAIN',
+              (AppLocalizations.of(context)?.checkAgain ?? 'CHECK AGAIN').toUpperCase(),
               style: GoogleFonts.plusJakartaSans(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
@@ -287,7 +291,7 @@ class _PaymentVerificationScreenState
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: Text(
-            'GO BACK',
+            (AppLocalizations.of(context)?.goBack ?? 'GO BACK').toUpperCase(),
             style: GoogleFonts.plusJakartaSans(
               color: Colors.black,
               fontWeight: FontWeight.bold,
@@ -315,7 +319,7 @@ class _PaymentVerificationScreenState
         ),
         const SizedBox(height: 32),
         Text(
-          'Complete Payment',
+          AppLocalizations.of(context)?.completePayment ?? 'Complete Payment',
           style: GoogleFonts.plusJakartaSans(
             fontSize: 24,
             fontWeight: FontWeight.w900,
@@ -324,7 +328,8 @@ class _PaymentVerificationScreenState
         ),
         const SizedBox(height: 12),
         Text(
-          'Please complete your payment in the browser window we just opened. Return here once you are done.',
+          AppLocalizations.of(context)?.completePaymentDesc ??
+              'Please complete your payment in the browser window we just opened. Return here once you are done.',
           textAlign: TextAlign.center,
           style: GoogleFonts.plusJakartaSans(
             fontSize: 14,
@@ -346,7 +351,7 @@ class _PaymentVerificationScreenState
               elevation: 0,
             ),
             child: Text(
-              'I HAVE PAID',
+              (AppLocalizations.of(context)?.iHavePaid ?? 'I HAVE PAID').toUpperCase(),
               style: GoogleFonts.plusJakartaSans(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,

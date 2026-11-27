@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../providers/cart_provider.dart';
 import '../../data/services/payment_service.dart';
 import 'package:ecommerce_app_1/features/auth/presentation/providers/auth_provider.dart';
+import 'package:ecommerce_app_1/l10n/app_localizations.dart';
 import 'payment_verification_screen.dart';
 
 class CheckoutScreen extends ConsumerStatefulWidget {
@@ -62,9 +63,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     try {
       final cartItems = ref.read(cartProvider);
       if (cartItems.isEmpty) {
+        final l10n = AppLocalizations.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('Your cart is empty'),
+            content: Text(l10n?.emptyCart ?? 'Your cart is empty'),
             backgroundColor: Colors.red.shade700,
           ),
         );
@@ -117,15 +119,16 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         final errorMessage = e.toString();
         
         // Check if it's an authorization error
+        final l10n = AppLocalizations.of(context);
         if (errorMessage.contains('401') || errorMessage.contains('not authorized') || errorMessage.contains('token')) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: const Text('Your session has expired. Please login again.'),
+                content: Text(l10n?.sessionExpired ?? 'Your session has expired. Please login again.'),
                 backgroundColor: Colors.red.shade700,
                 duration: const Duration(seconds: 3),
                 action: SnackBarAction(
-                  label: 'Login',
+                  label: l10n?.login ?? 'Login',
                   textColor: Colors.white,
                   onPressed: () {
                     Navigator.of(context).pushNamedAndRemoveUntil('/login', (route) => false);
@@ -136,9 +139,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           }
         } else {
           if (mounted) {
+            final cleanedError = errorMessage.replaceAll('Exception: ', '');
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text('Error: ${errorMessage.replaceAll('Exception: ', '')}'),
+                content: Text(l10n?.errorWithMessage(cleanedError) ?? 'Error: $cleanedError'),
                 backgroundColor: Colors.red.shade700,
                 duration: const Duration(seconds: 3),
               ),
@@ -155,6 +159,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final cartItems = ref.watch(cartProvider);
     final double subtotal = cartItems.fold(0, (s, i) => s + i.price * i.quantity);
     const double deliveryFee = 0.0;
@@ -170,7 +175,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.black, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text('Checkout', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w800, color: Colors.black, fontSize: 18)),
+        title: Text(l10n?.checkout ?? 'Checkout', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w800, color: Colors.black, fontSize: 18)),
       ),
       body: Form(
         key: _formKey,
@@ -179,29 +184,29 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildSectionHeader('Order Summary', Icons.receipt_long_rounded),
+              _buildSectionHeader(l10n?.orderSummary ?? 'Order Summary', Icons.receipt_long_rounded),
               _buildOrderSummaryCard(subtotal, deliveryFee, total),
               const SizedBox(height: 32),
-              _buildSectionHeader('Shipping Information', Icons.local_shipping_rounded),
+              _buildSectionHeader(l10n?.shippingInfo ?? 'Shipping Information', Icons.local_shipping_rounded),
               const SizedBox(height: 16),
               Row(
                 children: [
-                  Expanded(child: _buildField('First Name *', 'Abebe', _firstNameCtrl)),
+                  Expanded(child: _buildField('${l10n?.firstName ?? 'First Name'} *', 'Abebe', _firstNameCtrl)),
                   const SizedBox(width: 12),
-                  Expanded(child: _buildField('Last Name *', 'Kebede', _lastNameCtrl)),
+                  Expanded(child: _buildField('${l10n?.lastName ?? 'Last Name'} *', 'Kebede', _lastNameCtrl)),
                 ],
               ),
-              _buildField('Email *', 'abebe@example.com', _emailCtrl, type: TextInputType.emailAddress),
-              _buildField('Phone Number *', '+251 91 234 5678', _phoneCtrl, type: TextInputType.phone),
-              _buildField('Address *', 'Bole, House No. 123', _addressCtrl),
+              _buildField('${l10n?.email ?? 'Email'} *', 'abebe@example.com', _emailCtrl, type: TextInputType.emailAddress),
+              _buildField('${l10n?.phone ?? 'Phone Number'} *', '+251 91 234 5678', _phoneCtrl, type: TextInputType.phone),
+              _buildField('${l10n?.address ?? 'Address'} *', 'Bole, House No. 123', _addressCtrl),
               Row(
                 children: [
-                  Expanded(child: _buildField('City *', 'Addis Ababa', _cityCtrl)),
+                  Expanded(child: _buildField('${l10n?.city ?? 'City'} *', 'Addis Ababa', _cityCtrl)),
                   const SizedBox(width: 12),
-                  Expanded(child: _buildField('Postal Code', '1000', _postalCtrl, required: false)),
+                  Expanded(child: _buildField(l10n?.postalCode ?? 'Postal Code', '1000', _postalCtrl, required: false)),
                 ],
               ),
-              _buildField('Country *', 'Ethiopia', _countryCtrl),
+              _buildField('${l10n?.country ?? 'Country'} *', 'Ethiopia', _countryCtrl),
               const SizedBox(height: 40),
             ],
           ),
@@ -232,14 +237,18 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       ),
       child: Column(
         children: [
-          _summaryRow('Subtotal', '${subtotal.toStringAsFixed(0)} ETB'),
+          _summaryRow(AppLocalizations.of(context)?.subtotal ?? 'Subtotal', '${subtotal.toStringAsFixed(0)} ETB'),
           const SizedBox(height: 12),
-          _summaryRow('Delivery Fee', delivery == 0 ? 'FREE' : '${delivery.toStringAsFixed(0)} ETB', isGreen: true),
+          _summaryRow(
+            AppLocalizations.of(context)?.deliveryFee ?? 'Delivery Fee',
+            delivery == 0 ? (AppLocalizations.of(context)?.free ?? 'FREE') : '${delivery.toStringAsFixed(0)} ETB',
+            isGreen: true,
+          ),
           Padding(padding: const EdgeInsets.symmetric(vertical: 16), child: Divider(color: Colors.grey.shade100, thickness: 1.5)),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Total Amount', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600, fontSize: 15)),
+              Text(AppLocalizations.of(context)?.totalAmount ?? 'Total Amount', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600, fontSize: 15)),
               Text('${total.toStringAsFixed(0)} ETB', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w900, fontSize: 22, color: farmGreen)),
             ],
           ),
@@ -269,7 +278,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           TextFormField(
             controller: controller,
             keyboardType: type,
-            validator: required ? (v) => (v == null || v.isEmpty) ? 'Required field' : null : null,
+            validator: required ? (v) => (v == null || v.isEmpty) ? (AppLocalizations.of(context)?.requiredField ?? 'Required field') : null : null,
             style: GoogleFonts.plusJakartaSans(fontSize: 15, fontWeight: FontWeight.w600),
             decoration: InputDecoration(
               hintText: hint,
@@ -319,13 +328,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                         children: [
                           const Icon(Icons.verified_user_outlined, size: 20),
                           const SizedBox(width: 12),
-                          Text('PAY ${total.toStringAsFixed(0)} ETB via Chapa', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w800, fontSize: 15, letterSpacing: 0.5)),
+                          Text(AppLocalizations.of(context)?.payViaChapa(total.toStringAsFixed(0)) ?? 'PAY ${total.toStringAsFixed(0)} ETB via Chapa', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w800, fontSize: 15, letterSpacing: 0.5)),
                         ],
                       ),
               ),
             ),
             const SizedBox(height: 12),
-            Text('Secure payment powered by Chapa', style: GoogleFonts.plusJakartaSans(fontSize: 11, color: Colors.grey, fontWeight: FontWeight.w600)),
+            Text(AppLocalizations.of(context)?.securePayment ?? 'Secure payment powered by Chapa', style: GoogleFonts.plusJakartaSans(fontSize: 11, color: Colors.grey, fontWeight: FontWeight.w600)),
           ],
         ),
       ),

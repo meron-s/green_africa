@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:ecommerce_app_1/core/utils/product_grid_metrics.dart';
 import 'package:ecommerce_app_1/features/home/presentation/providers/home_providers.dart';
 import 'package:ecommerce_app_1/features/home/presentation/widgets/product_card.dart';
+import 'package:ecommerce_app_1/l10n/app_localizations.dart';
 import '../widgets/product_skeleton.dart';
 
 class NewArrivalsPage extends ConsumerWidget {
@@ -11,6 +12,7 @@ class NewArrivalsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final productsAsync = ref.watch(productsProvider);
     final newArrivals = ref.watch(newArrivalsProductsProvider);
 
@@ -24,7 +26,7 @@ class NewArrivalsPage extends ConsumerWidget {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          'New Arrivals',
+          l10n?.newArrivals ?? 'New Arrivals',
           style: GoogleFonts.plusJakartaSans(
             color: Colors.green.shade900,
             fontWeight: FontWeight.w900,
@@ -46,7 +48,7 @@ class NewArrivalsPage extends ConsumerWidget {
           ),
           error: (error, stackTrace) => Center(
             child: Text(
-              'Error loading new arrivals',
+              l10n?.errorLoadingNewArrivals ?? 'Error loading new arrivals',
               style: GoogleFonts.plusJakartaSans(color: Colors.grey),
             ),
           ),
@@ -54,7 +56,7 @@ class NewArrivalsPage extends ConsumerWidget {
             if (newArrivals.isEmpty) {
               return Center(
                 child: Text(
-                  'No new arrivals available',
+                  l10n?.noNewArrivalsAvailable ?? 'No new arrivals available',
                   style: GoogleFonts.plusJakartaSans(color: Colors.grey),
                 ),
               );

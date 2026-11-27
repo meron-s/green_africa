@@ -43,14 +43,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final password = _passwordController.text.trim();
 
     if (email.isEmpty || password.isEmpty) {
-      const msg = 'Please fill in all fields';
+      final msg =
+          AppLocalizations.of(context)?.pleaseFillAllFields ??
+          'Please fill in all fields';
       setState(() => _errorMessage = msg);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(msg),
-          backgroundColor: Color(0xFFDC2626),
+          backgroundColor: const Color(0xFFDC2626),
           behavior: SnackBarBehavior.floating,
-          duration: Duration(seconds: 3),
+          duration: const Duration(seconds: 3),
         ),
       );
       return;
@@ -153,7 +155,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         child: Column(
                           children: [
                             Text(
-                              'Welcome Back',
+                              l10n?.welcomeBack ?? 'Welcome Back',
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: isCompact ? 23 : 26,
                                 fontWeight: FontWeight.w800,
@@ -163,7 +165,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              'Log in to shop fresh agricultural produce & track orders.',
+                              l10n?.loginSubtitle ??
+                                  'Log in to shop fresh agricultural produce & track orders.',
                               textAlign: TextAlign.center,
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 13.5,
@@ -232,7 +235,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       const SizedBox(height: 7),
                       _buildTextField(
                         controller: _passwordController,
-                        hint: 'Enter your password',
+                        hint: l10n?.enterYourPassword ?? 'Enter your password',
                         icon: Icons.lock_outline_rounded,
                         isPassword: true,
                         onSubmitted: (_) => _login(),
@@ -246,7 +249,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           ),
                           onPressed: () =>
                               setState(() => _isPasswordVisible = !_isPasswordVisible),
-                          tooltip: _isPasswordVisible ? 'Hide password' : 'Show password',
+                          tooltip: _isPasswordVisible
+                              ? (l10n?.hidePassword ?? 'Hide password')
+                              : (l10n?.showPassword ?? 'Show password'),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -294,10 +299,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             shadowColor: brandDarkGreen.withValues(alpha: 0.35),
                           ),
                           child: isLoading
-                              ? const Row(
+                              ? Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    SizedBox(
+                                    const SizedBox(
                                       width: 20,
                                       height: 20,
                                       child: CircularProgressIndicator(
@@ -305,10 +310,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                         strokeWidth: 2.2,
                                       ),
                                     ),
-                                    SizedBox(width: 12),
+                                    const SizedBox(width: 12),
                                     Text(
-                                      'Signing In...',
-                                      style: TextStyle(
+                                      l10n?.signingIn ?? 'Signing In...',
+                                      style: const TextStyle(
                                         fontSize: 15,
                                         fontWeight: FontWeight.w700,
                                         color: Colors.white,
@@ -352,7 +357,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
                                 Text(
-                                  'New to Green Africa Farm? ',
+                                  l10n?.newToGreenAfrica ?? 'New to Green Africa Farm? ',
                                   style: GoogleFonts.plusJakartaSans(
                                     fontSize: 13,
                                     color: const Color(0xFF475569),
@@ -368,7 +373,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   ),
                                   borderRadius: BorderRadius.circular(4),
                                   child: Text(
-                                    'Create an account',
+                                    l10n?.createAnAccount ?? 'Create an account',
                                     style: GoogleFonts.plusJakartaSans(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w800,
@@ -407,7 +412,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             color: brandTitleGreen,
                           ),
                           label: Text(
-                            'Back to Home',
+                            l10n?.backToHomeTitle ?? 'Back to Home',
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w700,

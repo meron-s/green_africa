@@ -56,12 +56,14 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
         email.isEmpty ||
         mobile.isEmpty ||
         password.isEmpty) {
-      const msg = 'Please fill in all required fields';
+      final msg =
+          AppLocalizations.of(context)?.pleaseFillRequiredFields ??
+          'Please fill in all required fields';
       setState(() => _errorMessage = msg);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(msg),
-          backgroundColor: Color(0xFFDC2626),
+          backgroundColor: const Color(0xFFDC2626),
         ),
       );
       return;
@@ -173,7 +175,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                'Green Africa Farm',
+                                l10n?.appName ?? 'Green Africa Farm',
                                 style: GoogleFonts.fraunces(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w700,
@@ -182,7 +184,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                                 ),
                               ),
                               Text(
-                                'FARM TO MARKET',
+                                l10n?.farmToMarket ?? 'FARM TO MARKET',
                                 style: GoogleFonts.inter(
                                   fontSize: 8.5,
                                   fontWeight: FontWeight.w700,
@@ -209,7 +211,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Join the Green Africa Farm community today. Free & fast!',
+                        l10n?.signupSubtitle ??
+                            'Join the Green Africa Farm community today. Free & fast!',
                         style: GoogleFonts.inter(
                           fontSize: 14,
                           color: textDark.withValues(alpha: 0.65),
@@ -359,7 +362,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                                     ),
                                     const SizedBox(width: 12),
                                     Text(
-                                      'Creating Account...',
+                                      l10n?.creatingAccount ?? 'Creating Account...',
                                       style: GoogleFonts.inter(
                                         fontSize: 15.5,
                                         fontWeight: FontWeight.w600,
@@ -432,7 +435,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                           ),
                           child: Text(
-                            '← Back to Home',
+                            '← ${l10n?.backToHomeTitle ?? 'Back to Home'}',
                             style: GoogleFonts.inter(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w500,

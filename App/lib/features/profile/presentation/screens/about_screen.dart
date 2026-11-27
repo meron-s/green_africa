@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:ecommerce_app_1/core/widgets/app_brand_logo.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:ecommerce_app_1/l10n/app_localizations.dart';
 
 class AboutScreen extends StatefulWidget {
   const AboutScreen({super.key});
@@ -138,10 +139,11 @@ Address: Addis Ababa, Ethiopia
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: const Color(0xFFF9F9F9),
       appBar: AppBar(
-        title: Text("About", style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, color: Colors.black)),
+        title: Text(l10n?.aboutTitle ?? "About", style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, color: Colors.black)),
         centerTitle: true,
         backgroundColor: Colors.white,
         elevation: 0,
@@ -164,82 +166,82 @@ Address: Addis Ababa, Ethiopia
               ),
             ),
             const SizedBox(height: 15),
-            Text("Green Africa Farm", style: GoogleFonts.plusJakartaSans(fontSize: 24, fontWeight: FontWeight.bold)),
-            Text("Version 1.0.0", style: GoogleFonts.plusJakartaSans(color: Colors.grey, fontSize: 14)),
+            Text(l10n?.appName ?? "Green Africa Farm", style: GoogleFonts.plusJakartaSans(fontSize: 24, fontWeight: FontWeight.bold)),
+            Text(l10n?.version ?? "Version 1.0.0", style: GoogleFonts.plusJakartaSans(color: Colors.grey, fontSize: 14)),
             const SizedBox(height: 30),
 
-            _buildSectionHeader("About Us"),
+            _buildSectionHeader(l10n?.aboutUs ?? "About Us"),
             _buildInfoCard(
               "Your Complete Farm Source – Crops & Livestock, One App\n\nWelcome to Green Africa Farm. We are the premier e-commerce platform built for modern farmers and agriculture enthusiasts. With Green Africa Farm, every input and produce your farm needs is just a tap away.",
             ),
 
             const SizedBox(height: 20),
-            _buildSectionHeader("The Problem We Saw"),
+            _buildSectionHeader(l10n?.theProblemWeSaw ?? "The Problem We Saw"),
             _buildInfoCard(
               "For too long, agricultural supply chains have been divided. Crop farmers buy from agro-dealers. Livestock keepers travel to animal health stores. If you do both, you waste precious time, fuel, and money moving between different suppliers.\n\nGreen Africa Farm was born to fix that.",
             ),
 
             const SizedBox(height: 20),
-            _buildSectionHeader("Our Mission"),
+            _buildSectionHeader(l10n?.ourMission ?? "Our Mission"),
             _buildInfoCard(
               "To become the most trusted, one-stop digital source for verified agricultural and livestock production inputs across Africa. We empower farmers to save time, reduce costs, and increase yields – whether from the soil or the animal pen.",
             ),
 
             const SizedBox(height: 20),
-            _buildSectionHeader("What We Offer Under One Digital Roof"),
+            _buildSectionHeader(l10n?.whatWeOffer ?? "What We Offer Under One Digital Roof"),
             _buildInfoCard(
               "🌱 Crop Production Inputs\n\n· Certified seeds (maize, rice, vegetables, legumes)\n· Liquid and granular fertilizers (NPK, Urea, organic)\n· Crop protection: herbicides, insecticides, fungicides\n· Soil amendments and growth stimulants\n· Irrigation accessories and shade nets\n\n🐄 Livestock Production Inputs\n\n· Quality animal feed (dairy meal, layers mash, broiler starter, pig grower)\n· Veterinary medicines, vaccines, and dewormers\n· Livestock health supplements and minerals\n· Day-old chicks, weaner pigs, and goat kids (from verified hatcheries)\n· Animal health equipment (syringes, drench guns, hoof trimmers)\n· Dairy hygiene (teat dips, udder washes, milking filters)",
             ),
 
             const SizedBox(height: 20),
-            _buildSectionHeader("Why Farmers Choose Green Africa Farm"),
+            _buildSectionHeader(l10n?.whyFarmersChoose ?? "Why Farmers Choose Green Africa Farm"),
             _buildInfoCard(
               "1. Verified Quality, Zero Compromise\nEvery product on Green Africa Farm comes from licensed manufacturers or authorized distributors. We batch-test crop chemicals and check feed expiration dates before dispatch. No fakes. No expired goods.\n\n2. Smart Logistics for Both Farm Types\n\n· Crop inputs ship in moisture-proof packaging.\n· Livestock biologics (vaccines, semen) travel in our cold-chain vehicles.\n· Bulk feed and fertilizer come via flatbed trucks.\n· You can split one order: crop inputs delivered Monday, livestock feed Wednesday – at no extra coordination cost.\n\n3. Expert Support, Not Just a Cart\nOur in-app helpline connects you to agronomists (for crop questions) and animal health technicians (for livestock issues). If you are unsure which pesticide kills a new pest or which vaccine schedule your goats need – just ask.\n\n4. Built for Low-Connectivity Areas\n\n· Works offline – add to cart without internet.\n· USSD fallback option for basic ordering.\n· Voice notes in local languages to describe what you need.\n\n5. Farmer Rewards Program\nEvery purchase earns FarmCoins. Redeem them for discounts on your next bag of feed, packet of seeds, or even free veterinary consultation.",
             ),
 
             const SizedBox(height: 20),
-            _buildSectionHeader("Who Is Green Africa Farm For?"),
+            _buildSectionHeader(l10n?.whoIsItFor ?? "Who Is Green Africa Farm For?"),
             _buildInfoCard(
               "· Mixed crop-livestock farmers: The backbone of food production.\n· Dairy and poultry farmers: Who need consistent, high-quality feed and animal health products.\n· Vegetable and cereal growers: Requiring timely seeds, fertilizers, and crop protection.\n· Agri-retailers and cooperatives: Wanting bulk ordering and scheduled deliveries for their members.\n· New farmers: Starting both a garden and a small goat or chicken project.",
             ),
 
             const SizedBox(height: 20),
-            _buildSectionHeader("Our Core Values"),
+            _buildSectionHeader(l10n?.ourCoreValues ?? "Our Core Values"),
             _buildValueCard(
               icon: Icons.check_circle_rounded,
-              title: "Honesty",
-              description: "Every product label, expiry date, and price is transparent.",
+              title: l10n?.honestyTitle ?? "Honesty",
+              description: l10n?.honestyDesc ?? "Every product label, expiry date, and price is transparent.",
             ),
             _buildValueCard(
               icon: Icons.thumb_up_rounded,
-              title: "Reliability",
-              description: "If we say \"delivery by Thursday,\" we deliver by Thursday.",
+              title: l10n?.reliabilityTitle ?? "Reliability",
+              description: l10n?.reliabilityDesc ?? "If we say \"delivery by Thursday,\" we deliver by Thursday.",
             ),
             _buildValueCard(
               icon: Icons.group_rounded,
-              title: "Inclusivity",
-              description: "We serve the one-acre farmer and the hundred-acre farmer equally.",
+              title: l10n?.inclusivityTitle ?? "Inclusivity",
+              description: l10n?.inclusivityDesc ?? "We serve the one-acre farmer and the hundred-acre farmer equally.",
             ),
             _buildValueCard(
               icon: Icons.lightbulb_rounded,
-              title: "Innovation",
-              description: "We constantly add features like planting calendars and livestock health reminders.",
+              title: l10n?.innovationTitle ?? "Innovation",
+              description: l10n?.innovationDesc ?? "We constantly add features like planting calendars and livestock health reminders.",
             ),
 
             const SizedBox(height: 20),
-            _buildSectionHeader("Our Promise to You"),
+            _buildSectionHeader(l10n?.ourPromise ?? "Our Promise to You"),
             _buildInfoCard(
               "Green Africa Farm is not just a marketplace. We are your partner in productivity. When your crops thrive and your animals flourish, we succeed too. That is why we stand behind every product sold on our platform.\n\n> Yonas:\n· Easy returns: Damaged or incorrect input? We replace it free.\n· Transparent pricing: No hidden delivery fees. See total cost before checkout.\n· Farmer education: Free articles, videos, and live Q&A sessions on crop and livestock management.",
             ),
 
             const SizedBox(height: 20),
-            _buildSectionHeader("Join the Green Africa Farm Movement"),
+            _buildSectionHeader(l10n?.joinMovement ?? "Join the Green Africa Farm Movement"),
             _buildInfoCard(
               "Stop running from shop to shop. Stop worrying about fake inputs. Stop paying separate delivery fees for crop and animal supplies.\n\nDownload Green Africa Farm today – available on Google Play and the App Store.\n\nOne farm. One app. Endless possibilities.\n\n\"From seed to feed, from sprout to snout – Green Africa Farm has your farm covered.\"\n\nSincerely,\n\nThe Green Africa Farm Team\nFarmers, agronomists, veterinarians, and technologists – united for your success.",
             ),
 
             const SizedBox(height: 30),
-            _buildSectionHeader("Follow Us"),
+            _buildSectionHeader(l10n?.followUs ?? "Follow Us"),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 10),
               child: Row(
@@ -252,26 +254,26 @@ Address: Addis Ababa, Ethiopia
               ),
             ),
 
-            _buildSectionHeader("Legal"),
+            _buildSectionHeader(l10n?.legal ?? "Legal"),
             _buildListCard([
               _buildListTile(
                 Icons.description_outlined,
-                'Terms of Service',
+                l10n?.termsOfService ?? 'Terms of Service',
                 null,
                 showArrow: true,
-                onTap: () => _showLegalContent('Terms of Service', _termsOfService),
+                onTap: () => _showLegalContent(l10n?.termsOfService ?? 'Terms of Service', _termsOfService),
               ),
               _buildListTile(
                 Icons.privacy_tip_outlined,
-                'Privacy Policy',
+                l10n?.privacyPolicy ?? 'Privacy Policy',
                 null,
                 showArrow: true,
-                onTap: () => _showLegalContent('Privacy Policy', _privacyPolicy),
+                onTap: () => _showLegalContent(l10n?.privacyPolicy ?? 'Privacy Policy', _privacyPolicy),
               ),
             ]),
 
             const SizedBox(height: 40),
-            Text("© 2026 Green Africa Farm. All rights reserved.", style: GoogleFonts.plusJakartaSans(color: Colors.grey, fontSize: 12)),
+            Text(l10n?.allRightsReserved ?? "© 2026 Green Africa Farm. All rights reserved.", style: GoogleFonts.plusJakartaSans(color: Colors.grey, fontSize: 12)),
             const SizedBox(height: 30),
           ],
         ),

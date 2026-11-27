@@ -232,9 +232,12 @@ class SavedProductCard extends ConsumerWidget {
                             final merchantId = item.merchantId;
                             if (merchantId.isEmpty) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Chat not available for this item'),
-                                  duration: Duration(seconds: 2),
+                                SnackBar(
+                                  content: Text(
+                                    AppLocalizations.of(context)?.chatNotAvailable ??
+                                        'Chat not available for this item',
+                                  ),
+                                  duration: const Duration(seconds: 2),
                                   behavior: SnackBarBehavior.floating,
                                 ),
                               );
@@ -267,7 +270,11 @@ class SavedProductCard extends ConsumerWidget {
                               if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
-                                    content: Text('Error: $e'),
+                                    content: Text(
+                                      AppLocalizations.of(context)
+                                              ?.errorWithMessage(e.toString()) ??
+                                          'Error: $e',
+                                    ),
                                     backgroundColor: Colors.red.shade700,
                                   ),
                                 );

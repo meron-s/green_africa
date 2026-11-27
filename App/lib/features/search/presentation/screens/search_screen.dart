@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:ecommerce_app_1/core/localization/category_localizer.dart';
 import 'package:ecommerce_app_1/core/utils/product_grid_metrics.dart';
+import 'package:ecommerce_app_1/l10n/app_localizations.dart';
 import 'package:ecommerce_app_1/core/widgets/shimmer_loading.dart';
 import 'package:ecommerce_app_1/features/home/presentation/widgets/product_card.dart';
 import 'package:ecommerce_app_1/features/home/presentation/widgets/product_skeleton.dart';
@@ -170,7 +172,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             color: const Color(0xFF111827),
                           ),
                           decoration: InputDecoration(
-                            hintText: 'Search products, brands, models...',
+                            hintText: AppLocalizations.of(context)?.searchProductsModelsHint ??
+                                'Search products, brands, models...',
                             hintStyle: GoogleFonts.plusJakartaSans(
                               fontSize: 13.5,
                               color: const Color(0xFF9CA3AF),
@@ -404,7 +407,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '${state.total} product${state.total != 1 ? 's' : ''} found',
+                state.total == 1
+                    ? (AppLocalizations.of(context)?.oneProductFound ?? '1 product found')
+                    : (AppLocalizations.of(context)?.nProductsFound(state.total) ??
+                        '${state.total} products found'),
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
@@ -479,7 +485,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               ),
               child: Center(
                 child: Text(
-                  cat,
+                  cat == 'All'
+                      ? (AppLocalizations.of(context)?.all ?? 'All')
+                      : context.trCategory(cat),
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 12.5,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
@@ -494,12 +502,27 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     );
   }
 
+  String _localizedSortLabel(BuildContext context, String sortValue) {
+    final l10n = AppLocalizations.of(context);
+    switch (sortValue) {
+      case 'relevance':
+        return l10n?.mostRelevant ?? 'Most Relevant';
+      case 'newest':
+        return l10n?.newestArrivals ?? 'Newest Arrivals';
+      case 'price_asc':
+        return l10n?.priceLowToHigh ?? 'Price: Low to High';
+      case 'price_desc':
+        return l10n?.priceHighToLow ?? 'Price: High to Low';
+      case 'discount':
+        return l10n?.biggestDiscount ?? 'Biggest Discount';
+      default:
+        return l10n?.mostRelevant ?? 'Most Relevant';
+    }
+  }
+
   Widget _buildSortDropdown(SearchState state, SearchNotifier notifier) {
     final currentSort = state.filters.sort;
-    final currentLabel = sortOptions.firstWhere(
-      (opt) => opt['value'] == currentSort,
-      orElse: () => sortOptions.first,
-    )['label']!;
+    final currentLabel = _localizedSortLabel(context, currentSort);
 
     return PopupMenuButton<String>(
       onSelected: (val) => notifier.setSort(val),
@@ -529,7 +552,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  opt['label']!,
+                  _localizedSortLabel(context, opt['value']!),
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 13,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,

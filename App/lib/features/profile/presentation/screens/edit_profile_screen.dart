@@ -60,7 +60,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     final mob = _mobileCtrl.text.trim();
 
     if (fName.isEmpty) {
-      _snack(l10n.firstName + ' is required', isError: true);
+      _snack(l10n.fieldIsRequired(l10n.firstName), isError: true);
       return;
     }
 
@@ -95,7 +95,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         Navigator.pop(context, true);
       }
     } catch (e) {
-      String errorMessage = 'Failed to update profile. Please try again.';
+      String errorMessage = l10n.profileUpdateFailed;
       if (e is Exception) {
         final errStr = e.toString();
         if (errStr.contains('message:')) {

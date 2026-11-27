@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:ecommerce_app_1/features/home/presentation/providers/home_providers.dart';
 import 'package:ecommerce_app_1/features/home/data/models/blog_model.dart';
 import 'package:ecommerce_app_1/features/home/presentation/screens/blog_detail_screen.dart';
+import 'package:ecommerce_app_1/l10n/app_localizations.dart';
 
 class NewArrivalsAdsPage extends ConsumerStatefulWidget {
   const NewArrivalsAdsPage({super.key});
@@ -18,6 +19,7 @@ class _NewArrivalsAdsPageState extends ConsumerState<NewArrivalsAdsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final newArrivalsAds = ref.watch(newArrivalsAdsProvider);
     final filters = ['Newest', 'A-Z'];
 
@@ -32,7 +34,7 @@ class _NewArrivalsAdsPageState extends ConsumerState<NewArrivalsAdsPage> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          'New Arrivals',
+          l10n?.newArrivals ?? 'New Arrivals',
           style: GoogleFonts.plusJakartaSans(
             color: Colors.green.shade900,
             fontWeight: FontWeight.w900,
@@ -89,7 +91,8 @@ class _NewArrivalsAdsPageState extends ConsumerState<NewArrivalsAdsPage> {
             child: Row(
               children: [
                 Text(
-                  '${newArrivalsAds.length} New Arrivals',
+                  l10n?.nNewArrivals(newArrivalsAds.length) ??
+                      '${newArrivalsAds.length} New Arrivals',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -101,7 +104,7 @@ class _NewArrivalsAdsPageState extends ConsumerState<NewArrivalsAdsPage> {
           ),
           Expanded(
             child: newArrivalsAds.isEmpty
-                ? _buildEmptyState()
+                ? _buildEmptyState(context)
                 : ListView.builder(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     physics: const BouncingScrollPhysics(),
@@ -120,7 +123,8 @@ class _NewArrivalsAdsPageState extends ConsumerState<NewArrivalsAdsPage> {
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -132,7 +136,7 @@ class _NewArrivalsAdsPageState extends ConsumerState<NewArrivalsAdsPage> {
           ),
           const SizedBox(height: 16),
           Text(
-            'No New Arrivals',
+            l10n?.noNewArrivals ?? 'No New Arrivals',
             style: GoogleFonts.plusJakartaSans(
               fontSize: 18,
               fontWeight: FontWeight.w700,
@@ -141,7 +145,7 @@ class _NewArrivalsAdsPageState extends ConsumerState<NewArrivalsAdsPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Check back soon for new products',
+            l10n?.checkBackSoon ?? 'Check back soon for new products',
             style: GoogleFonts.plusJakartaSans(
               fontSize: 14,
               color: Colors.grey.shade400,
@@ -245,7 +249,7 @@ class _NewArrivalsAdsPageState extends ConsumerState<NewArrivalsAdsPage> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      _formatDate(ad.createdAt),
+                      _formatDate(context, ad.createdAt),
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 11,
                         color: Colors.grey.shade500,
@@ -264,6 +268,10 @@ class _NewArrivalsAdsPageState extends ConsumerState<NewArrivalsAdsPage> {
 
   Widget _buildFilterChip(String label) {
     final isSelected = _activeFilter == label;
+    final l10n = AppLocalizations.of(context);
+    final displayLabel = label == 'Newest'
+        ? (l10n?.newest ?? label)
+        : (label == 'A-Z' ? (l10n?.filterAZ ?? label) : label);
     return GestureDetector(
       onTap: () => setState(() => _activeFilter = label),
       child: AnimatedContainer(
@@ -290,7 +298,7 @@ class _NewArrivalsAdsPageState extends ConsumerState<NewArrivalsAdsPage> {
               : null,
         ),
         child: Text(
-          label,
+          displayLabel,
           style: TextStyle(
             color: isSelected ? Colors.white : Colors.green.shade800,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
@@ -312,19 +320,20 @@ class _NewArrivalsAdsPageState extends ConsumerState<NewArrivalsAdsPage> {
     }
   }
 
-  String _formatDate(DateTime date) {
+  String _formatDate(BuildContext context, DateTime date) {
+    final l10n = AppLocalizations.of(context);
     final now = DateTime.now();
     final difference = now.difference(date);
 
     if (difference.inDays == 0) {
       if (difference.inHours == 0) {
-        return '${difference.inMinutes}m ago';
+        return l10n?.minutesAgo(difference.inMinutes) ?? '${difference.inMinutes}m ago';
       }
-      return '${difference.inHours}h ago';
+      return l10n?.hoursAgo(difference.inHours) ?? '${difference.inHours}h ago';
     } else if (difference.inDays == 1) {
-      return 'Yesterday';
+      return l10n?.yesterday ?? 'Yesterday';
     } else if (difference.inDays < 7) {
-      return '${difference.inDays}d ago';
+      return l10n?.daysAgo(difference.inDays) ?? '${difference.inDays}d ago';
     } else {
       return '${date.day}/${date.month}/${date.year}';
     }

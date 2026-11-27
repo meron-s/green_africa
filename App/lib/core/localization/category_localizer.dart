@@ -108,6 +108,182 @@ class CategoryLocalizer {
       'so': 'Dhammaan Qeybaha',
     },
     'all': {'am': 'ሁሉም', 'om': 'Hunda', 'so': 'Dhammaan'},
+    'general': {'am': 'አጠቃላይ', 'om': 'Waliigala', 'so': 'Guud'},
+    'agriculture': {'am': 'ግብርና', 'om': 'Qonnaa', 'so': 'Beeraha'},
+    'vehicles': {
+      'am': 'ተሽከርካሪዎች',
+      'om': 'Konkolaattota',
+      'so': 'Gaadiidka',
+    },
+    'property': {
+      'am': 'ንብረትና ቤቶች',
+      'om': 'Qabeenyaa fi Mana',
+      'so': 'Hanti & Guryo',
+    },
+    'phones & tablets': {
+      'am': 'ስልኮችና ታብሌቶች',
+      'om': 'Bilbilootaa fi Taableetota',
+      'so': 'Taleefannada & Taableetyada',
+    },
+    'electronics': {
+      'am': 'ኤሌክትሮኒክስ',
+      'om': 'Elektirooniksii',
+      'so': 'Elektaroonigga',
+    },
+    'home, furniture & appliances': {
+      'am': 'የቤት ዕቃዎችና ፈርኒቸር',
+      'om': 'Meeshaalee Manaa fi Furnicharii',
+      'so': 'Agabka Guriga & Qalabka',
+    },
+    'home & furniture': {
+      'am': 'ቤትና ፈርኒቸር',
+      'om': 'Mana fi Furnicharii',
+      'so': 'Guriga & Alaabta',
+    },
+    'furniture': {
+      'am': 'ፈርኒቸር',
+      'om': 'Furnicharii',
+      'so': 'Alaabta Guriga',
+    },
+
+    // Marketplace Subcategories
+    'motorcycles': {
+      'am': 'ሞተር ሳይክሎች',
+      'om': 'Mootar Saayikiloota',
+      'so': 'Mootooyinka',
+    },
+    'commercial vehicles': {
+      'am': 'የንግድ ተሽከርካሪዎች',
+      'om': 'Konkolaattota Daldalaa',
+      'so': 'Gaadiidka Ganacsiga',
+    },
+    'cars': {'am': 'መኪኖች', 'om': 'Konkolaattota', 'so': 'Baabuurta'},
+    'trucks & tippers': {
+      'am': 'ከባድ መኪኖችና ገልባጮች',
+      'om': 'Tiraakota Gurguddoo',
+      'so': 'Gaadiidka Xamuulka',
+    },
+    'parts & batteries': {
+      'am': 'መለዋወጫዎችና ባትሪዎች',
+      'om': 'Meeshaalee Jijjiirraa fi Baatirii',
+      'so': 'Qaybaha Beddelka & Baytariyada',
+    },
+    'warehouses': {'am': 'መጋዘኖች', 'om': 'Kuusaalee', 'so': 'Bakhaarrada'},
+    'commercial buildings': {
+      'am': 'የንግድ ሕንፃዎች',
+      'om': 'Gamoowwan Daldalaa',
+      'so': 'Dhismayaasha Ganacsiga',
+    },
+    'land & plots': {
+      'am': 'መሬትና ቦታዎች',
+      'om': 'Lafa fi Boqonnaa',
+      'so': 'Dhulka & Boosaska',
+    },
+    'storage facilities': {
+      'am': 'የማከማቻ ቦታዎች',
+      'om': 'Bakka Kuusaa',
+      'so': 'Xarumaha Kaydinta',
+    },
+    'residential': {
+      'am': 'መኖሪያ ቤቶች',
+      'om': 'Mana Jireenyaa',
+      'so': 'Guryaha La Dego',
+    },
+    'smartphones 5g': {
+      'am': '5G ስማርት ስልኮች',
+      'om': 'Bilbiloota 5G',
+      'so': 'Taleefannada Casriga 5G',
+    },
+    'tablets & ipads': {
+      'am': 'ታብሌቶችና አይፓዶች',
+      'om': 'Taableetotaa fi iPad',
+      'so': 'Taableetyada & iPad',
+    },
+    'smartwatches': {
+      'am': 'ስማርት ሰዓቶች',
+      'om': 'Sa\'aatii Ammayyaa',
+      'so': 'Saacadaha Casriga ah',
+    },
+    'accessories & cables': {
+      'am': 'ተጨማሪ ዕቃዎችና ኬብሎች',
+      'om': 'Meeshaalee Dabalataa fi Keebiloota',
+      'so': 'Qalabka Dheeraadka & Fiilooyinka',
+    },
+    'laptops & computers': {
+      'am': 'ላፕቶፖችና ኮምፒውተሮች',
+      'om': 'Laaptooppiiwwanii fi Kompiitaroota',
+      'so': 'Laabtoobyada & Kombuyuutarada',
+    },
+    'solar & energy systems': {
+      'am': 'የፀሐይና የኃይል ሥርዓቶች',
+      'om': 'Siisteemii Soolaaraa fi Aangoo',
+      'so': 'Nidaamka Cadceedda & Tamarta',
+    },
+    'audio & headphones': {
+      'am': 'የድምፅ መሳሪያዎችና ሄድፎኖች',
+      'om': 'Meeshaalee Sagalee fi Heedfoonii',
+      'so': 'Qalabka Codka & Dhegeysiga',
+    },
+    'drones & sensors': {
+      'am': 'ድሮኖችና ዳሳሾች',
+      'om': 'Diroonotaa fi Seensaroota',
+      'so': 'Diyaaradaha aan Duuliyaha lahayn & Dareemayaasha',
+    },
+    'smart appliances': {
+      'am': 'ዘመናዊ የቤት መገልገያዎች',
+      'om': 'Meeshaalee Manaa Ammayyaa',
+      'so': 'Qalabka Guriga ee Casriga ah',
+    },
+    'living room sofas': {
+      'am': 'የሳሎን ሶፋዎች',
+      'om': 'Soofaa Mana Keessummaa',
+      'so': 'Fadhiga Qolka Fadhiga',
+    },
+    'mattresses & beds': {
+      'am': 'ፍራሾችና አልጋዎች',
+      'om': 'Furaashii fi Siree',
+      'so': 'Joodariyada & Sariiraha',
+    },
+    'shelves & storage': {
+      'am': 'መደርደሪያዎችና ማከማቻ',
+      'om': 'Sheelfii fi Kuusaa',
+      'so': 'Khaafadaha & Kaydinta',
+    },
+    'kitchen appliances': {
+      'am': 'የኩሽና ዕቃዎች',
+      'om': 'Meeshaalee Kushinaa',
+      'so': 'Qalabka Jikada',
+    },
+    'dining furniture': {
+      'am': 'የመመገቢያ ጠረጴዛና ወንበሮች',
+      'om': 'Furnicharii Nyaataa',
+      'so': 'Miisaska & Kuraasta Cuntada',
+    },
+    'fresh oranges': {
+      'am': 'ትኩስ ብርቱካን',
+      'om': 'Burtukaana Haaraa',
+      'so': 'Liin Macaan Cusub',
+    },
+    'sweet peaches': {
+      'am': 'ጣፋጭ ኮክ',
+      'om': 'Kookii Mi\'aawaa',
+      'so': 'Khudaar Macaan (Peach)',
+    },
+    'apples & pears': {
+      'am': 'ፖምና ፒርስ',
+      'om': 'Appilii fi Piirsii',
+      'so': 'Tufaax & Peeras',
+    },
+    'citrus crates': {
+      'am': 'የብርቱካንና ሎሚ ሳጥኖች',
+      'om': 'Saanduqa Burtukaanaa',
+      'so': 'Sandaqyada Liinta',
+    },
+    'tropical fruits': {
+      'am': 'የሞቃታማ አካባቢ ፍራፍሬዎች',
+      'om': 'Fuduraalee Hoo\'aa',
+      'so': 'Miraha Kulaylaha',
+    },
 
     // ==========================================
     // SUBCATEGORIES
@@ -367,7 +543,33 @@ class CategoryLocalizer {
       'om': 'Gatii Gadi-aanaa',
       'so': 'Qiimaha ugu Hooseeya',
     },
-    'newest': {'am': 'አዳዲስ', 'om': 'Haaraa', 'so': 'Kuwa Cusub'},
+    'highest price': {
+      'am': 'ከፍተኛ ዋጋ',
+      'om': 'Gatii Olaanaa',
+      'so': 'Qiimaha ugu Sarreeya',
+    },
+    'newest': {'am': 'አዲስ', 'om': 'Haaraa', 'so': 'Kuwa Cusub'},
+    'brand new': {'am': 'አዲስ', 'om': 'Haaraa', 'so': 'Cusub'},
+    'brand new sealed': {
+      'am': 'በካርቶን የታሸገ አዲስ',
+      'om': 'Haaraa Saamsamaa',
+      'so': 'Cusub oo Xiran',
+    },
+    'used (like new)': {
+      'am': 'ያገለገለ (እንደ አዲስ)',
+      'om': 'Kan Fayyadame (Akka Haaraa)',
+      'so': 'La Isticmaalay (Sida Cusub)',
+    },
+    'foreign used (clean)': {
+      'am': 'ከውጭ የገባ ንፁህ ያገለገለ',
+      'om': 'Kan Alaa Dhufe Qulqulluu',
+      'so': 'Dibadda Ka Yimid oo Nadiif ah',
+    },
+    'refurbished': {
+      'am': 'የታደሰ',
+      'om': 'Kan Haaromfame',
+      'so': 'La Cusboonaysiiyay',
+    },
     'a-z': {'am': 'ከሀ - ፐ', 'om': 'A-Z', 'so': 'A-Z'},
     'filter': {'am': 'አጣራ', 'om': 'Calali', 'so': 'Kala-sooc'},
     'organic': {'am': 'ኦርጋኒክ', 'om': 'Orgaanikii', 'so': 'Dabiici'},

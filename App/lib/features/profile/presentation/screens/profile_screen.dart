@@ -23,7 +23,7 @@ class ProfileScreen extends ConsumerWidget {
     final user = authState.value;
     const primaryGreen = AppColors.emerald700;
 
-    final String displayName = user?.fullName ?? 'Green Africa Farm User';
+    final String displayName = user?.fullName ?? (AppLocalizations.of(context)?.defaultUserName ?? 'Green Africa Farm User');
     final String displayEmail = user?.email ?? '';
     final String displayRole = user?.role ?? 'user';
     final l10n = AppLocalizations.of(context)!;
@@ -54,7 +54,7 @@ class ProfileScreen extends ConsumerWidget {
               ProfileMenuTile(
                 icon: Icons.person_outline_rounded,
                 title: l10n.editProfileInfo,
-                trailingText: 'Personal',
+                trailingText: l10n.personalTag,
                 onTap: () async {
                   await Navigator.push(
                     context,
@@ -68,7 +68,7 @@ class ProfileScreen extends ConsumerWidget {
               ProfileMenuTile(
                 icon: Icons.lock_reset_rounded,
                 title: l10n.changeSecurityPin,
-                trailingText: 'Security',
+                trailingText: l10n.securityTag,
                 onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute(builder: (_) => const ChangePinScreen()),
@@ -79,7 +79,7 @@ class ProfileScreen extends ConsumerWidget {
               ProfileMenuTile(
                 icon: Icons.forum_outlined,
                 title: l10n.merchantCustomerChats,
-                trailingText: 'Direct',
+                trailingText: l10n.directTag,
                 onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute(builder: (_) => const ChatGatekeeperScreen()),
@@ -104,7 +104,7 @@ class ProfileScreen extends ConsumerWidget {
                 child: ElevatedButton.icon(
                   onPressed: () => _showLogoutDialog(context, ref),
                   icon: const Icon(Icons.power_settings_new_rounded, color: Colors.white),
-                  label: Text('LOGOUT', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, letterSpacing: 1.2)),
+                  label: Text(l10n.logout.toUpperCase(), style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, letterSpacing: 1.2)),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.emerald800,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
@@ -114,7 +114,7 @@ class ProfileScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 25),
               Text(
-                'Version 1.0.0 (Stable)',
+                l10n.version,
                 style: GoogleFonts.plusJakartaSans(color: Colors.grey.shade400, fontSize: 12),
               ),
               const SizedBox(height: 100),

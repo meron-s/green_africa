@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:ecommerce_app_1/core/localization/category_localizer.dart';
+import 'package:ecommerce_app_1/l10n/app_localizations.dart';
 
 class SearchHistoryChips extends StatelessWidget {
   final List<String> recentSearches;
@@ -30,6 +32,7 @@ class SearchHistoryChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       children: [
@@ -43,7 +46,7 @@ class SearchHistoryChips extends StatelessWidget {
                   const Icon(Icons.history_rounded, size: 18, color: Color(0xFF4B5563)),
                   const SizedBox(width: 8),
                   Text(
-                    'Recent Searches',
+                    l10n?.recentSearches ?? 'Recent Searches',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 14.5,
                       fontWeight: FontWeight.w700,
@@ -55,7 +58,7 @@ class SearchHistoryChips extends StatelessWidget {
               GestureDetector(
                 onTap: onClearAllRecent,
                 child: Text(
-                  'Clear all',
+                  l10n?.clearAll ?? 'Clear all',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
@@ -123,7 +126,7 @@ class SearchHistoryChips extends StatelessWidget {
             const Icon(Icons.trending_up_rounded, size: 18, color: Color(0xFF176B3A)),
             const SizedBox(width: 8),
             Text(
-              'Popular Searches',
+              l10n?.popularSearches ?? 'Popular Searches',
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 14.5,
                 fontWeight: FontWeight.w700,
@@ -163,7 +166,7 @@ class SearchHistoryChips extends StatelessWidget {
             const Icon(Icons.category_outlined, size: 18, color: Color(0xFF176B3A)),
             const SizedBox(width: 8),
             Text(
-              'Explore by Category',
+              l10n?.exploreByCategory ?? 'Explore by Category',
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 14.5,
                 fontWeight: FontWeight.w700,
@@ -219,7 +222,7 @@ class SearchHistoryChips extends StatelessWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        name,
+                        context.trCategory(name),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.plusJakartaSans(
