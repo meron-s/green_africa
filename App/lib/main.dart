@@ -123,7 +123,7 @@ class GreenAfricaApp extends ConsumerWidget {
               return supported;
             }
           }
-          return const Locale('en');
+          return const Locale('am');
         },
         theme: AppTheme.lightTheme,
         navigatorKey: NavigationService().navigatorKey,

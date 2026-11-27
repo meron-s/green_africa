@@ -10,7 +10,7 @@ class LocaleNotifier extends Notifier<Locale> {
   @override
   Locale build() {
     _loadSaved();
-    return const Locale('en');
+    return const Locale('am');
   }
 
   Future<void> _loadSaved() async {
