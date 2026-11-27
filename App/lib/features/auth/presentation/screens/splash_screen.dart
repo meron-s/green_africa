@@ -160,9 +160,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
 
                   SizedBox(height: isCompact ? 18 : 26),
 
-                  // Brand Title: "Green Africa Farm"
+                  // Brand Title: "Nazra"
                   Text(
-                    'Green Africa Farm',
+                    'Nazra',
                     style: GoogleFonts.playfairDisplay(
                       fontSize: isCompact ? 30 : 35,
                       fontWeight: FontWeight.w700,

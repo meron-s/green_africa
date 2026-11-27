@@ -18,10 +18,10 @@ class _AboutScreenState extends State<AboutScreen> {
 Last Updated: March 2026
 
 1. ACCEPTANCE OF TERMS
-By downloading, installing, or using the Green Africa Farm mobile application ("App"), you agree to be bound by these Terms of Service. If you do not agree, please do not use the App.
+By downloading, installing, or using the Nazra mobile application ("App"), you agree to be bound by these Terms of Service. If you do not agree, please do not use the App.
 
 2. DESCRIPTION OF SERVICE
-Green Africa Farm is a digital marketplace that connects Ethiopian farmers and agricultural producers directly with consumers. We facilitate the purchase and delivery of fresh, organic farm produce and agricultural inputs.
+Nazra is a digital marketplace that connects Ethiopian farmers and agricultural producers directly with consumers. We facilitate the purchase and delivery of fresh, organic farm produce and agricultural inputs.
 
 3. USER ACCOUNTS
 You must register an account to place orders. You are responsible for maintaining the confidentiality of your account credentials. You must provide accurate and complete information during registration. You must be at least 18 years old to create an account.
@@ -30,7 +30,7 @@ You must register an account to place orders. You are responsible for maintainin
 All orders are subject to product availability. Prices are listed in Ethiopian Birr (ETB). Payments are processed securely through Chapa payment gateway. Once an order is confirmed and payment is initiated, cancellations may not be possible.
 
 5. DELIVERY
-Delivery times are estimates and may vary based on location and availability. Green Africa Farm is not responsible for delays caused by circumstances beyond our control. Delivery fees, if applicable, will be displayed at checkout.
+Delivery times are estimates and may vary based on location and availability. Nazra is not responsible for delays caused by circumstances beyond our control. Delivery fees, if applicable, will be displayed at checkout.
 
 6. PRODUCT QUALITY
 We work directly with verified local farmers to ensure product quality. If you receive a damaged or incorrect product, please contact us within 24 hours of delivery.
@@ -39,10 +39,10 @@ We work directly with verified local farmers to ensure product quality. If you r
 You may not use the App for any unlawful purpose. You may not attempt to gain unauthorized access to any part of the App. You may not post false, misleading, or fraudulent information.
 
 8. INTELLECTUAL PROPERTY
-All content in the App, including logos, text, and images, is the property of Green Africa Farm and is protected by applicable intellectual property laws.
+All content in the App, including logos, text, and images, is the property of Nazra and is protected by applicable intellectual property laws.
 
 9. LIMITATION OF LIABILITY
-Green Africa Farm shall not be liable for any indirect, incidental, or consequential damages arising from your use of the App.
+Nazra shall not be liable for any indirect, incidental, or consequential damages arising from your use of the App.
 
 10. CHANGES TO TERMS
 We reserve the right to modify these Terms at any time. Continued use of the App after changes constitutes acceptance of the new Terms.
@@ -55,7 +55,7 @@ For questions about these Terms, contact us at legal@greenafricafarm.com
 Last Updated: March 2026
 
 1. INTRODUCTION
-Green Africa Farm ("we", "our", "us") is committed to protecting your personal information. This Privacy Policy explains how we collect, use, and safeguard your data.
+Nazra ("we", "our", "us") is committed to protecting your personal information. This Privacy Policy explains how we collect, use, and safeguard your data.
 
 2. INFORMATION WE COLLECT
 Personal Information: Name, email address, phone number, and delivery address provided during registration and checkout.
@@ -166,19 +166,19 @@ Address: Addis Ababa, Ethiopia
               ),
             ),
             const SizedBox(height: 15),
-            Text(l10n?.appName ?? "Green Africa Farm", style: GoogleFonts.plusJakartaSans(fontSize: 24, fontWeight: FontWeight.bold)),
+            Text(l10n?.appName ?? "Nazra", style: GoogleFonts.plusJakartaSans(fontSize: 24, fontWeight: FontWeight.bold)),
             Text(l10n?.version ?? "Version 1.0.0", style: GoogleFonts.plusJakartaSans(color: Colors.grey, fontSize: 14)),
             const SizedBox(height: 30),
 
             _buildSectionHeader(l10n?.aboutUs ?? "About Us"),
             _buildInfoCard(
-              "Your Complete Farm Source – Crops & Livestock, One App\n\nWelcome to Green Africa Farm. We are the premier e-commerce platform built for modern farmers and agriculture enthusiasts. With Green Africa Farm, every input and produce your farm needs is just a tap away.",
+              "Your Complete Farm Source – Crops & Livestock, One App\n\nWelcome to Nazra. We are the premier e-commerce platform built for modern farmers and agriculture enthusiasts. With Nazra, every input and produce your farm needs is just a tap away.",
             ),
 
             const SizedBox(height: 20),
             _buildSectionHeader(l10n?.theProblemWeSaw ?? "The Problem We Saw"),
             _buildInfoCard(
-              "For too long, agricultural supply chains have been divided. Crop farmers buy from agro-dealers. Livestock keepers travel to animal health stores. If you do both, you waste precious time, fuel, and money moving between different suppliers.\n\nGreen Africa Farm was born to fix that.",
+              "For too long, agricultural supply chains have been divided. Crop farmers buy from agro-dealers. Livestock keepers travel to animal health stores. If you do both, you waste precious time, fuel, and money moving between different suppliers.\n\nNazra was born to fix that.",
             ),
 
             const SizedBox(height: 20),
@@ -194,13 +194,13 @@ Address: Addis Ababa, Ethiopia
             ),
 
             const SizedBox(height: 20),
-            _buildSectionHeader(l10n?.whyFarmersChoose ?? "Why Farmers Choose Green Africa Farm"),
+            _buildSectionHeader(l10n?.whyFarmersChoose ?? "Why Farmers Choose Nazra"),
             _buildInfoCard(
-              "1. Verified Quality, Zero Compromise\nEvery product on Green Africa Farm comes from licensed manufacturers or authorized distributors. We batch-test crop chemicals and check feed expiration dates before dispatch. No fakes. No expired goods.\n\n2. Smart Logistics for Both Farm Types\n\n· Crop inputs ship in moisture-proof packaging.\n· Livestock biologics (vaccines, semen) travel in our cold-chain vehicles.\n· Bulk feed and fertilizer come via flatbed trucks.\n· You can split one order: crop inputs delivered Monday, livestock feed Wednesday – at no extra coordination cost.\n\n3. Expert Support, Not Just a Cart\nOur in-app helpline connects you to agronomists (for crop questions) and animal health technicians (for livestock issues). If you are unsure which pesticide kills a new pest or which vaccine schedule your goats need – just ask.\n\n4. Built for Low-Connectivity Areas\n\n· Works offline – add to cart without internet.\n· USSD fallback option for basic ordering.\n· Voice notes in local languages to describe what you need.\n\n5. Farmer Rewards Program\nEvery purchase earns FarmCoins. Redeem them for discounts on your next bag of feed, packet of seeds, or even free veterinary consultation.",
+              "1. Verified Quality, Zero Compromise\nEvery product on Nazra comes from licensed manufacturers or authorized distributors. We batch-test crop chemicals and check feed expiration dates before dispatch. No fakes. No expired goods.\n\n2. Smart Logistics for Both Farm Types\n\n· Crop inputs ship in moisture-proof packaging.\n· Livestock biologics (vaccines, semen) travel in our cold-chain vehicles.\n· Bulk feed and fertilizer come via flatbed trucks.\n· You can split one order: crop inputs delivered Monday, livestock feed Wednesday – at no extra coordination cost.\n\n3. Expert Support, Not Just a Cart\nOur in-app helpline connects you to agronomists (for crop questions) and animal health technicians (for livestock issues). If you are unsure which pesticide kills a new pest or which vaccine schedule your goats need – just ask.\n\n4. Built for Low-Connectivity Areas\n\n· Works offline – add to cart without internet.\n· USSD fallback option for basic ordering.\n· Voice notes in local languages to describe what you need.\n\n5. Farmer Rewards Program\nEvery purchase earns FarmCoins. Redeem them for discounts on your next bag of feed, packet of seeds, or even free veterinary consultation.",
             ),
 
             const SizedBox(height: 20),
-            _buildSectionHeader(l10n?.whoIsItFor ?? "Who Is Green Africa Farm For?"),
+            _buildSectionHeader(l10n?.whoIsItFor ?? "Who Is Nazra For?"),
             _buildInfoCard(
               "· Mixed crop-livestock farmers: The backbone of food production.\n· Dairy and poultry farmers: Who need consistent, high-quality feed and animal health products.\n· Vegetable and cereal growers: Requiring timely seeds, fertilizers, and crop protection.\n· Agri-retailers and cooperatives: Wanting bulk ordering and scheduled deliveries for their members.\n· New farmers: Starting both a garden and a small goat or chicken project.",
             ),
@@ -231,13 +231,13 @@ Address: Addis Ababa, Ethiopia
             const SizedBox(height: 20),
             _buildSectionHeader(l10n?.ourPromise ?? "Our Promise to You"),
             _buildInfoCard(
-              "Green Africa Farm is not just a marketplace. We are your partner in productivity. When your crops thrive and your animals flourish, we succeed too. That is why we stand behind every product sold on our platform.\n\n> Yonas:\n· Easy returns: Damaged or incorrect input? We replace it free.\n· Transparent pricing: No hidden delivery fees. See total cost before checkout.\n· Farmer education: Free articles, videos, and live Q&A sessions on crop and livestock management.",
+              "Nazra is not just a marketplace. We are your partner in productivity. When your crops thrive and your animals flourish, we succeed too. That is why we stand behind every product sold on our platform.\n\n> Yonas:\n· Easy returns: Damaged or incorrect input? We replace it free.\n· Transparent pricing: No hidden delivery fees. See total cost before checkout.\n· Farmer education: Free articles, videos, and live Q&A sessions on crop and livestock management.",
             ),
 
             const SizedBox(height: 20),
-            _buildSectionHeader(l10n?.joinMovement ?? "Join the Green Africa Farm Movement"),
+            _buildSectionHeader(l10n?.joinMovement ?? "Join the Nazra Movement"),
             _buildInfoCard(
-              "Stop running from shop to shop. Stop worrying about fake inputs. Stop paying separate delivery fees for crop and animal supplies.\n\nDownload Green Africa Farm today – available on Google Play and the App Store.\n\nOne farm. One app. Endless possibilities.\n\n\"From seed to feed, from sprout to snout – Green Africa Farm has your farm covered.\"\n\nSincerely,\n\nThe Green Africa Farm Team\nFarmers, agronomists, veterinarians, and technologists – united for your success.",
+              "Stop running from shop to shop. Stop worrying about fake inputs. Stop paying separate delivery fees for crop and animal supplies.\n\nDownload Nazra today – available on Google Play and the App Store.\n\nOne farm. One app. Endless possibilities.\n\n\"From seed to feed, from sprout to snout – Nazra has your farm covered.\"\n\nSincerely,\n\nThe Nazra Team\nFarmers, agronomists, veterinarians, and technologists – united for your success.",
             ),
 
             const SizedBox(height: 30),
@@ -273,7 +273,7 @@ Address: Addis Ababa, Ethiopia
             ]),
 
             const SizedBox(height: 40),
-            Text(l10n?.allRightsReserved ?? "© 2026 Green Africa Farm. All rights reserved.", style: GoogleFonts.plusJakartaSans(color: Colors.grey, fontSize: 12)),
+            Text(l10n?.allRightsReserved ?? "© 2026 Nazra. All rights reserved.", style: GoogleFonts.plusJakartaSans(color: Colors.grey, fontSize: 12)),
             const SizedBox(height: 30),
           ],
         ),

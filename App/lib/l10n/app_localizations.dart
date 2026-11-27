@@ -105,7 +105,7 @@ abstract class AppLocalizations {
   /// No description provided for @appName.
   ///
   /// In en, this message translates to:
-  /// **'Green Africa Farm'**
+  /// **'Nazra'**
   String get appName;
 
   /// No description provided for @tagline.
@@ -405,7 +405,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutGreenAfrica.
   ///
   /// In en, this message translates to:
-  /// **'About Green Africa Farm'**
+  /// **'About Nazra'**
   String get aboutGreenAfrica;
 
   /// No description provided for @noOrdersYet.
@@ -549,7 +549,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeToGreenAfrica.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to Green Africa Farm'**
+  /// **'Welcome to Nazra'**
   String get welcomeToGreenAfrica;
 
   /// No description provided for @signInToAccess.
@@ -903,7 +903,7 @@ abstract class AppLocalizations {
   /// No description provided for @signOutConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Are you sure you want to sign out of your Green Africa Farm account?'**
+  /// **'Are you sure you want to sign out of your Nazra account?'**
   String get signOutConfirm;
 
   /// No description provided for @signOut.
@@ -1413,7 +1413,7 @@ abstract class AppLocalizations {
   /// No description provided for @defaultPropertyDesc.
   ///
   /// In en, this message translates to:
-  /// **'Prime property listing verified on Green Africa Farm marketplace. Inquire directly for scheduled viewings and deed documentation.'**
+  /// **'Prime property listing verified on Nazra marketplace. Inquire directly for scheduled viewings and deed documentation.'**
   String get defaultPropertyDesc;
 
   /// No description provided for @defaultPhoneDesc.
@@ -1995,7 +1995,7 @@ abstract class AppLocalizations {
   /// No description provided for @newToGreenAfrica.
   ///
   /// In en, this message translates to:
-  /// **'New to Green Africa Farm? '**
+  /// **'New to Nazra? '**
   String get newToGreenAfrica;
 
   /// No description provided for @createAnAccount.
@@ -2019,7 +2019,7 @@ abstract class AppLocalizations {
   /// No description provided for @signupSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Join the Green Africa Farm community today. Free & fast!'**
+  /// **'Join the Nazra community today. Free & fast!'**
   String get signupSubtitle;
 
   /// No description provided for @creatingAccount.
@@ -2313,7 +2313,7 @@ abstract class AppLocalizations {
   /// No description provided for @defaultUserName.
   ///
   /// In en, this message translates to:
-  /// **'Green Africa Farm User'**
+  /// **'Nazra User'**
   String get defaultUserName;
 
   /// No description provided for @fieldIsRequired.
@@ -2487,13 +2487,13 @@ abstract class AppLocalizations {
   /// No description provided for @whyFarmersChoose.
   ///
   /// In en, this message translates to:
-  /// **'Why Farmers Choose Green Africa Farm'**
+  /// **'Why Farmers Choose Nazra'**
   String get whyFarmersChoose;
 
   /// No description provided for @whoIsItFor.
   ///
   /// In en, this message translates to:
-  /// **'Who Is Green Africa Farm For?'**
+  /// **'Who Is Nazra For?'**
   String get whoIsItFor;
 
   /// No description provided for @ourCoreValues.
@@ -2559,7 +2559,7 @@ abstract class AppLocalizations {
   /// No description provided for @joinMovement.
   ///
   /// In en, this message translates to:
-  /// **'Join the Green Africa Farm Movement'**
+  /// **'Join the Nazra Movement'**
   String get joinMovement;
 
   /// No description provided for @followUs.
@@ -2589,7 +2589,7 @@ abstract class AppLocalizations {
   /// No description provided for @allRightsReserved.
   ///
   /// In en, this message translates to:
-  /// **'© 2026 Green Africa Farm. All rights reserved.'**
+  /// **'© 2026 Nazra. All rights reserved.'**
   String get allRightsReserved;
 
   /// No description provided for @chatWithMerchants.

@@ -99,7 +99,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       cleaned = "251961647532";
     }
     final text = Uri.encodeComponent(
-      "Hello! I am interested in inquiring about '$productTitle' (ID: $productId) on Green Africa Farm.",
+      "Hello! I am interested in inquiring about '$productTitle' (ID: $productId) on Nazra.",
     );
     final url = Uri.parse("https://wa.me/$cleaned?text=$text");
     try {
@@ -127,7 +127,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       input = input.substring(1);
     }
     final text = Uri.encodeComponent(
-      "Hello! I am interested in inquiring about '$productTitle' (ID: $productId) on Green Africa Farm.",
+      "Hello! I am interested in inquiring about '$productTitle' (ID: $productId) on Nazra.",
     );
 
     Uri webUrl;
@@ -186,7 +186,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     HapticFeedback.lightImpact();
     final name = _product.name;
     final price = _product.formattedPrice;
-    final text = "Check out $name ($price ETB) on Green Africa Farm Marketplace!";
+    final text = "Check out $name ($price ETB) on Nazra Marketplace!";
     try {
       // ignore: deprecated_member_use
       await Share.share(text, subject: name);
@@ -565,7 +565,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             "Authentic, inspected vehicle in verified condition. Fully documented, maintained, and ready for immediate ownership transfer.";
       case ProductCategoryType.property:
         return l10n?.defaultPropertyDesc ??
-            "Prime property listing verified on Green Africa Farm marketplace. Inquire directly for scheduled viewings and deed documentation.";
+            "Prime property listing verified on Nazra marketplace. Inquire directly for scheduled viewings and deed documentation.";
       case ProductCategoryType.phone:
         return l10n?.defaultPhoneDesc ??
             "Authentic and thoroughly inspected mobile device. Unlocked, verified hardware components, and backed by seller warranty.";

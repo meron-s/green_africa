@@ -107,7 +107,7 @@ class GreenAfricaApp extends ConsumerWidget {
       ref.watch(savedProductsProvider);
 
       return MaterialApp(
-        title: 'Green Africa Farm',
+        title: 'Nazra',
         debugShowCheckedModeBanner: false,
         locale: locale,
         supportedLocales: AppLocalizations.supportedLocales,

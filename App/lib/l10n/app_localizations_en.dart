@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appName => 'Green Africa Farm';
+  String get appName => 'Nazra';
 
   @override
   String get tagline => 'Organic Lifestyle';
@@ -162,7 +162,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appLanguage => 'App Language';
 
   @override
-  String get aboutGreenAfrica => 'About Green Africa Farm';
+  String get aboutGreenAfrica => 'About Nazra';
 
   @override
   String get noOrdersYet => 'No Orders Yet';
@@ -238,7 +238,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sign in to see your saved items and complete your farm-fresh order.';
 
   @override
-  String get welcomeToGreenAfrica => 'Welcome to Green Africa Farm';
+  String get welcomeToGreenAfrica => 'Welcome to Nazra';
 
   @override
   String get signInToAccess =>
@@ -420,7 +420,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signOutConfirm =>
-      'Are you sure you want to sign out of your Green Africa Farm account?';
+      'Are you sure you want to sign out of your Nazra account?';
 
   @override
   String get signOut => 'Sign Out';
@@ -697,7 +697,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get defaultPropertyDesc =>
-      'Prime property listing verified on Green Africa Farm marketplace. Inquire directly for scheduled viewings and deed documentation.';
+      'Prime property listing verified on Nazra marketplace. Inquire directly for scheduled viewings and deed documentation.';
 
   @override
   String get defaultPhoneDesc =>
@@ -1018,7 +1018,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signingIn => 'Signing In...';
 
   @override
-  String get newToGreenAfrica => 'New to Green Africa Farm? ';
+  String get newToGreenAfrica => 'New to Nazra? ';
 
   @override
   String get createAnAccount => 'Create an account';
@@ -1030,8 +1030,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get farmToMarket => 'FARM TO MARKET';
 
   @override
-  String get signupSubtitle =>
-      'Join the Green Africa Farm community today. Free & fast!';
+  String get signupSubtitle => 'Join the Nazra community today. Free & fast!';
 
   @override
   String get creatingAccount => 'Creating Account...';
@@ -1189,7 +1188,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get directTag => 'Direct';
 
   @override
-  String get defaultUserName => 'Green Africa Farm User';
+  String get defaultUserName => 'Nazra User';
 
   @override
   String fieldIsRequired(String field) {
@@ -1285,10 +1284,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get whatWeOffer => 'What We Offer Under One Digital Roof';
 
   @override
-  String get whyFarmersChoose => 'Why Farmers Choose Green Africa Farm';
+  String get whyFarmersChoose => 'Why Farmers Choose Nazra';
 
   @override
-  String get whoIsItFor => 'Who Is Green Africa Farm For?';
+  String get whoIsItFor => 'Who Is Nazra For?';
 
   @override
   String get ourCoreValues => 'Our Core Values';
@@ -1325,7 +1324,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ourPromise => 'Our Promise to You';
 
   @override
-  String get joinMovement => 'Join the Green Africa Farm Movement';
+  String get joinMovement => 'Join the Nazra Movement';
 
   @override
   String get followUs => 'Follow Us';
@@ -1340,8 +1339,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyPolicy => 'Privacy Policy';
 
   @override
-  String get allRightsReserved =>
-      '© 2026 Green Africa Farm. All rights reserved.';
+  String get allRightsReserved => '© 2026 Nazra. All rights reserved.';
 
   @override
   String get chatWithMerchants => 'Chat with Merchants';

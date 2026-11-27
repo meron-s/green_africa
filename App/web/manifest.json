@@ -1,11 +1,11 @@
 {
-    "name": "Green Africa Farm",
-    "short_name": "Green Africa Farm",
+    "name": "Nazra",
+    "short_name": "Nazra",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#FF6A00",
     "theme_color": "#FF6A00",
-    "description": "Green Africa Farm - Farm to Market eCommerce Platform.",
+    "description": "Nazra - Farm to Market eCommerce Platform.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

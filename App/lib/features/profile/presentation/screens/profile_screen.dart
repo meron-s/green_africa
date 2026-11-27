@@ -23,7 +23,7 @@ class ProfileScreen extends ConsumerWidget {
     final user = authState.value;
     const primaryGreen = AppColors.emerald700;
 
-    final String displayName = user?.fullName ?? (AppLocalizations.of(context)?.defaultUserName ?? 'Green Africa Farm User');
+    final String displayName = user?.fullName ?? (AppLocalizations.of(context)?.defaultUserName ?? 'Nazra User');
     final String displayEmail = user?.email ?? '';
     final String displayRole = user?.role ?? 'user';
     final l10n = AppLocalizations.of(context)!;

@@ -418,20 +418,29 @@ class _HomePageState extends ConsumerState<HomePage> {
     return Container(
       padding: EdgeInsets.fromLTRB(
         16,
-        MediaQuery.paddingOf(context).top + 6,
+        MediaQuery.paddingOf(context).top + 4,
         16,
-        6,
+        4,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // Logo (Left)
-          Flexible(
-            child: Image.asset(
-              'assets/images/agri_shop_logo_horizontal.png',
-              height: 38,
-              fit: BoxFit.contain,
-              alignment: Alignment.centerLeft,
+          // Logo (Left) - cropped/scaled with BoxFit.cover to trim outer padding
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: SizedBox(
+              width: 56,
+              height: 52,
+              child: Transform.scale(
+                scale: 1.4,
+                child: Image.asset(
+                  'assets/images/logo.png',
+                  width: 56,
+                  height: 52,
+                  fit: BoxFit.cover,
+                  alignment: Alignment.center,
+                ),
+              ),
             ),
           ),
           const SizedBox(width: 8),

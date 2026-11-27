@@ -14,7 +14,7 @@ class BlogDetailScreen extends ConsumerWidget {
 
   void _shareBlog() {
     Share.share(
-      'Check out this ad: ${blog.title}\n\n${blog.description}\n\nRead more on Green Africa Marketplace app!',
+      'Check out this ad: ${blog.title}\n\n${blog.description}\n\nRead more on Nazra app!',
       subject: blog.title,
     );
   }

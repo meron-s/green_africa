@@ -357,7 +357,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
                                 Text(
-                                  l10n?.newToGreenAfrica ?? 'New to Green Africa Farm? ',
+                                  l10n?.newToGreenAfrica ?? 'New to Nazra? ',
                                   style: GoogleFonts.plusJakartaSans(
                                     fontSize: 13,
                                     color: const Color(0xFF475569),

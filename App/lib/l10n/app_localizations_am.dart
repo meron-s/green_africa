@@ -9,7 +9,7 @@ class AppLocalizationsAm extends AppLocalizations {
   AppLocalizationsAm([String locale = 'am']) : super(locale);
 
   @override
-  String get appName => 'Green Africa Farm';
+  String get appName => 'Nazra';
 
   @override
   String get tagline => 'የተፈጥሮ አኗኗር';
@@ -161,7 +161,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get appLanguage => 'የመተግበሪያው ቋንቋ';
 
   @override
-  String get aboutGreenAfrica => 'ስለ Green Africa Farm';
+  String get aboutGreenAfrica => 'ስለ Nazra';
 
   @override
   String get noOrdersYet => 'እስካሁን ትዕዛዞች የሉም';
@@ -235,7 +235,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get signInToOrder => 'የተቀመጡ ምርቶችዎን ለማየትና ትዕዛዝዎን ለማጠናቀቅ ይግቡ።';
 
   @override
-  String get welcomeToGreenAfrica => 'ወደ Green Africa Farm እንኳን በደህና መጡ';
+  String get welcomeToGreenAfrica => 'ወደ Nazra እንኳን በደህና መጡ';
 
   @override
   String get signInToAccess => 'መለያዎን፣ ትዕዛዞችዎንና አድራሻዎችዎን ለማየት ይግቡ።';
@@ -412,7 +412,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get signOutTitle => 'ከመለያዎ መውጣት ይፈልጋሉ?';
 
   @override
-  String get signOutConfirm => 'ከGreen Africa Farm መለያዎ መውጣት እርግጠኛ ነዎት?';
+  String get signOutConfirm => 'ከNazra መለያዎ መውጣት እርግጠኛ ነዎት?';
 
   @override
   String get signOut => 'ውጣ';
@@ -685,7 +685,7 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get defaultPropertyDesc =>
-      'በGreen Africa Farm ገበያ የተረጋገጠ ምርጥ ንብረት። ለጉብኝት እና ለሰነድ ማረጋገጫ በቀጥታ ይጠይቁ።';
+      'በNazra ገበያ የተረጋገጠ ምርጥ ንብረት። ለጉብኝት እና ለሰነድ ማረጋገጫ በቀጥታ ይጠይቁ።';
 
   @override
   String get defaultPhoneDesc =>
@@ -998,7 +998,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get signingIn => 'በመግባት ላይ...';
 
   @override
-  String get newToGreenAfrica => 'ለGreen Africa Farm አዲስ ነዎት? ';
+  String get newToGreenAfrica => 'ለNazra አዲስ ነዎት? ';
 
   @override
   String get createAnAccount => 'መለያ ይፍጠሩ';
@@ -1010,8 +1010,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get farmToMarket => 'ከእርሻ ወደ ገበያ';
 
   @override
-  String get signupSubtitle =>
-      'ዛሬውኑ የGreen Africa Farm ማህበረሰብን ይቀላቀሉ። ነፃና ፈጣን ነው!';
+  String get signupSubtitle => 'ዛሬውኑ የNazra ማህበረሰብን ይቀላቀሉ። ነፃና ፈጣን ነው!';
 
   @override
   String get creatingAccount => 'መለያ በመፍጠር ላይ...';
@@ -1168,7 +1167,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get directTag => 'ቀጥታ';
 
   @override
-  String get defaultUserName => 'የGreen Africa Farm ተጠቃሚ';
+  String get defaultUserName => 'የNazra ተጠቃሚ';
 
   @override
   String fieldIsRequired(String field) {
@@ -1261,10 +1260,10 @@ class AppLocalizationsAm extends AppLocalizations {
   String get whatWeOffer => 'በአንድ ዲጂታል ጣሪያ ሥር የምናቀርበው';
 
   @override
-  String get whyFarmersChoose => 'ገበሬዎች ለምን Green Africa Farmን ይመርጣሉ';
+  String get whyFarmersChoose => 'ገበሬዎች ለምን Nazraን ይመርጣሉ';
 
   @override
-  String get whoIsItFor => 'Green Africa Farm ለማን ነው?';
+  String get whoIsItFor => 'Nazra ለማን ነው?';
 
   @override
   String get ourCoreValues => 'ዋና እሴቶቻችን';
@@ -1299,7 +1298,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get ourPromise => 'ለእርስዎ የምንገባው ቃል';
 
   @override
-  String get joinMovement => 'የGreen Africa Farm ንቅናቄን ይቀላቀሉ';
+  String get joinMovement => 'የNazra ንቅናቄን ይቀላቀሉ';
 
   @override
   String get followUs => 'ይከተሉን';
@@ -1314,7 +1313,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get privacyPolicy => 'የግላዊነት ፖሊሲ';
 
   @override
-  String get allRightsReserved => '© 2026 Green Africa Farm። መብቱ በህግ የተጠበቀ ነው።';
+  String get allRightsReserved => '© 2026 Nazra። መብቱ በህግ የተጠበቀ ነው።';
 
   @override
   String get chatWithMerchants => 'ከነጋዴዎች ጋር ይወያዩ';

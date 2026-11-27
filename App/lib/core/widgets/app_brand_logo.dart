@@ -5,8 +5,8 @@ import 'package:ecommerce_app_1/core/constants/app_colors.dart';
 class AppBrandLogo {
   AppBrandLogo._();
 
-  static const String assetPath = 'assets/images/icon.png';
-  static const String fallbackAssetPath = 'assets/images/agri_shop_logo.png';
+  static const String assetPath = 'assets/images/logo.png';
+  static const String fallbackAssetPath = 'assets/images/logo.png';
 
   static Widget image({
     double? width,

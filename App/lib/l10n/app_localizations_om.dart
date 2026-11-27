@@ -9,7 +9,7 @@ class AppLocalizationsOm extends AppLocalizations {
   AppLocalizationsOm([String locale = 'om']) : super(locale);
 
   @override
-  String get appName => 'Green Africa Farm';
+  String get appName => 'Nazra';
 
   @override
   String get tagline => 'Jireenya Qulqulluu & Oomisha Uumamaa';
@@ -161,7 +161,7 @@ class AppLocalizationsOm extends AppLocalizations {
   String get appLanguage => 'Afaan Appilikeeshinii';
 
   @override
-  String get aboutGreenAfrica => 'Waa\'ee Green Africa Farm';
+  String get aboutGreenAfrica => 'Waa\'ee Nazra';
 
   @override
   String get noOrdersYet => 'Ajajni tokkoyyuu hin jiru';
@@ -237,7 +237,7 @@ class AppLocalizationsOm extends AppLocalizations {
       'Oomisha qusatame argachuufi ajajuuf dura seenaa.';
 
   @override
-  String get welcomeToGreenAfrica => 'Baga gara Green Africa Farm dhuftan';
+  String get welcomeToGreenAfrica => 'Baga gara Nazra dhuftan';
 
   @override
   String get signInToAccess =>
@@ -419,7 +419,7 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get signOutConfirm =>
-      'Akkaawuntii Green Africa Farm keessan keessaa ba\'uu barbaaduun keessan mirkanaa\'aadhaa?';
+      'Akkaawuntii Nazra keessan keessaa ba\'uu barbaaduun keessan mirkanaa\'aadhaa?';
 
   @override
   String get signOut => 'Ba\'i';
@@ -698,7 +698,7 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get defaultPropertyDesc =>
-      'Qabeenya gabaa Green Africa Farm irratti mirkanaa\'e. Daawwannaa fi ragaaf kallattiin gaafadhaa.';
+      'Qabeenya gabaa Nazra irratti mirkanaa\'e. Daawwannaa fi ragaaf kallattiin gaafadhaa.';
 
   @override
   String get defaultPhoneDesc =>
@@ -1020,7 +1020,7 @@ class AppLocalizationsOm extends AppLocalizations {
   String get signingIn => 'Seenaa jira...';
 
   @override
-  String get newToGreenAfrica => 'Green Africa Farm\'f haaraadhaa? ';
+  String get newToGreenAfrica => 'Nazra\'f haaraadhaa? ';
 
   @override
   String get createAnAccount => 'Herrega haaraa bani';
@@ -1033,7 +1033,7 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get signupSubtitle =>
-      'Har\'uma hawaasa Green Africa Farmtti makamaa. Bilisaa fi saffisaadha!';
+      'Har\'uma hawaasa Nazratti makamaa. Bilisaa fi saffisaadha!';
 
   @override
   String get creatingAccount => 'Herrega Uumaa Jira...';
@@ -1193,7 +1193,7 @@ class AppLocalizationsOm extends AppLocalizations {
   String get directTag => 'Kallattii';
 
   @override
-  String get defaultUserName => 'Fayyadamaa Green Africa Farm';
+  String get defaultUserName => 'Fayyadamaa Nazra';
 
   @override
   String fieldIsRequired(String field) {
@@ -1290,11 +1290,10 @@ class AppLocalizationsOm extends AppLocalizations {
   String get whatWeOffer => 'Waan Nuti Dhiyeessinu';
 
   @override
-  String get whyFarmersChoose =>
-      'Qonnaan Bultoonni Maaliif Green Africa Farm Filatu';
+  String get whyFarmersChoose => 'Qonnaan Bultoonni Maaliif Nazra Filatu';
 
   @override
-  String get whoIsItFor => 'Green Africa Farm Eenyuufi?';
+  String get whoIsItFor => 'Nazra Eenyuufi?';
 
   @override
   String get ourCoreValues => 'Duudhaalee Keenya';
@@ -1331,7 +1330,7 @@ class AppLocalizationsOm extends AppLocalizations {
   String get ourPromise => 'Waadaa Keenya Isiniif';
 
   @override
-  String get joinMovement => 'Sochii Green Africa Farmtti Makamaa';
+  String get joinMovement => 'Sochii Nazratti Makamaa';
 
   @override
   String get followUs => 'Nu Hordofaa';
@@ -1346,8 +1345,7 @@ class AppLocalizationsOm extends AppLocalizations {
   String get privacyPolicy => 'Imaammata Mateenyaa';
 
   @override
-  String get allRightsReserved =>
-      '© 2026 Green Africa Farm. Mirgi hundi eegamaadha.';
+  String get allRightsReserved => '© 2026 Nazra. Mirgi hundi eegamaadha.';
 
   @override
   String get chatWithMerchants => 'Daldaltoota Waliin Haasawaa';

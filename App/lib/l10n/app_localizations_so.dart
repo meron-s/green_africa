@@ -9,7 +9,7 @@ class AppLocalizationsSo extends AppLocalizations {
   AppLocalizationsSo([String locale = 'so']) : super(locale);
 
   @override
-  String get appName => 'Green Africa Farm';
+  String get appName => 'Nazra';
 
   @override
   String get tagline => 'Nolosha Dabiiciga ah & Caafimaadka';
@@ -162,7 +162,7 @@ class AppLocalizationsSo extends AppLocalizations {
   String get appLanguage => 'Luqadda App-ka';
 
   @override
-  String get aboutGreenAfrica => 'Ku saabsan Green Africa Farm';
+  String get aboutGreenAfrica => 'Ku saabsan Nazra';
 
   @override
   String get noOrdersYet => 'Wali Dalab Ma Jiro';
@@ -238,7 +238,7 @@ class AppLocalizationsSo extends AppLocalizations {
       'Soo gal si aad u aragto waxyaabaha aad kaydisay oo aad u dhammaystirto dalabkaaga.';
 
   @override
-  String get welcomeToGreenAfrica => 'Ku soo dhowow Green Africa Farm';
+  String get welcomeToGreenAfrica => 'Ku soo dhowow Nazra';
 
   @override
   String get signInToAccess =>
@@ -421,8 +421,7 @@ class AppLocalizationsSo extends AppLocalizations {
   String get signOutTitle => 'Ma rabtaa inaad ka baxdo?';
 
   @override
-  String get signOutConfirm =>
-      'Ma hubtaa inaad ka baxdo akoonkaaga Green Africa Farm?';
+  String get signOutConfirm => 'Ma hubtaa inaad ka baxdo akoonkaaga Nazra?';
 
   @override
   String get signOut => 'Ka Bax';
@@ -700,7 +699,7 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get defaultPropertyDesc =>
-      'Hanti la xaqiijiyay oo ku taal suuqa Green Africa Farm. Si toos ah u weydii.';
+      'Hanti la xaqiijiyay oo ku taal suuqa Nazra. Si toos ah u weydii.';
 
   @override
   String get defaultPhoneDesc =>
@@ -1023,7 +1022,7 @@ class AppLocalizationsSo extends AppLocalizations {
   String get signingIn => 'Waa la galayaa...';
 
   @override
-  String get newToGreenAfrica => 'Ma ku cusub tahay Green Africa Farm? ';
+  String get newToGreenAfrica => 'Ma ku cusub tahay Nazra? ';
 
   @override
   String get createAnAccount => 'Sameyso akoon';
@@ -1036,7 +1035,7 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get signupSubtitle =>
-      'Ku biir bulshada Green Africa Farm maanta. Waa bilaash oo degdeg ah!';
+      'Ku biir bulshada Nazra maanta. Waa bilaash oo degdeg ah!';
 
   @override
   String get creatingAccount => 'Akoon baa la samaynayaa...';
@@ -1198,7 +1197,7 @@ class AppLocalizationsSo extends AppLocalizations {
   String get directTag => 'Toos';
 
   @override
-  String get defaultUserName => 'Isticmaalaha Green Africa Farm';
+  String get defaultUserName => 'Isticmaalaha Nazra';
 
   @override
   String fieldIsRequired(String field) {
@@ -1296,11 +1295,10 @@ class AppLocalizationsSo extends AppLocalizations {
   String get whatWeOffer => 'Waxaan Ku Bixino Hal Saqaf Hoostiis';
 
   @override
-  String get whyFarmersChoose =>
-      'Sababta Beeraleydu u Doortaan Green Africa Farm';
+  String get whyFarmersChoose => 'Sababta Beeraleydu u Doortaan Nazra';
 
   @override
-  String get whoIsItFor => 'Yaa Loogu Talagalay Green Africa Farm?';
+  String get whoIsItFor => 'Yaa Loogu Talagalay Nazra?';
 
   @override
   String get ourCoreValues => 'Qiyamkayaga Aasaasiga Ah';
@@ -1337,7 +1335,7 @@ class AppLocalizationsSo extends AppLocalizations {
   String get ourPromise => 'Ballankayaga Adiga';
 
   @override
-  String get joinMovement => 'Ku Biir Dhaqdhaqaaqa Green Africa Farm';
+  String get joinMovement => 'Ku Biir Dhaqdhaqaaqa Nazra';
 
   @override
   String get followUs => 'Nala Soco';
@@ -1353,7 +1351,7 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get allRightsReserved =>
-      '© 2026 Green Africa Farm. Dhammaan xuquuqaha way xifdisan yihiin.';
+      '© 2026 Nazra. Dhammaan xuquuqaha way xifdisan yihiin.';
 
   @override
   String get chatWithMerchants => 'La Hadal Ganacsatada';

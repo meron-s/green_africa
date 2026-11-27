@@ -2,7 +2,7 @@
 class AppStrings {
   AppStrings._();
 
-  static const String appName = 'Green Africa Marketplace';
+  static const String appName = 'Nazra';
   static const String appDescription =
       'Fresh fruits and vegetables delivered straight to your door.';
 

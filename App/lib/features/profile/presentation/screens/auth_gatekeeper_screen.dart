@@ -152,7 +152,7 @@ class _GuestProfileView extends ConsumerWidget {
 
                     // 2. BRANDING: Title and Tagline
                     Text(
-                      AppLocalizations.of(context)?.appName ?? 'Green Africa Farm',
+                      AppLocalizations.of(context)?.appName ?? 'Nazra',
                       textAlign: TextAlign.center,
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: isCompact ? 22 : 25,
@@ -247,7 +247,7 @@ class _GuestProfileView extends ConsumerWidget {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        l10n?.welcomeToGreenAfrica ?? 'Welcome to Green Africa Farm',
+                                        l10n?.welcomeToGreenAfrica ?? 'Welcome to Nazra',
                                         style: GoogleFonts.plusJakartaSans(
                                           fontSize: isCompact ? 13.5 : 14.5,
                                           fontWeight: FontWeight.w800,

@@ -467,7 +467,7 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
         children: [
           // Logo (Left)
           Image.asset(
-            'assets/images/agri_shop_logo_horizontal.png',
+            'assets/images/logo.png',
             height: 38,
             fit: BoxFit.contain,
           ),

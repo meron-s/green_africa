@@ -175,7 +175,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                l10n?.appName ?? 'Green Africa Farm',
+                                l10n?.appName ?? 'Nazra',
                                 style: GoogleFonts.fraunces(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w700,
@@ -212,7 +212,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                       const SizedBox(height: 8),
                       Text(
                         l10n?.signupSubtitle ??
-                            'Join the Green Africa Farm community today. Free & fast!',
+                            'Join the Nazra community today. Free & fast!',
                         style: GoogleFonts.inter(
                           fontSize: 14,
                           color: textDark.withValues(alpha: 0.65),
